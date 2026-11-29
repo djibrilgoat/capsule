@@ -1,0 +1,55 @@
+import { useEffect } from 'react';
+import { Icon } from '../brand/icons';
+
+/** Politique de confidentialité, courte et claire (RGPD). Utilisable avant la connexion. */
+export function Confidentialite({ onClose }: { onClose: () => void }) {
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [onClose]);
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="modal wide" role="dialog" aria-modal="true" aria-labelledby="conf-titre">
+        <div className="modal-head">
+          <div>
+            <p className="kicker">Version 0.1 · novembre 2026</p>
+            <h2 id="conf-titre" className="display display-md" style={{ marginTop: 6 }}>
+              Confidentialité
+            </h2>
+          </div>
+          <button className="icon-btn sm" aria-label="Fermer" onClick={onClose} autoFocus>
+            <Icon name="fermer" size={16} />
+          </button>
+        </div>
+        <div className="stack-sm" style={{ lineHeight: 1.55 }}>
+          <p>
+            <b>Tes données restent sur ton ordinateur.</b> Le Noyau (projets, échéances, documents, objectifs) est stocké dans une
+            base locale chiffrée par ton mot de passe. Capsule n’a aucun serveur qui la reçoit.
+          </p>
+          <p>
+            <b>L’IA est locale.</b> Contrôle tourne sur ta machine (Ollama ou règles intégrées). Aucune question, aucun briefing
+            n’est envoyé en ligne.
+          </p>
+          <p>
+            <b>Tu choisis ce que Capsule voit.</b> Un connecteur ne lit que ce que tu relies : un agenda, une page, un dépôt. Les
+            jetons d’accès sont rangés dans le trousseau du système et effacés quand tu déconnectes ou supprimes l’app.
+          </p>
+          <p>
+            <b>Capsule ne touche jamais aux outils d’origine.</b> Supprimer une app dans Capsule n’efface rien chez elle.
+          </p>
+          <p>
+            <b>Tes droits.</b> Réglages → Données : export complet de tes données en un fichier, suppression du compte et de toute
+            la base. Toute future donnée envoyée en ligne (comptes de la bêta) demandera ton accord.
+          </p>
+          <p className="muted small">Service réservé aux personnes de 15 ans et plus.</p>
+        </div>
+        <div className="modal-actions">
+          <button className="btn" onClick={onClose}>
+            Fermer
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

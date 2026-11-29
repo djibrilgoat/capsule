@@ -1,0 +1,31 @@
+import type { Db } from './types';
+import m001 from './migrations/001_creation.sql?raw';
+import m002 from './migrations/002_objectifs.sql?raw';
+import m003 from './migrations/003_controle.sql?raw';
+
+/** Migrations numérotées, appliquées dans l'ordre, en local comme en ligne. */
+export const MIGRATIONS: { version: string; sql: string }[] = [
+  { version: '001_creation', sql: m001 },
+  { version: '002_objectifs', sql: m002 },
+  { version: '003_controle', sql: m003 },
+];
+
+export async function migrate(db: Db): Promise<string[]> {
+  await db.batch(
+    'CREATE TABLE IF NOT EXISTS schema_migrations (version TEXT PRIMARY KEY, applied_at TEXT NOT NULL);',
+  );
+  const done = new Set(
+    (await db.select<{ version: string }>('SELECT version FROM schema_migrations')).map((r) => r.version),
+  );
+  const applied: string[] = [];
+  for (const m of MIGRATIONS) {
+    if (done.has(m.version)) continue;
+    await db.batch(m.sql);
+    await db.execute('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)', [
+      m.version,
+      new Date().toISOString(),
+    ]);
+    applied.push(m.version);
+  }
+  return applied;
+}

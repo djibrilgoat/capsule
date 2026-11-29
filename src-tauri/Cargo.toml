@@ -1,0 +1,42 @@
+[package]
+name = "capsule"
+version = "0.1.0"
+description = "Capsule — tous tes outils dans un seul espace, reliés entre eux."
+authors = ["Capsule"]
+edition = "2021"
+rust-version = "1.77"
+
+[lib]
+name = "capsule_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# « unstable » : plusieurs webviews dans une même fenêtre (apps intégrées).
+tauri = { version = "2", features = ["unstable"] }
+tauri-plugin-http = "2"
+tauri-plugin-opener = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+# SQLite chiffrée (SQLCipher), compilée avec l'app : un seul fichier, hors ligne.
+rusqlite = { version = "0.32", features = ["bundled-sqlcipher-vendored-openssl"] }
+
+# Trousseau du système pour les jetons d'accès des connecteurs.
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "3", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "3", features = ["linux-native"] }
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+panic = "abort"
+strip = true

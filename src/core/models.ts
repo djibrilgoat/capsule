@@ -1,0 +1,232 @@
+/** Modèle de données du Noyau (cahier des charges §4). */
+
+export interface Commun {
+  id: string;
+  user_id: string;
+  created_at: string;
+  updated_at: string;
+  deleted_at: string | null;
+}
+
+export type ProfilId = 'etudiant' | 'freelance' | 'job' | 'autre';
+export type EspaceType = 'etudes' | 'freelance' | 'job' | 'perso';
+export type Theme = 'nuit' | 'jour';
+
+export interface User extends Commun {
+  prenom: string;
+  email: string;
+  profils: ProfilId[];
+  profil_autre: string | null;
+  theme: Theme;
+  langue: string;
+}
+
+export interface Espace extends Commun {
+  nom: string;
+  type: EspaceType;
+  ordre: number;
+}
+
+export type ProjetType = 'client' | 'cours' | 'perso';
+export type ProjetStatut = 'actif' | 'termine' | 'archive';
+
+export interface Projet extends Commun {
+  espace_id: string | null;
+  nom: string;
+  type: ProjetType;
+  etapes: string[];
+  etape_courante: number;
+  echeance: string | null;
+  statut: ProjetStatut;
+  description: string | null;
+  mots_cles: string[];
+}
+
+export type PersonneRole = 'client' | 'prof' | 'camarade' | 'collegue' | 'autre';
+export interface Personne extends Commun {
+  nom: string;
+  role: PersonneRole;
+  contact: string | null;
+}
+export interface ProjetPersonne extends Commun {
+  projet_id: string;
+  personne_id: string;
+}
+
+export type AppType = 'simple' | 'connectee' | 'interne';
+export type AppEtat = 'active' | 'deconnectee' | 'masquee';
+export interface App extends Commun {
+  nom: string;
+  categorie: string;
+  type: AppType;
+  url: string | null;
+  icone: string;
+  etat: AppEtat;
+  espaces: string[];
+  masquee_dans: string[];
+  ordre: number;
+  outil: string | null;
+  connecteur: string | null;
+  config: Record<string, string>;
+  derniere_synchro: string | null;
+  synchro_etat: 'ok' | 'erreur' | null;
+  synchro_message: string | null;
+}
+
+export type LienType = 'page' | 'depot' | 'site' | 'dossier' | 'tableur' | 'reunion' | 'fichier' | 'autre';
+export interface Lien extends Commun {
+  app_id: string | null;
+  app_source: string;
+  externe_id: string | null;
+  url: string | null;
+  titre: string;
+  type: LienType;
+  statut: 'actif' | 'deconnecte' | 'archive';
+  derniere_synchro: string | null;
+  projet_id: string | null;
+  personne_id: string | null;
+}
+
+export type EcheanceType =
+  | 'rendu'
+  | 'partiel'
+  | 'livraison'
+  | 'rdv'
+  | 'reunion'
+  | 'cours'
+  | 'travail'
+  | 'revision'
+  | 'autre';
+export interface Echeance extends Commun {
+  titre: string;
+  debut: string;
+  fin: string | null;
+  journee: number;
+  type: EcheanceType;
+  source: string;
+  externe_id: string | null;
+  url: string | null;
+  lieu: string | null;
+  projet_id: string | null;
+  espace_id: string | null;
+}
+
+export type DocumentType = 'devis' | 'facture' | 'cours' | 'fiche';
+export type DocumentStatut = 'brouillon' | 'envoye' | 'signe' | 'paye' | 'impaye' | 'annule';
+export interface Document extends Commun {
+  titre: string;
+  type: DocumentType;
+  numero: string | null;
+  montant: number | null;
+  statut: DocumentStatut;
+  date: string | null;
+  echeance: string | null;
+  url: string | null;
+  source: string;
+  externe_id: string | null;
+  projet_id: string | null;
+}
+
+export type ActiviteType = 'commit' | 'reunion' | 'paiement' | 'document' | 'note' | 'site' | 'etape' | 'autre';
+export interface Activite extends Commun {
+  date: string;
+  type: ActiviteType;
+  texte: string;
+  source: string;
+  externe_id: string | null;
+  url: string | null;
+  projet_id: string | null;
+  lien_id: string | null;
+}
+
+export type ObjectifMode = 'auto' | 'manuel' | 'etapes' | 'minuteur';
+export type RegleSource = 'factures_payees' | 'devis_signes' | 'projets_livres';
+export interface Jalon {
+  id: string;
+  label: string;
+  fait: boolean;
+}
+export interface Objectif extends Commun {
+  espace_id: string | null;
+  nom: string;
+  cible: number;
+  unite: string;
+  echeance: string | null;
+  mode: ObjectifMode;
+  valeur: number;
+  regle: { source?: RegleSource; depuis?: string };
+  jalons: Jalon[];
+  epingle: number;
+  debut: string | null;
+}
+export interface ObjectifProjet extends Commun {
+  objectif_id: string;
+  projet_id: string;
+}
+export interface MinuteurSession extends Commun {
+  objectif_id: string | null;
+  projet_id: string | null;
+  debut: string;
+  fin: string;
+  minutes: number;
+}
+
+export interface Ref {
+  type: 'echeance' | 'projet' | 'objectif' | 'document' | 'activite' | 'lien';
+  id: string;
+  label: string;
+  /** Famille de source citée : agenda, github, notion, factures, objectifs, projets… */
+  source: string;
+}
+export interface PointBriefing {
+  texte: string;
+  refs: Ref[];
+}
+export interface Briefing extends Commun {
+  date: string;
+  type: 'jour' | 'semaine';
+  resume: string;
+  points: PointBriefing[];
+  sources: string[];
+  moteur: string;
+}
+
+/** Tables du Noyau et leurs colonnes JSON / booléennes. */
+export const TABLES = {
+  users: { json: ['profils'] },
+  espaces: { json: [] },
+  projets: { json: ['etapes', 'mots_cles'] },
+  personnes: { json: [] },
+  projet_personnes: { json: [] },
+  apps: { json: ['espaces', 'masquee_dans', 'config'] },
+  liens: { json: [] },
+  echeances: { json: [] },
+  documents: { json: [] },
+  activites: { json: [] },
+  objectifs: { json: ['regle', 'jalons'] },
+  objectif_projets: { json: [] },
+  minuteur_sessions: { json: [] },
+  briefings: { json: ['points', 'sources'] },
+} as const;
+
+export type Table = keyof typeof TABLES;
+
+export interface TableMap {
+  users: User;
+  espaces: Espace;
+  projets: Projet;
+  personnes: Personne;
+  projet_personnes: ProjetPersonne;
+  apps: App;
+  liens: Lien;
+  echeances: Echeance;
+  documents: Document;
+  activites: Activite;
+  objectifs: Objectif;
+  objectif_projets: ObjectifProjet;
+  minuteur_sessions: MinuteurSession;
+  briefings: Briefing;
+}
+
+/** Champs saisissables : tout sauf les champs communs. */
+export type Saisie<T> = Partial<Omit<T, keyof Commun>>;

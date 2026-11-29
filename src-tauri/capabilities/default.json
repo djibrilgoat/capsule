@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Fenêtre principale de Capsule. Les apps intégrées (sites externes) n'ont aucune capacité.",
+  "windows": ["main"],
+  "permissions": [
+    "core:default",
+    "opener:default",
+    {
+      "identifier": "http:default",
+      "allow": [
+        { "url": "https://*" },
+        { "url": "https://*/*" },
+        { "url": "http://127.0.0.1:11434/*" },
+        { "url": "http://localhost:11434/*" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "Capsule Noir": {
+    "hex": "#0B0D0C",
+    "rgb": [
+      11,
+      13,
+      12
+    ]
+  },
+  "Capsule Blanc": {
+    "hex": "#F4F4EF",
+    "rgb": [
+      244,
+      244,
+      239
+    ]
+  },
+  "Capsule Vert": {
+    "hex": "#B8FF3C",
+    "rgb": [
+      184,
+      255,
+      60
+    ]
+  },
+  "Vert Texte": {
+    "hex": "#3D7A00",
+    "rgb": [
+      61,
+      122,
+      0
+    ]
+  },
+  "Vert Soft": {
+    "hex": "#E8F8CC",
+    "rgb": [
+      232,
+      248,
+      204
+    ]
+  },
+  "Gris Muted": {
+    "hex": "#5A605C",
+    "rgb": [
+      90,
+      96,
+      92
+    ]
+  },
+  "Gris Ligne": {
+    "hex": "#D9D9D1",
+    "rgb": [
+      217,
+      217,
+      209
+    ]
+  },
+  "Nuit Raised": {
+    "hex": "#151816",
+    "rgb": [
+      21,
+      24,
+      22
+    ]
+  }
+}

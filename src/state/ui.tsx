@@ -1,0 +1,219 @@
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import type { Theme } from '../core/models';
+import { insert, update } from '../core/repo';
+import { nowIso } from '../lib/uuid';
+import { useNoyau } from './noyau';
+
+export type Vue = 'orbite' | 'constellation' | 'objectifs' | 'controle' | 'catalogue' | 'reglages' | 'minuteur' | 'app';
+
+export interface Toast {
+  id: number;
+  message: string;
+  action?: { label: string; run: () => void };
+  /** Compte à rebours affiché (secondes), pour l'annulation. */
+  duree?: number;
+  onExpire?: () => void;
+}
+
+interface Minuteur {
+  /** Démarrage en ms (null = à l'arrêt). */
+  depuis: number | null;
+  objectifId: string | null;
+  /** Durée de la séance en minutes (Pomodoro) ou null pour un chrono libre. */
+  cible: number | null;
+}
+
+interface UiValue {
+  screen: 'home' | 'app';
+  vue: Vue;
+  appId: string | null;
+  appUrl: string | null;
+  projetId: string | null;
+  espace: string;
+  theme: Theme;
+  question: string | null;
+  setEspace: (e: string) => void;
+  setTheme: (t: Theme) => void;
+  aller: (v: Vue, opts?: { projetId?: string | null; question?: string | null }) => void;
+  accueil: () => void;
+  ouvrirApp: (appId: string, url?: string | null) => void;
+  palette: boolean;
+  setPalette: (o: boolean) => void;
+  toasts: Toast[];
+  toast: (t: Omit<Toast, 'id'>) => number;
+  fermerToast: (id: number, expire?: boolean) => void;
+  overlays: number;
+  overlay: (delta: 1 | -1) => void;
+  minuteur: Minuteur;
+  demarrerMinuteur: (objectifId: string | null, cible: number | null) => void;
+  arreterMinuteur: () => Promise<number>;
+}
+
+const Ctx = createContext<UiValue | null>(null);
+
+export function UiProvider({ children }: { children: ReactNode }) {
+  const { user, recharger } = useNoyau();
+  const [screen, setScreen] = useState<'home' | 'app'>('home');
+  const [vue, setVue] = useState<Vue>('orbite');
+  const [appId, setAppId] = useState<string | null>(null);
+  const [appUrl, setAppUrl] = useState<string | null>(null);
+  const [projetId, setProjetId] = useState<string | null>(null);
+  const [question, setQuestion] = useState<string | null>(null);
+  const [espace, setEspace] = useState('tout');
+  const [theme, setThemeState] = useState<Theme>(user.theme ?? 'nuit');
+  const [palette, setPalette] = useState(false);
+  const [toasts, setToasts] = useState<Toast[]>([]);
+  const [overlays, setOverlays] = useState(0);
+  const [minuteur, setMinuteur] = useState<Minuteur>(() => {
+    try {
+      return JSON.parse(sessionStorage.getItem('capsule.minuteur') ?? '') as Minuteur;
+    } catch {
+      return { depuis: null, objectifId: null, cible: 25 };
+    }
+  });
+  const idRef = useRef(1);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen, vue, projetId, appId]);
+
+  useEffect(() => {
+    sessionStorage.setItem('capsule.minuteur', JSON.stringify(minuteur));
+  }, [minuteur]);
+
+  const setTheme = useCallback(
+    (t: Theme) => {
+      setThemeState(t);
+      void update('users', user.id, { theme: t });
+    },
+    [user.id],
+  );
+
+  const aller = useCallback((v: Vue, opts?: { projetId?: string | null; question?: string | null }) => {
+    setScreen('app');
+    setVue(v);
+    if (opts?.projetId !== undefined) setProjetId(opts.projetId);
+    if (opts?.question !== undefined) setQuestion(opts.question);
+  }, []);
+
+  const ouvrirApp = useCallback((id: string, url?: string | null) => {
+    setScreen('app');
+    setVue('app');
+    setAppId(id);
+    setAppUrl(url ?? null);
+  }, []);
+
+  const accueil = useCallback(() => setScreen('home'), []);
+
+  const toastsRef = useRef<Toast[]>([]);
+  toastsRef.current = toasts;
+  const fermerToast = useCallback((id: number, expire = false) => {
+    const t = toastsRef.current.find((x) => x.id === id);
+    if (!t) return;
+    toastsRef.current = toastsRef.current.filter((x) => x.id !== id);
+    setToasts((ts) => ts.filter((x) => x.id !== id));
+    if (expire) t.onExpire?.();
+  }, []);
+
+  const toast = useCallback(
+    (t: Omit<Toast, 'id'>) => {
+      const id = idRef.current++;
+      setToasts((ts) => [...ts, { ...t, id }]);
+      const ms = (t.duree ?? 4) * 1000;
+      setTimeout(() => fermerToast(id, true), ms);
+      return id;
+    },
+    [fermerToast],
+  );
+
+  const overlay = useCallback((delta: 1 | -1) => setOverlays((n) => Math.max(0, n + delta)), []);
+
+  const demarrerMinuteur = useCallback((objectifId: string | null, cible: number | null) => {
+    setMinuteur({ depuis: Date.now(), objectifId, cible });
+  }, []);
+
+  const arreterMinuteur = useCallback(async () => {
+    const m = minuteur;
+    setMinuteur({ ...m, depuis: null });
+    if (!m.depuis) return 0;
+    const minutes = Math.round(((Date.now() - m.depuis) / 60_000) * 10) / 10;
+    if (minutes >= 1) {
+      await insert('minuteur_sessions', {
+        objectif_id: m.objectifId,
+        debut: new Date(m.depuis).toISOString(),
+        fin: nowIso(),
+        minutes,
+        projet_id: null,
+      });
+      await recharger();
+    }
+    return minutes;
+  }, [minuteur, recharger]);
+
+  return (
+    <Ctx.Provider
+      value={{
+        screen,
+        vue,
+        appId,
+        appUrl,
+        projetId,
+        espace,
+        theme,
+        question,
+        setEspace,
+        setTheme,
+        aller,
+        accueil,
+        ouvrirApp,
+        palette,
+        setPalette,
+        toasts,
+        toast,
+        fermerToast,
+        overlays,
+        overlay,
+        minuteur,
+        demarrerMinuteur,
+        arreterMinuteur,
+      }}
+    >
+      {children}
+    </Ctx.Provider>
+  );
+}
+
+export function useUi(): UiValue {
+  const v = useContext(Ctx);
+  if (!v) throw new Error('useUi hors de UiProvider');
+  return v;
+}
+
+/** Les fenêtres d'apps natives passent au-dessus du HTML : on les masque quand une couche s'ouvre. */
+export function useOverlay(open: boolean) {
+  const { overlay } = useUi();
+  useEffect(() => {
+    if (!open) return;
+    overlay(1);
+    return () => overlay(-1);
+  }, [open, overlay]);
+}
+
+/** Filtre d'Espace : « Tout » affiche toutes les vies ensemble. */
+export function useFiltreEspace() {
+  const { espace } = useUi();
+  const { projets } = useNoyau();
+  return useCallback(
+    (x: { espace_id?: string | null; projet_id?: string | null }) => {
+      if (espace === 'tout') return true;
+      if (x.espace_id) return x.espace_id === espace;
+      if (x.projet_id) return projets.find((p) => p.id === x.projet_id)?.espace_id === espace;
+      return false;
+    },
+    [espace, projets],
+  );
+}
