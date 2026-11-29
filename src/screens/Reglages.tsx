@@ -12,6 +12,7 @@ import { exporterDonnees } from '../core/export';
 import { insert, remove, update } from '../core/repo';
 import { fmtRelatif } from '../lib/dates';
 import { MOD, isTauri } from '../platform';
+import { chercherMiseAJour, type MiseAJour } from '../platform/updates';
 import { useNoyau } from '../state/noyau';
 import { useSession } from '../state/session';
 import { useUi } from '../state/ui';
@@ -471,10 +472,45 @@ function Raccourcis() {
 }
 
 function APropos() {
+  const [etat, setEtat] = useState<string | null>(null);
+  const [maj, setMaj] = useState<MiseAJour | null>(null);
+  const [pct, setPct] = useState<number | null>(null);
   return (
     <section className="card card-col">
       <h2 className="kicker">À propos</h2>
-      <p className="display display-md">Capsule v0.1</p>
+      <p className="display display-md">Capsule v{__APP_VERSION__}</p>
+      {isTauri && (
+        <div className="inline">
+          {maj ? (
+            <button
+              className="btn btn-primary"
+              onClick={() => {
+                setEtat('Téléchargement… Capsule redémarre ensuite.');
+                void maj.installer(setPct).catch((e) => setEtat(`Mise à jour impossible : ${(e as Error).message ?? e}`));
+              }}
+            >
+              Installer la version {maj.version}
+            </button>
+          ) : (
+            <button
+              className="btn"
+              onClick={async () => {
+                setEtat('Recherche…');
+                try {
+                  const m = await chercherMiseAJour();
+                  setMaj(m);
+                  setEtat(m ? `La version ${m.version} est disponible.` : 'Tu as la dernière version.');
+                } catch (e) {
+                  setEtat(`Recherche impossible : ${(e as Error).message ?? e}`);
+                }
+              }}
+            >
+              Rechercher une mise à jour
+            </button>
+          )}
+          {etat && <span className="small muted">{etat}{pct !== null ? ` ${pct} %` : ''}</span>}
+        </div>
+      )}
       <p className="muted">Tous tes outils dans un seul espace, reliés entre eux. Local d’abord, prêt pour le serveur.</p>
       <p className="small muted">
         {isTauri ? 'App de bureau (Tauri 2, cœur Rust, SQLCipher).' : 'Mode navigateur (développement) : base sql.js chiffrée dans IndexedDB.'} Polices Anton et Inter, licence SIL OFL.

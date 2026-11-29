@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "Capsule",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "identifier": "app.capsule.desktop",
   "build": {
     "beforeDevCommand": "npm run dev",
@@ -30,6 +30,24 @@
     "targets": "all",
     "category": "Productivity",
     "shortDescription": "Tous tes outils dans un seul espace, reliés entre eux.",
-    "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"]
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "createUpdaterArtifacts": true
+  },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDg4RTZCNjRFQ0UzN0RGMjcKUldRbjN6Zk9UcmJtaUJZMUZtWHFnaDVGKzhRYTdyWFBJbGsrOGVlbldIRWZrNElZb01HM1NUbkcK",
+      "endpoints": [
+        "https://github.com/djibrilgoat/capsule/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
   }
 }

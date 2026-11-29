@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { listProfils, signOut } from './core/auth';
 import type { ProfilId, User } from './core/models';
 import { closeAllAppViews } from './platform/appviews';
+import { chercherMiseAJour } from './platform/updates';
 import { Login, Signup } from './screens/Auth';
 import { Home } from './screens/Home';
 import { Onboarding } from './screens/Onboarding';
@@ -49,7 +50,34 @@ export function App() {
 }
 
 function Capsule() {
-  const { screen, accueil, aller, setPalette, palette, theme, setTheme } = useUi();
+  const { screen, accueil, aller, setPalette, palette, theme, setTheme, toast } = useUi();
+
+  // Mise à jour : vérifiée une fois à l'ouverture, installée seulement si tu le demandes.
+  useEffect(() => {
+    let vivant = true;
+    const t = setTimeout(() => {
+      void chercherMiseAJour()
+        .then((maj) => {
+          if (!vivant || !maj) return;
+          toast({
+            message: `Capsule ${maj.version} est prête.`,
+            duree: 60,
+            action: {
+              label: 'Installer',
+              run: () => {
+                toast({ message: 'Téléchargement de la mise à jour… Capsule redémarre ensuite.', duree: 120 });
+                void maj.installer().catch((e) => toast({ message: `Mise à jour impossible : ${(e as Error).message ?? e}` }));
+              },
+            },
+          });
+        })
+        .catch(() => undefined);
+    }, 4000);
+    return () => {
+      vivant = false;
+      clearTimeout(t);
+    };
+  }, [toast]);
 
   // Raccourcis clavier : accueil, Orbite, recherche…
   useEffect(() => {
