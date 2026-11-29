@@ -3,6 +3,8 @@ import { Icon } from '../brand/icons';
 import { initiales } from '../lib/format';
 import type { App } from '../core/models';
 import { useOverlay, useUi } from '../state/ui';
+import { isTauri } from '../platform';
+import { fenetreActions, isMac } from '../platform/fenetre';
 
 /* ——— Modale ——— */
 export function Modal({
@@ -133,6 +135,34 @@ export function ThemeSwitch() {
         <Icon name="soleil" size={18} />
       </span>
     </button>
+  );
+}
+
+/* ——— Boutons de fenêtre (Windows) : réduire, agrandir, fermer ——— */
+export function ControlesFenetre() {
+  if (!isTauri || isMac) return null;
+  return (
+    <div className="ctrl-fenetre" role="group" aria-label="Fenêtre">
+      <button aria-label="Réduire" title="Réduire" onClick={fenetreActions.reduire}>
+        <Icon name="reduire" size={16} />
+      </button>
+      <button aria-label="Agrandir ou restaurer" title="Agrandir" onClick={fenetreActions.agrandir}>
+        <Icon name="agrandir" size={14} />
+      </button>
+      <button className="fermer" aria-label="Fermer Capsule" title="Fermer" onClick={fenetreActions.fermer}>
+        <Icon name="fermer" size={16} />
+      </button>
+    </div>
+  );
+}
+
+/** Bande du haut pour déplacer la fenêtre sur les écrans sans barre (connexion, inscription). */
+export function BarreFenetre() {
+  if (!isTauri) return null;
+  return (
+    <div className="barre-fenetre" data-tauri-drag-region>
+      <ControlesFenetre />
+    </div>
   );
 }
 

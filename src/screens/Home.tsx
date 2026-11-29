@@ -6,7 +6,7 @@ import { daysBetween, fmtJourLong, sameDay, upper } from '../lib/dates';
 import { MOD } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useUi, type Vue } from '../state/ui';
-import { AmbianceSwitch, AppGlyph, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
+import { AmbianceSwitch, AppGlyph, ControlesFenetre, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
 import { ConnecterApp, ModifierApp, SupprimerApp, deplacer, useAppActions } from './apps/gestion';
 import { MenuProfil, MinuteurChip } from './Shell';
 import { connecteur } from '../core/connecteurs';
@@ -41,15 +41,16 @@ export function Home() {
 
   return (
     <div className="home">
-      <header className="topbar">
+      <header className="topbar" data-tauri-drag-region>
         <Lockup size={32} />
         <span className="spacer" />
         <MinuteurChip />
         <AmbianceSwitch />
         <ThemeSwitch />
         <MenuProfil />
+        <ControlesFenetre />
       </header>
-      <main className="home-body">
+      <main className="home-body vue-entree">
         <div style={{ textAlign: 'center' }}>
           <p className="kicker">
             {upper(fmtJourLong(now))} · {nbAujourdhui === 0 ? 'RIEN À L’AGENDA AUJOURD’HUI' : `${nbAujourdhui} ÉVÉNEMENT${nbAujourdhui > 1 ? 'S' : ''} AUJOURD’HUI`}

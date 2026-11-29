@@ -6,7 +6,7 @@ import { MOD } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useSession } from '../state/session';
 import { useUi } from '../state/ui';
-import { AmbianceSwitch, AppGlyph, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
+import { AmbianceSwitch, AppGlyph, ControlesFenetre, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
 import { AppView } from './AppView';
 import { Catalogue } from './Catalogue';
 import { Constellation } from './Constellation';
@@ -19,21 +19,23 @@ import { Reglages } from './Reglages';
 
 /** Ouvrir une app fait apparaître la barre latérale (dock) ; le logo gélule ramène à l'accueil. */
 export function Shell() {
-  const { vue } = useUi();
+  const { vue, projetId } = useUi();
   return (
     <div className="shell">
       <Dock />
       <div className="main">
         <TopBar />
         <main className={`main-body${vue === 'app' ? ' flush' : ''}`} id="contenu">
-          {vue === 'orbite' && <Orbite />}
-          {vue === 'constellation' && <Constellation />}
-          {vue === 'objectifs' && <Objectifs />}
-          {vue === 'controle' && <Controle />}
-          {vue === 'catalogue' && <Catalogue />}
-          {vue === 'reglages' && <Reglages />}
-          {vue === 'minuteur' && <Minuteur />}
-          {vue === 'app' && <AppView />}
+          <div key={vue === 'app' ? 'app' : `${vue}-${projetId ?? ''}`} className={vue === 'app' ? undefined : 'vue-entree'}>
+            {vue === 'orbite' && <Orbite />}
+            {vue === 'constellation' && <Constellation />}
+            {vue === 'objectifs' && <Objectifs />}
+            {vue === 'controle' && <Controle />}
+            {vue === 'catalogue' && <Catalogue />}
+            {vue === 'reglages' && <Reglages />}
+            {vue === 'minuteur' && <Minuteur />}
+            {vue === 'app' && <AppView />}
+          </div>
         </main>
       </div>
     </div>
@@ -50,7 +52,7 @@ function Dock() {
       (espace === 'tout' || ((a.espaces.length === 0 || a.espaces.includes(espace)) && !a.masquee_dans.includes(espace))),
   );
   return (
-    <nav className="dock" aria-label="Dock">
+    <nav className="dock" aria-label="Dock" data-tauri-drag-region>
       <button className="dock-logo" aria-label="Accueil, toutes les apps" title={`Accueil (${MOD} 1)`} onClick={accueil}>
         <Symbole size={36} ink="var(--ink)" />
       </button>
@@ -96,7 +98,7 @@ function TopBar() {
   const { espaces } = useNoyau();
   const { espace, setEspace, setPalette } = useUi();
   return (
-    <header className="main-top">
+    <header className="main-top" data-tauri-drag-region>
       <div role="group" aria-label="Espaces" className="inline" style={{ gap: 6 }}>
         {[{ id: 'tout', nom: 'Tout' }, ...espaces].map((e) => (
           <button key={e.id} className="pill" aria-pressed={espace === e.id} onClick={() => setEspace(e.id)}>
@@ -113,6 +115,7 @@ function TopBar() {
       <AmbianceSwitch />
       <ThemeSwitch />
       <MenuProfil />
+      <ControlesFenetre />
     </header>
   );
 }

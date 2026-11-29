@@ -4,11 +4,29 @@
 
 mod appview;
 mod db;
+mod natif;
 mod secrets;
+
+use tauri_plugin_window_state::StateFlags;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // En premier : un deuxième lancement ramène la Capsule déjà ouverte.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| natif::montrer(app)))
+        // Taille et position retenues ; la visibilité reste gérée par l'interface.
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(StateFlags::all() & !StateFlags::VISIBLE)
+                .build(),
+        )
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, None))
+        .setup(|app| {
+            natif::icone_zone_notification(app.handle())?;
+            natif::filet_affichage(app.handle());
+            Ok(())
+        })
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())

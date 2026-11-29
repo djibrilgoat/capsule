@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Symbole } from '../brand/Logo';
+import { BarreFenetre } from '../ui/kit';
 import { AuthError, dernierEmail, listProfils, signIn, signUp } from '../core/auth';
 import { PROFILS } from '../core/catalogue';
 import type { ProfilId, User } from '../core/models';
@@ -57,6 +58,7 @@ export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignu
 
   return (
     <div className="auth" data-theme="nuit">
+      <BarreFenetre />
       <Coins />
       <form className={`auth-pill${ouvert ? ' ouvert' : ''}`} onSubmit={submit} aria-label="Connexion">
         <Symbole size={88} ink="#F4F4EF" className={ouvert ? '' : 'respire'} ouvert={ouvert} />
@@ -136,6 +138,7 @@ export function Signup({
 
   return (
     <div className="auth" data-theme="nuit">
+      <BarreFenetre />
       <Coins />
       <form className="auth-card" onSubmit={submit} aria-label="Créer ma capsule">
         <div className="inline" style={{ gap: 16, flexWrap: 'nowrap' }}>

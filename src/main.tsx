@@ -10,11 +10,15 @@ import './styles/base.css';
 import './styles/ui.css';
 import './styles/screens.css';
 import { App } from './App';
+import { afficherFenetre, installerComportementNatif } from './platform/fenetre';
 
 document.documentElement.dataset.theme = 'nuit';
+installerComportementNatif();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+afficherFenetre();

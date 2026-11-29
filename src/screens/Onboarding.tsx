@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { Symbole } from '../brand/Logo';
+import { BarreFenetre } from '../ui/kit';
 import { CATEGORIES, OUTIL_PAR_DEFAUT, categoriesPour, outilsDe, type Categorie } from '../core/catalogue';
 import type { Espace, ProfilId, User } from '../core/models';
 import { creerObjectifs, installerApps, objectifsProposes, type ChoixOutil } from '../core/onboarding';
@@ -39,6 +40,7 @@ export function Onboarding({ user, profils, onDone }: { user: User; profils: Pro
 
   return (
     <div className="auth" data-theme="nuit" style={{ alignItems: 'flex-start' }}>
+      <BarreFenetre />
       <div className="auth-card" style={{ width: 760 }}>
         <div className="inline" style={{ gap: 16, flexWrap: 'nowrap' }}>
           <Symbole size={56} ink="#F4F4EF" />

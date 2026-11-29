@@ -1,6 +1,6 @@
 [package]
 name = "capsule"
-version = "0.2.1"
+version = "0.3.0"
 description = "Capsule — tous tes outils dans un seul espace, reliés entre eux."
 authors = ["Capsule"]
 edition = "2021"
@@ -15,11 +15,15 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 # « unstable » : plusieurs webviews dans une même fenêtre (apps intégrées).
-tauri = { version = "2", features = ["unstable"] }
+tauri = { version = "2", features = ["unstable", "tray-icon"] }
 tauri-plugin-http = "2"
 tauri-plugin-opener = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
+tauri-plugin-window-state = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-notification = "2"
+tauri-plugin-autostart = "2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 url = "2"

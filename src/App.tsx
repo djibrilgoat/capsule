@@ -3,11 +3,14 @@ import { listProfils, signOut } from './core/auth';
 import type { ProfilId, User } from './core/models';
 import { closeAllAppViews } from './platform/appviews';
 import { chercherMiseAJour } from './platform/updates';
+import { notifier } from './platform/fenetre';
+import { isTauri } from './platform';
+import { dayKey } from './lib/dates';
 import { Login, Signup } from './screens/Auth';
 import { Home } from './screens/Home';
 import { Onboarding } from './screens/Onboarding';
 import { Shell } from './screens/Shell';
-import { NoyauProvider } from './state/noyau';
+import { NoyauProvider, useNoyau } from './state/noyau';
 import { SessionCtx } from './state/session';
 import { UiProvider, useUi } from './state/ui';
 import { CommandPalette } from './ui/CommandPalette';
@@ -51,6 +54,28 @@ export function App() {
 
 function Capsule() {
   const { screen, accueil, aller, setPalette, palette, theme, setTheme, toast } = useUi();
+  const { briefings, alertes } = useNoyau();
+
+  // Notifications du système : briefing du matin (une fois par jour) et alertes graves nouvelles.
+  useEffect(() => {
+    if (!isTauri) return;
+    try {
+      const jour = dayKey(new Date());
+      const b = briefings.find((x) => x.type === 'jour' && x.date === jour);
+      if (b && localStorage.getItem('capsule.notif.briefing') !== jour) {
+        localStorage.setItem('capsule.notif.briefing', jour);
+        void notifier('Ton briefing du jour', b.resume);
+      }
+      const deja = new Set<string>(JSON.parse(localStorage.getItem('capsule.notif.alertes') ?? '[]'));
+      const nouvelles = alertes.filter((a) => a.gravite >= 3 && !deja.has(a.id));
+      if (nouvelles.length) {
+        localStorage.setItem('capsule.notif.alertes', JSON.stringify([...deja, ...nouvelles.map((a) => a.id)].slice(-200)));
+        void notifier('À surveiller', nouvelles.length > 1 ? `${nouvelles[0].titre} Et ${nouvelles.length - 1} autre${nouvelles.length > 2 ? 's' : ''}.` : nouvelles[0].titre);
+      }
+    } catch {
+      // stockage indisponible : pas de notification, rien de cassé
+    }
+  }, [briefings, alertes]);
 
   // Mise à jour : vérifiée une fois à l'ouverture, installée seulement si tu le demandes.
   useEffect(() => {

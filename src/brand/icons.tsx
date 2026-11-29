@@ -41,6 +41,8 @@ const P: Record<string, ReactNode> = {
 
   // — Interface —
   lune: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />,
+  reduire: <path d="M6 12h12" />,
+  agrandir: <rect x="6.5" y="6.5" width="11" height="11" rx="2" />,
   musique: (<><path d="M9 18V5.5l11-2V16" /><circle cx="6.5" cy="18" r="2.5" /><circle cx="17.5" cy="16" r="2.5" /></>),
   soleil: (<><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></>),
   chevron: <path d="m6 9 6 6 6-6" />,

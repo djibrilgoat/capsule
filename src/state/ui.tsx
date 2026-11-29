@@ -117,7 +117,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
   }, [theme]);
 
   useEffect(() => {
-    window.scrollTo(0, 0);
+    for (const el of document.querySelectorAll('#contenu, .home')) el.scrollTop = 0;
   }, [screen, vue, projetId, appId]);
 
   useEffect(() => {

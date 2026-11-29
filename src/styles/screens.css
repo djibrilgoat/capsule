@@ -524,3 +524,119 @@
 .tile:focus-within .tile-menu,
 .tile-menu:has([aria-expanded='true']) { opacity: 1; }
 .tile-menu .icon-btn.sm { width: 28px; height: 28px; }
+
+/* ——— App de bureau : la fenêtre ne défile pas, seuls les panneaux défilent ——— */
+html,
+body {
+  overflow: hidden;
+}
+.home,
+.auth {
+  height: 100vh;
+  overflow-y: auto;
+}
+.shell {
+  height: 100vh;
+  overflow: hidden;
+}
+.main {
+  height: 100vh;
+  overflow: hidden;
+}
+.main-body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.main-top {
+  position: static;
+}
+
+/* Réflexes de navigateur coupés : pas de sélection hors saisie, curseur flèche. */
+html.natif {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+html.natif input,
+html.natif textarea,
+html.natif select,
+html.natif [contenteditable='true'],
+html.natif .selectable {
+  -webkit-user-select: text;
+  user-select: text;
+}
+html.natif button,
+html.natif a,
+html.natif [role='button'],
+html.natif .tile,
+html.natif label {
+  cursor: default;
+}
+html.natif img {
+  -webkit-user-drag: none;
+}
+
+/* Boutons de fenêtre (Windows) */
+.ctrl-fenetre {
+  display: flex;
+  align-items: center;
+  margin-left: 4px;
+}
+.ctrl-fenetre button {
+  width: 40px;
+  height: 32px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--muted);
+  display: grid;
+  place-items: center;
+  transition: background var(--hover), color var(--hover);
+}
+.ctrl-fenetre button:hover {
+  background: var(--sunken);
+  color: var(--ink);
+}
+.ctrl-fenetre button.fermer:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.barre-fenetre {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 40px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  padding: 4px 8px;
+  z-index: 40;
+}
+.auth .auth-corner[style*='top'] {
+  top: 44px !important;
+}
+
+/* macOS : les feux tricolores se posent en haut à gauche. */
+html.mac .dock {
+  padding-top: 44px;
+}
+html.mac .topbar {
+  padding-left: 88px;
+}
+
+/* Transitions douces entre les vues */
+.vue-entree {
+  animation: vue-entree 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes vue-entree {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

@@ -13,6 +13,7 @@ import { insert, remove, update } from '../core/repo';
 import { fmtRelatif } from '../lib/dates';
 import { MOD, isTauri } from '../platform';
 import { chercherMiseAJour, type MiseAJour } from '../platform/updates';
+import { demarrageAuto } from '../platform/fenetre';
 import { useNoyau } from '../state/noyau';
 import { useSession } from '../state/session';
 import { useUi } from '../state/ui';
@@ -90,8 +91,31 @@ function Profil() {
         </button>
       </div>
       <Ambiance />
+      <DemarrageAuto />
       <p className="small muted">Profils : {user.profils.map((p) => PROFILS.find((x) => x.id === p)?.label).join(', ')}{user.profil_autre ? ` (${user.profil_autre})` : ''}</p>
     </section>
+  );
+}
+
+function DemarrageAuto() {
+  const [actif, setActif] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (isTauri) void demarrageAuto.actif().then(setActif).catch(() => setActif(false));
+  }, []);
+  if (!isTauri || actif === null) return null;
+  return (
+    <label className="check">
+      <input
+        type="checkbox"
+        checked={actif}
+        onChange={async (e) => {
+          const on = e.target.checked;
+          await demarrageAuto.regler(on);
+          setActif(on);
+        }}
+      />
+      Lancer Capsule à l’ouverture de ta session
+    </label>
   );
 }
 
