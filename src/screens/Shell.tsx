@@ -6,7 +6,7 @@ import { MOD } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useSession } from '../state/session';
 import { useUi } from '../state/ui';
-import { AppGlyph, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
+import { AmbianceSwitch, AppGlyph, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
 import { AppView } from './AppView';
 import { Catalogue } from './Catalogue';
 import { Constellation } from './Constellation';
@@ -110,6 +110,7 @@ function TopBar() {
         <span className="kbd">{MOD} K</span>
       </button>
       <MinuteurChip />
+      <AmbianceSwitch />
       <ThemeSwitch />
       <MenuProfil />
     </header>

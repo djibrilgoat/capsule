@@ -16,7 +16,7 @@ import { chercherMiseAJour, type MiseAJour } from '../platform/updates';
 import { useNoyau } from '../state/noyau';
 import { useSession } from '../state/session';
 import { useUi } from '../state/ui';
-import { AppGlyph, Field, Gauge, Modal, PageHead, ThemeSwitch } from '../ui/kit';
+import { AmbianceSwitch, AppGlyph, Field, Gauge, Modal, PageHead, ThemeSwitch } from '../ui/kit';
 import { ConnecterApp, ModifierApp, SupprimerApp, useAppActions } from './apps/gestion';
 import { Confidentialite } from './Confidentialite';
 
@@ -89,8 +89,34 @@ function Profil() {
           {ok ? 'Enregistré' : 'Enregistrer'}
         </button>
       </div>
+      <Ambiance />
       <p className="small muted">Profils : {user.profils.map((p) => PROFILS.find((x) => x.id === p)?.label).join(', ')}{user.profil_autre ? ` (${user.profil_autre})` : ''}</p>
     </section>
+  );
+}
+
+function Ambiance() {
+  const { volume, setVolume } = useUi();
+  return (
+    <div className="inline">
+      <span className="strong">Ambiance</span>
+      <AmbianceSwitch />
+      <label className="inline small muted" style={{ gap: 8 }}>
+        Volume
+        <input
+          type="range"
+          min={5}
+          max={100}
+          step={5}
+          value={Math.round(volume * 100)}
+          onChange={(e) => setVolume(Number(e.target.value) / 100)}
+          aria-label="Volume de la musique d’ambiance"
+          style={{ accentColor: 'var(--vert)', width: 160 }}
+        />
+        <span className="num">{Math.round(volume * 100)} %</span>
+      </label>
+      <span className="small muted">Une musique douce générée sur ton ordinateur, sans connexion.</span>
+    </div>
   );
 }
 

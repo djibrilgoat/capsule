@@ -136,6 +136,23 @@ export function ThemeSwitch() {
   );
 }
 
+/* ——— Musique d'ambiance ——— */
+export function AmbianceSwitch() {
+  const { ambiance, basculerAmbiance } = useUi();
+  return (
+    <button
+      className="icon-btn"
+      aria-pressed={ambiance}
+      aria-label={ambiance ? 'Couper la musique d’ambiance' : 'Lancer la musique d’ambiance'}
+      title={ambiance ? 'Couper l’ambiance' : 'Musique d’ambiance'}
+      onClick={basculerAmbiance}
+      style={ambiance ? { background: 'var(--vert)', color: 'var(--on-vert)', borderColor: 'var(--vert)' } : undefined}
+    >
+      <Icon name="musique" size={18} />
+    </button>
+  );
+}
+
 /* ——— Jauge ——— */
 export function Gauge({ pct, size, label }: { pct: number; size?: 'sm' | 'lg'; label?: string }) {
   return (

@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import type { Theme } from '../core/models';
 import { insert, update } from '../core/repo';
 import { nowIso } from '../lib/uuid';
+import { ambianceActive, arreterAmbiance, demarrerAmbiance, volumeAmbiance } from '../lib/ambiance';
 import { useNoyau } from './noyau';
 
 export type Vue = 'orbite' | 'constellation' | 'objectifs' | 'controle' | 'catalogue' | 'reglages' | 'minuteur' | 'app';
@@ -47,7 +48,20 @@ interface UiValue {
   minuteur: Minuteur;
   demarrerMinuteur: (objectifId: string | null, cible: number | null) => void;
   arreterMinuteur: () => Promise<number>;
+  ambiance: boolean;
+  basculerAmbiance: () => void;
+  volume: number;
+  setVolume: (v: number) => void;
 }
+
+const lireVolume = () => {
+  try {
+    const v = Number(localStorage.getItem('capsule.ambiance.volume'));
+    return Number.isFinite(v) && v > 0 && v <= 1 ? v : 0.35;
+  } catch {
+    return 0.35;
+  }
+};
 
 const Ctx = createContext<UiValue | null>(null);
 
@@ -72,6 +86,31 @@ export function UiProvider({ children }: { children: ReactNode }) {
     }
   });
   const idRef = useRef(1);
+  const [ambiance, setAmbiance] = useState(false);
+  const [volume, setVolumeState] = useState(lireVolume);
+
+  const basculerAmbiance = useCallback(() => {
+    if (ambianceActive()) {
+      arreterAmbiance();
+      setAmbiance(false);
+    } else {
+      void demarrerAmbiance(volume);
+      setAmbiance(true);
+    }
+  }, [volume]);
+
+  const setVolume = useCallback((v: number) => {
+    setVolumeState(v);
+    volumeAmbiance(v);
+    try {
+      localStorage.setItem('capsule.ambiance.volume', String(v));
+    } catch {
+      // préférence non enregistrée, sans conséquence
+    }
+  }, []);
+
+  // La musique s'arrête quand Capsule se verrouille.
+  useEffect(() => () => arreterAmbiance(), []);
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
@@ -180,6 +219,10 @@ export function UiProvider({ children }: { children: ReactNode }) {
         minuteur,
         demarrerMinuteur,
         arreterMinuteur,
+        ambiance,
+        basculerAmbiance,
+        volume,
+        setVolume,
       }}
     >
       {children}

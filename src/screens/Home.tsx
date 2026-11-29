@@ -6,7 +6,7 @@ import { daysBetween, fmtJourLong, sameDay, upper } from '../lib/dates';
 import { MOD } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useUi, type Vue } from '../state/ui';
-import { AppGlyph, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
+import { AmbianceSwitch, AppGlyph, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
 import { ConnecterApp, ModifierApp, SupprimerApp, deplacer, useAppActions } from './apps/gestion';
 import { MenuProfil, MinuteurChip } from './Shell';
 import { connecteur } from '../core/connecteurs';
@@ -45,6 +45,7 @@ export function Home() {
         <Lockup size={32} />
         <span className="spacer" />
         <MinuteurChip />
+        <AmbianceSwitch />
         <ThemeSwitch />
         <MenuProfil />
       </header>
