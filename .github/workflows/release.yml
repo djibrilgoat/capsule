@@ -1,0 +1,126 @@
+name: Release
+
+# Un tag vX.Y.Z construit Capsule pour Windows et macOS, puis publie une Release
+# avec des noms de fichiers fixes, pour que ces liens restent valables à chaque version :
+#   https://github.com/djibrilgoat/capsule/releases/latest/download/Capsule-Windows.exe
+#   https://github.com/djibrilgoat/capsule/releases/latest/download/Capsule-macOS.dmg
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verifier:
+    name: Vérifier le tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Le tag correspond à la version de l'app
+        run: |
+          version=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Le tag $GITHUB_REF_NAME ne correspond pas à la version $version de src-tauri/tauri.conf.json"
+            exit 1
+          fi
+
+  bureau:
+    name: Construire (${{ matrix.os }})
+    needs: verifier
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - os: windows-latest
+            bundles: nsis
+            source: src-tauri/target/release/bundle/nsis/*.exe
+            fichier: Capsule-Windows.exe
+          # macos-latest tourne sur Apple Silicon : le build vise arm64 (M1 et suivantes).
+          - os: macos-latest
+            bundles: app,dmg
+            source: src-tauri/target/release/bundle/dmg/*.dmg
+            fichier: Capsule-macOS.dmg
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      # SQLCipher compile OpenSSL : sur Windows il faut le Perl de Strawberry, pas celui de Git.
+      - name: Perl pour OpenSSL (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: echo "OPENSSL_SRC_PERL=C:\Strawberry\perl\bin\perl.exe" >> $env:GITHUB_ENV
+      - run: npm ci
+      - name: Construire l'app
+        run: npx tauri build --bundles ${{ matrix.bundles }}
+        env:
+          # Pas encore de certificat Apple : signature ad hoc, sinon macOS déclare l'app « endommagée ».
+          APPLE_SIGNING_IDENTITY: ${{ runner.os == 'macOS' && '-' || '' }}
+      - name: Contrôler la signature (macOS)
+        if: runner.os == 'macOS'
+        run: codesign --verify --deep --strict --verbose=2 src-tauri/target/release/bundle/macos/Capsule.app
+      - name: Renommer l'installateur
+        shell: bash
+        run: |
+          shopt -s nullglob
+          fichiers=(${{ matrix.source }})
+          if [ ${#fichiers[@]} -ne 1 ]; then
+            echo "::error::Un seul installateur attendu, trouvé : ${fichiers[*]:-aucun}"
+            exit 1
+          fi
+          mkdir -p sortie
+          cp "${fichiers[0]}" "sortie/${{ matrix.fichier }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.fichier }}
+          path: sortie/${{ matrix.fichier }}
+          if-no-files-found: error
+
+  publier:
+    name: Publier la Release
+    needs: bureau
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: sortie
+          merge-multiple: true
+      - name: Notes de version
+        run: |
+          cat > notes.md <<'EOF'
+          ## Installer Capsule
+
+          - **Windows** : télécharge `Capsule-Windows.exe` et lance-le.
+          - **macOS** (puces Apple Silicon, M1 et suivantes) : télécharge `Capsule-macOS.dmg`, ouvre-le et glisse Capsule dans Applications.
+
+          ## Premier lancement
+
+          L'app n'est pas encore signée. Ton système affiche un avertissement la première fois, c'est attendu.
+
+          - **Windows** : clique sur Informations complémentaires, puis Exécuter quand même.
+          - **macOS 14 et avant** : clic droit sur Capsule dans Applications, puis Ouvrir.
+          - **macOS 15 et après** : lance Capsule une fois, puis va dans Réglages Système, Confidentialité et sécurité, et clique sur Ouvrir quand même.
+          EOF
+      - name: Créer la Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ls -l sortie
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" sortie/Capsule-Windows.exe sortie/Capsule-macOS.dmg --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" sortie/Capsule-Windows.exe sortie/Capsule-macOS.dmg \
+              --verify-tag --latest --title "Capsule ${GITHUB_REF_NAME#v}" --notes-file notes.md
+          fi

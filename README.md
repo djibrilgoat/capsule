@@ -45,6 +45,8 @@ npm run tauri build   # installateurs dans src-tauri/target/release/bundle
 
 La CI GitHub Actions compile l'app pour Windows et macOS à chaque push et publie les installateurs en artefacts du run.
 
+Pour publier une version : aligne `version` dans `src-tauri/tauri.conf.json` et `package.json`, puis pousse un tag `vX.Y.Z`. Le workflow `release.yml` construit l'app et crée la Release avec des noms fixes (`Capsule-Windows.exe`, `Capsule-macOS.dmg` pour Apple Silicon), toujours accessibles via `releases/latest/download/…`.
+
 ### Contrôle avec un modèle local (facultatif)
 
 Installe [Ollama](https://ollama.com), puis dans Capsule : Réglages → Contrôle → « Préparer Contrôle ». Modèle par défaut : `llama3.2:3b` (2 à 3 Go, 8 Go de mémoire conseillés). Sans modèle, Contrôle rédige avec des règles, et les alertes restent toujours actives.

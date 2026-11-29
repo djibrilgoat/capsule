@@ -1,9 +1,12 @@
 name: CI
 
+# Le site vitrine (site/) est déployé par Cloudflare Pages : il ne relance pas la compilation de l'app.
 on:
   push:
     branches: [main]
+    paths-ignore: ['site/**']
   pull_request:
+    paths-ignore: ['site/**']
   workflow_dispatch:
 
 concurrency:
