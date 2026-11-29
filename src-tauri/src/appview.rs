@@ -4,11 +4,44 @@
 //! Les sites chargés ici n'ont accès à aucune commande de Capsule.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::Mutex;
 
-use tauri::webview::WebviewBuilder;
+use tauri::webview::{NewWindowResponse, WebviewBuilder};
 use tauri::{AppHandle, LogicalPosition, LogicalSize, Manager, State, WebviewUrl, WebviewWindowBuilder};
+use tauri_plugin_opener::OpenerExt;
 use url::Url;
+
+static POPUPS: AtomicU32 = AtomicU32::new(0);
+
+/// Webview d'app qui accepte les fenêtres pop-up (connexion Google, Notion…).
+/// La pop-up s'ouvre dans une fenêtre Capsule qui partage la session de l'app
+/// et garde le lien `window.opener` : la connexion revient bien dans l'app.
+/// Si la fenêtre ne peut pas être créée, l'adresse s'ouvre dans le navigateur.
+fn builder_avec_popups(app: &AppHandle, label: &str, url: Url) -> WebviewBuilder<tauri::Wry> {
+    let handle = app.clone();
+    WebviewBuilder::new(label, WebviewUrl::External(url)).on_new_window(move |cible, features| {
+        let n = POPUPS.fetch_add(1, Ordering::Relaxed);
+        let fenetre = WebviewWindowBuilder::new(
+            &handle,
+            format!("popup-{n}"),
+            WebviewUrl::External("about:blank".parse().expect("adresse vide valide")),
+        )
+        .window_features(features)
+        .on_document_title_changed(|w, titre| {
+            let _ = w.set_title(&titre);
+        })
+        .title(cible.as_str())
+        .build();
+        match fenetre {
+            Ok(window) => NewWindowResponse::Create { window },
+            Err(_) => {
+                let _ = handle.opener().open_url(cible.as_str(), None::<&str>);
+                NewWindowResponse::Deny
+            }
+        }
+    })
+}
 
 /// Dernière adresse demandée par l'interface pour chaque webview.
 #[derive(Default)]
@@ -63,7 +96,7 @@ pub async fn appview_show(
     }
     let window = app.get_window("main").ok_or("Fenêtre principale introuvable.")?;
     window
-        .add_child(WebviewBuilder::new(&label, WebviewUrl::External(target)), pos, size)
+        .add_child(builder_avec_popups(&app, &label, target), pos, size)
         .map_err(err)?;
     Ok(())
 }
