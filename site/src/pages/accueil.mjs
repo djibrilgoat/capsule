@@ -134,7 +134,6 @@ ${ctas(x)}
 <p class="note-os note-intel" data-intel hidden>${x.intel}</p>
 <p class="telecharger__meta">${x.gratuit} · <span class="seulement-windows">${x.metaWindows}</span><span class="seulement-mac">${x.metaMac}</span></p>
 <p class="telecharger__autre"><a class="seulement-windows" href="${mac}" data-cible="mac">${x.aussiMac}</a><a class="seulement-mac" href="${windows}" data-cible="windows">${x.aussiWindows}</a></p>
-<p class="telecharger__aide">${x.aide} <a href="#installation">${x.aideLien}</a></p>
 </div>
 <a class="heros__suite" href="#avant-apres">${x.voirDiff}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
 </section>

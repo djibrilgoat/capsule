@@ -29,6 +29,23 @@ const fichier = async (chemin) => (await stat(chemin).catch(() => null))?.isFile
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://localhost');
+
+  // Fonction /api/contact, comme sur Cloudflare. Les variables RESEND_API_KEY et CONTACT_TO
+  // viennent de l'environnement ; sans elles, la fonction répond « non configuré ».
+  if (url.pathname === '/api/contact') {
+    const morceaux = [];
+    for await (const m of req) morceaux.push(m);
+    const requete = new Request(`http://${req.headers.host}${req.url}`, {
+      method: req.method,
+      headers: req.headers,
+      body: req.method === 'POST' ? Buffer.concat(morceaux) : undefined,
+    });
+    const fonction = await import('./functions/api/contact.js');
+    const reponse = req.method === 'POST' ? await fonction.onRequestPost({ request: requete, env: process.env }) : fonction.onRequest();
+    res.writeHead(reponse.status, Object.fromEntries(reponse.headers)).end(Buffer.from(await reponse.arrayBuffer()));
+    return;
+  }
+
   const brut = decodeURIComponent(url.pathname);
   const chemin = normalize(brut).replace(/^(\.\.[/\\])+/, '');
   let statut = 200;

@@ -15,7 +15,7 @@ const fr = article({
       'Sur ce site',
       `<ul>
 <li><strong>Aucun cookie, aucun traceur, aucune mesure d’audience.</strong> C’est pour ça qu’il n’y a pas de bandeau cookies.</li>
-<li><strong>Aucun formulaire, aucun service tiers.</strong> Les polices sont hébergées sur le site : ta visite ne contacte ni Google ni aucun autre service.</li>
+<li><strong>Aucun service tiers au chargement.</strong> Les polices sont hébergées sur le site : ta visite ne contacte ni Google ni aucun autre service.</li>
 <li><strong>Données techniques.</strong> Pour afficher les pages et protéger le site contre les attaques, l’hébergeur Cloudflare traite des données de connexion (adresse IP, navigateur, page demandée). Base légale : l’intérêt légitime à fournir un site sûr et disponible (article 6.1.f du RGPD). Cloudflare les conserve pour une durée limitée, selon sa ${externe('https://www.cloudflare.com/fr-fr/privacypolicy/', 'politique de confidentialité')}.</li>
 <li><strong>Détection du système.</strong> La page d’accueil lit dans ton navigateur si tu es sur Windows ou sur Mac, pour te proposer le bon fichier. Cette information reste dans ton navigateur : elle n’est ni enregistrée ni envoyée.</li>
 </ul>`,
@@ -26,7 +26,7 @@ const fr = article({
     ],
     [
       'Quand tu me contactes',
-      `<p>Le contact passe par les tickets GitHub du projet. Ils sont publics : n’y écris aucune donnée personnelle (adresse, téléphone, contenu de ta base). GitHub traite ton compte et tes messages selon sa ${externe('https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement', 'déclaration de confidentialité')}. J’utilise tes messages seulement pour te répondre et suivre ta demande (base légale : intérêt légitime). Tu peux me demander de supprimer ton ticket à tout moment.</p>`,
+      `<p>Le formulaire de contact recueille ton e-mail, ton message et, si tu le donnes, ton prénom. Ils me sont transmis par e-mail via Resend, un service d’envoi d’e-mails, puis arrivent dans ma messagerie. Je les utilise seulement pour te répondre et suivre ta demande (base légale : intérêt légitime). Je les garde au plus 3 ans après notre dernier échange. Ton adresse n’est jamais publiée ni ajoutée à une liste. Resend traite ces données selon sa ${externe('https://resend.com/legal/privacy-policy', 'politique de confidentialité')}.</p>`,
     ],
     [
       'Dans l’app Capsule',
@@ -42,11 +42,11 @@ const fr = article({
     ],
     [
       'Transferts hors de l’Union européenne',
-      `<p>Cloudflare et GitHub sont établis aux États-Unis. Ces transferts sont encadrés par les garanties prévues par le RGPD : le cadre de protection des données UE–États-Unis (Data Privacy Framework) ou les clauses contractuelles types de la Commission européenne.</p>`,
+      `<p>Cloudflare, GitHub et Resend sont établis aux États-Unis. Ces transferts sont encadrés par les garanties prévues par le RGPD : le cadre de protection des données UE–États-Unis (Data Privacy Framework) ou les clauses contractuelles types de la Commission européenne.</p>`,
     ],
     [
       'Tes droits',
-      `<p>Tu peux demander l’accès à tes données, leur rectification, leur effacement, leur portabilité ou la limitation de leur traitement, et tu peux t’opposer à leur traitement. Passe par ${contact('fr')}, en indiquant « Demande RGPD » sans y écrire de donnée personnelle : je réponds sous un mois au plus et on convient d’un échange privé si besoin.</p>
+      `<p>Tu peux demander l’accès à tes données, leur rectification, leur effacement, leur portabilité ou la limitation de leur traitement, et tu peux t’opposer à leur traitement. Passe par ${contact('fr')} en choisissant le sujet « Mes données (RGPD) » : je réponds sous un mois au plus.</p>
 <p>Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la ${externe('https://www.cnil.fr/fr/plaintes', 'CNIL')}.</p>`,
     ],
   ],
@@ -66,7 +66,7 @@ const en = article({
       'On this site',
       `<ul>
 <li><strong>No cookies, no trackers, no analytics.</strong> That is why there is no cookie banner.</li>
-<li><strong>No forms, no third-party services.</strong> Fonts are hosted on the site: your visit does not contact Google or any other service.</li>
+<li><strong>No third-party services on load.</strong> Fonts are hosted on the site: your visit does not contact Google or any other service.</li>
 <li><strong>Technical data.</strong> To serve the pages and protect the site from attacks, the host Cloudflare processes connection data (IP address, browser, requested page). Legal basis: the legitimate interest in running a safe and available site (Article 6(1)(f) GDPR). Cloudflare keeps it for a limited time, according to its ${externe('https://www.cloudflare.com/privacypolicy/', 'privacy policy')}.</li>
 <li><strong>System detection.</strong> The home page reads in your browser whether you use Windows or Mac, to offer you the right file. This information stays in your browser: it is neither stored nor sent.</li>
 </ul>`,
@@ -77,7 +77,7 @@ const en = article({
     ],
     [
       'When you contact me',
-      `<p>Contact goes through the project’s GitHub issues. They are public: do not write any personal data in them (address, phone number, content of your database). GitHub processes your account and messages according to its ${externe('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'privacy statement')}. I only use your messages to answer you and follow up on your request (legal basis: legitimate interest). You can ask me to delete your issue at any time.</p>`,
+      `<p>The contact form collects your email, your message and, if you give it, your first name. They are sent to me by email through Resend, an email delivery service, then land in my mailbox. I only use them to answer you and follow up on your request (legal basis: legitimate interest). I keep them for at most 3 years after our last exchange. Your address is never published or added to a list. Resend processes this data according to its ${externe('https://resend.com/legal/privacy-policy', 'privacy policy')}.</p>`,
     ],
     [
       'In the Capsule app',
@@ -93,11 +93,11 @@ const en = article({
     ],
     [
       'Transfers outside the European Union',
-      `<p>Cloudflare and GitHub are based in the United States. These transfers rely on the safeguards provided by the GDPR: the EU–US Data Privacy Framework or the European Commission’s standard contractual clauses.</p>`,
+      `<p>Cloudflare, GitHub and Resend are based in the United States. These transfers rely on the safeguards provided by the GDPR: the EU–US Data Privacy Framework or the European Commission’s standard contractual clauses.</p>`,
     ],
     [
       'Your rights',
-      `<p>You can request access to your data, its correction, deletion or portability, or the restriction of its processing, and you can object to its processing. Use ${contact('en')}, marking it “GDPR request” without writing any personal data: I answer within one month at most and we agree on a private exchange if needed.</p>
+      `<p>You can request access to your data, its correction, deletion or portability, or the restriction of its processing, and you can object to its processing. Use ${contact('en')} and choose the subject “My data (GDPR)”: I answer within one month at most.</p>
 <p>If you believe your rights are not respected, you can file a complaint with the French data protection authority, the ${externe('https://www.cnil.fr/en/', 'CNIL')}, or with the authority of your country.</p>`,
     ],
   ],

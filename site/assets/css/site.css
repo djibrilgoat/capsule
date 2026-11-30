@@ -599,3 +599,112 @@ a.reseau:hover { border-color: var(--gris); color: var(--blanc); }
   .flux, .fen__badge { animation: none; }
   .fen, .fen__desordre, .fen__range, .ap-cadre, .ap-sans, .ap-notes, .ap-liens, .ap-scene, .interrupteur__piste, .interrupteur__bouton, .profils__onglets button { transition: none; }
 }
+
+/* =====================================================================
+   Micro-animations : lentes, courtes, discrètes. Coupées si « réduire les animations ».
+   ===================================================================== */
+:root { --doux: cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+/* Entrée du haut de page, en CSS seul (aucun clignotement) */
+@keyframes entree { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.heros > *, .article > :nth-child(-n+3), .introuvable > * { animation: entree 0.9s var(--doux) both; }
+.heros > :nth-child(2) { animation-delay: 0.08s; }
+.heros > :nth-child(3) { animation-delay: 0.16s; }
+.heros > :nth-child(4) { animation-delay: 0.24s; }
+.heros > :nth-child(5) { animation-delay: 0.32s; }
+.heros > :nth-child(6) { animation-delay: 0.4s; }
+.article > :nth-child(2), .introuvable > :nth-child(2) { animation-delay: 0.08s; }
+.article > :nth-child(3), .introuvable > :nth-child(3) { animation-delay: 0.16s; }
+
+/* Apparitions au défilement (classes posées par site.js) */
+.apparition { opacity: 0; transform: translateY(18px); transition: opacity 0.8s var(--doux), transform 0.8s var(--doux); transition-delay: calc(var(--rang, 0) * 70ms); }
+.apparition.est-visible { opacity: 1; transform: none; }
+
+/* En-tête : filet quand on défile */
+.entete { border-bottom: 1px solid transparent; transition: border-color 0.4s var(--doux), background 0.4s var(--doux); }
+.entete.est-defile { border-bottom-color: var(--ligne); }
+
+/* Liens : couleur qui glisse */
+a, .entete__nav a, .pied li a, .langue, .entete__telecharger, .heros__suite, .bouton-contour { transition: color 0.25s var(--doux), border-color 0.25s var(--doux), background-color 0.25s var(--doux), box-shadow 0.3s var(--doux), transform 0.3s var(--doux); }
+
+/* Bouton vert : léger soulèvement */
+.cta { transition: box-shadow 0.35s var(--doux), transform 0.35s var(--doux); }
+.cta:hover { transform: translateY(-2px); }
+.cta:active { transform: translateY(0); transition-duration: 0.1s; }
+.cta .icone { transition: transform 0.35s var(--doux); }
+.cta:hover .icone { transform: translateY(2px); }
+
+/* Flèche « Voir la différence » qui descend un peu */
+.heros__suite svg { transition: transform 0.35s var(--doux); }
+.heros__suite:hover svg { transform: translateY(3px); }
+
+/* Cartes : soulèvement et bord qui s'éclaire */
+.carte, .profil__texte, .profil__orbite, .reseau, .ap-lignes li { transition: transform 0.45s var(--doux), border-color 0.45s var(--doux), opacity 0.8s var(--doux); }
+.carte:hover, .ap-lignes li:hover { transform: translateY(-3px); border-color: var(--bord); }
+.apparition.carte:hover, .apparition.est-visible.carte:hover { transform: translateY(-3px); }
+.carte__pastille, .trois__num { transition: transform 0.45s var(--doux); }
+.carte:hover .carte__pastille { transform: scale(1.06); }
+.trois .carte:hover .trois__num { transform: translateX(3px); }
+.profil__apps li, .profil__orbite li { transition: border-color 0.3s var(--doux), transform 0.3s var(--doux); }
+.profil__apps li:hover { border-color: var(--bord); transform: translateY(-1px); }
+.profil__orbite li:hover { transform: translateX(3px); }
+
+/* Profils : changement de panneau en fondu */
+@keyframes fondu { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.profil:not([hidden]) { animation: fondu 0.5s var(--doux); }
+.profils__onglets button:hover:not([aria-selected='true']) { border-color: var(--gris); }
+
+/* Interrupteur : petit appui */
+.interrupteur { transition: border-color 0.3s var(--doux), transform 0.2s var(--doux); }
+.interrupteur:hover { border-color: var(--bord); }
+.interrupteur:active { transform: scale(0.98); }
+
+/* FAQ : la réponse glisse en douceur */
+.faq summary { transition: color 0.25s var(--doux); }
+.faq summary:hover { color: var(--vert); }
+.faq summary:hover .icone { border-color: var(--gris); }
+.faq details[open] p { animation: fondu 0.45s var(--doux); }
+
+/* Formulaire */
+.formulaire input, .formulaire select, .formulaire textarea { transition: border-color 0.25s var(--doux), background-color 0.25s var(--doux); }
+.formulaire__statut:not(:empty) { animation: fondu 0.4s var(--doux); }
+
+@media (prefers-reduced-motion: reduce) {
+  .heros > *, .article > *, .introuvable > *, .profil:not([hidden]), .faq details[open] p, .formulaire__statut:not(:empty) { animation: none; }
+  .apparition { opacity: 1; transform: none; transition: none; }
+  .cta:hover, .carte:hover, .ap-lignes li:hover, .profil__apps li:hover, .profil__orbite li:hover, .cta:hover .icone, .heros__suite:hover svg, .carte:hover .carte__pastille, .trois .carte:hover .trois__num { transform: none; }
+}
+
+/* =====================================================================
+   Formulaire de contact
+   ===================================================================== */
+.formulaire { margin-top: 40px; display: grid; gap: 18px; padding: clamp(20px, 4vw, 32px); border: 1px solid var(--ligne); border-radius: 24px; background: var(--carte); }
+.formulaire__ligne { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 18px; }
+.champ { display: grid; gap: 8px; }
+.champ label { font-size: 14px; font-weight: 600; color: var(--blanc); }
+.champ label span { margin-left: 6px; font-weight: 400; color: var(--gris); }
+.formulaire input, .formulaire select, .formulaire textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--bord);
+  border-radius: 12px;
+  background: var(--noir);
+  color: var(--blanc);
+  font: 400 16px/1.5 var(--texte);
+}
+.formulaire textarea { resize: vertical; min-height: 150px; }
+.formulaire select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--gris) 50%), linear-gradient(135deg, var(--gris) 50%, transparent 50%); background-position: calc(100% - 20px) 50%, calc(100% - 15px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 40px; }
+.formulaire input:hover, .formulaire select:hover, .formulaire textarea:hover { border-color: var(--gris); }
+.formulaire input:focus-visible, .formulaire select:focus-visible, .formulaire textarea:focus-visible { outline: 2px solid var(--vert); outline-offset: 1px; border-color: transparent; }
+.champ--piege { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.formulaire__pied { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+.bouton-plein { border-color: var(--blanc); background: var(--blanc); color: var(--noir); cursor: pointer; font: 600 15px/1 var(--texte); }
+.bouton-plein:hover { background: transparent; color: var(--blanc); }
+.bouton-plein:disabled { opacity: 0.6; cursor: progress; }
+.formulaire__mentions { margin: 0; font-size: 13px; color: var(--gris); }
+.formulaire__statut { margin: 0; font-size: 15px; }
+.formulaire__statut:empty { display: none; }
+.formulaire__statut[data-type='ok'] { color: var(--vert); }
+.formulaire__statut[data-type='erreur'] { color: var(--alerte); }
+.formulaire.est-envoye .champ, .formulaire.est-envoye .formulaire__ligne { opacity: 0.5; }

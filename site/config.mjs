@@ -14,7 +14,7 @@ export default {
   },
 
   depot: 'https://github.com/djibrilgoat/capsule',
-  tickets: 'https://github.com/djibrilgoat/capsule/issues',
+  tickets: 'https://github.com/djibrilgoat/capsule/issues', // plus affiché sur le site (remplacé par le formulaire)
 
   // Adresse de contact publique. Vide : le site renvoie vers les tickets GitHub et n'affiche aucune adresse.
   // Pour en ajouter une, prends une adresse dédiée (jamais ta boîte perso) : elle sera visible par tous.

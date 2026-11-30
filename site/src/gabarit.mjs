@@ -10,7 +10,12 @@ export const routes = {
   contact: { fr: '/contact/', en: '/en/contact/' },
   reseaux: { fr: '/reseaux/', en: '/en/social/' },
   introuvable: { fr: '/404.html', en: '/en/404.html' },
+  contactMerci: { fr: '/contact/merci/', en: '/en/contact/thanks/' },
+  contactErreur: { fr: '/contact/erreur/', en: '/en/contact/error/' },
 };
+
+// Pages techniques : hors sitemap, non indexées.
+export const nonIndexables = new Set(['introuvable', 'contactMerci', 'contactErreur']);
 
 export const lien = (cle, langue, ancre = '') => routes[cle][langue] + (ancre ? `#${ancre}` : '');
 
@@ -23,7 +28,6 @@ const textes = {
     navSections: 'Sections',
     sections: [['C’est quoi', 'quoi'], ['Avant / après', 'avant-apres'], ['Pour qui', 'pour-qui'], ['FAQ', 'faq']],
     telecharger: 'Télécharger',
-    concu: 'Conçu par',
     navPied: 'Liens utiles',
     pied: [
       ['FAQ', lien('accueil', 'fr', 'faq')],
@@ -42,7 +46,6 @@ const textes = {
     navSections: 'Sections',
     sections: [['What it is', 'quoi'], ['Before / after', 'avant-apres'], ['Who it is for', 'pour-qui'], ['FAQ', 'faq']],
     telecharger: 'Download',
-    concu: 'Designed by',
     navPied: 'Useful links',
     pied: [
       ['FAQ', lien('accueil', 'en', 'faq')],
@@ -83,7 +86,7 @@ export function typographie(html) {
 export function page({ langue, cle, titre, description, corps, fichiers, scripts = false, donnees = '' }) {
   const t = textes[langue];
   const autre = t.autreLangue.code;
-  const indexable = cle !== 'introuvable';
+  const indexable = !nonIndexables.has(cle);
   const url = (l) => config.siteUrl + routes[cle][l];
   // Sur une 404, le sélecteur de langue mène à l'accueil de l'autre langue.
   const versAutre = indexable ? routes[cle][autre] : routes.accueil[autre];
@@ -107,7 +110,8 @@ export function page({ langue, cle, titre, description, corps, fichiers, scripts
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
     `<link rel="preload" href="${fichiers.anton}" as="font" type="font/woff2" crossorigin>`,
     `<link rel="stylesheet" href="${fichiers.css}">`,
-    scripts ? `<script src="${fichiers.os}"></script>\n<script src="${fichiers.js}" defer></script>` : '',
+    // Scripts sur toutes les pages : détection du système, animations d'apparition, formulaire.
+    `<script src="${fichiers.os}"></script>\n<script src="${fichiers.js}" defer></script>`,
     `<meta property="og:type" content="website">`,
     `<meta property="og:site_name" content="Capsule">`,
     `<meta property="og:title" content="${echapper(titre)}">`,
@@ -144,7 +148,7 @@ ${tetes.join('\n')}
 ${corps}
 </main>
 <footer class="pied">
-<p>© 2026 Capsule · ${t.concu} <a href="${lien('contact', langue)}">${config.auteur.toUpperCase()}</a></p>
+<p>© 2026 Capsule · <a href="${lien('contact', langue)}">${config.auteur.toUpperCase()}</a></p>
 <nav aria-label="${t.navPied}"><ul>${pied}</ul></nav>
 </footer>
 </body>

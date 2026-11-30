@@ -143,6 +143,76 @@
     });
   }
 
+  /* ---------- Formulaire de contact : envoi sans recharger la page ---------- */
+  var formulaire = document.querySelector('[data-contact]');
+  if (formulaire && window.fetch && window.FormData) {
+    var debut = formulaire.querySelector('[data-debut]');
+    if (debut) debut.value = String(Date.now());
+    var etat = formulaire.querySelector('[data-statut-contact]');
+    var bouton = formulaire.querySelector('[data-envoyer]');
+    var texteBouton = bouton.textContent;
+    var dire = function (texte, type) {
+      etat.textContent = texte;
+      etat.setAttribute('data-type', type);
+    };
+    formulaire.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!formulaire.checkValidity()) { formulaire.reportValidity(); return; }
+      bouton.disabled = true;
+      bouton.textContent = formulaire.getAttribute('data-envoi');
+      dire('', '');
+      fetch(formulaire.action, { method: 'POST', body: new FormData(formulaire), headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (rep) {
+          if (rep.ok) {
+            formulaire.reset();
+            formulaire.classList.add('est-envoye');
+            dire(formulaire.getAttribute('data-ok'), 'ok');
+          } else {
+            var cle = rep.raison === 'champs' ? 'data-champs' : rep.raison === 'non-configure' ? 'data-non-configure' : 'data-erreur';
+            dire(formulaire.getAttribute(cle), 'erreur');
+          }
+        })
+        .catch(function () { dire(formulaire.getAttribute('data-erreur'), 'erreur'); })
+        .then(function () { bouton.disabled = false; bouton.textContent = texteBouton; });
+    });
+  }
+
+  /* ---------- En-tête : un filet apparaît dès qu'on défile ---------- */
+  var entete = document.querySelector('.entete');
+  if (entete) {
+    var marquer = function () { entete.classList.toggle('est-defile', window.scrollY > 8); };
+    marquer();
+    window.addEventListener('scroll', marquer, { passive: true });
+  }
+
+  /* ---------- Apparitions douces au défilement ---------- */
+  // Ajoutées seulement par JavaScript : sans lui (ou avec « réduire les animations »), tout reste visible.
+  if (!calme.matches && 'IntersectionObserver' in window) {
+    var cibles = document.querySelectorAll(
+      '.bloc__titre, .surtitre--vert, .bloc__intro, .schema-cadre, .trois > li, .ap-tete .interrupteur, .ap-scene, .ap-legende, .ap-lignes > li, ' +
+      '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .pas > li, .signature, .local, .faq details, ' +
+      '.final > *, .article > *, .reseaux > li, .formulaire .champ, .formulaire__pied'
+    );
+    var vue = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('est-visible');
+        vue.unobserve(en.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    var hauteur = window.innerHeight;
+    Array.prototype.forEach.call(cibles, function (el) {
+      // Déjà à l'écran au chargement : on n'y touche pas (l'entrée CSS du haut de page s'en charge).
+      if (el.getBoundingClientRect().top < hauteur) return;
+      // Décalage en cascade entre éléments frères (cartes, lignes, questions).
+      var rang = Array.prototype.indexOf.call(el.parentNode.children, el);
+      el.style.setProperty('--rang', String(Math.min(rang, 6)));
+      el.classList.add('apparition');
+      vue.observe(el);
+    });
+  }
+
   /* ---------- Mac à puce Intel : prévenir avant le téléchargement ---------- */
   if (racine.getAttribute('data-os') === 'mac') {
     try {

@@ -8,19 +8,20 @@ import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import config from './config.mjs';
-import { page, routes } from './src/gabarit.mjs';
+import { page, routes, nonIndexables } from './src/gabarit.mjs';
 import accueil from './src/pages/accueil.mjs';
 import confidentialite from './src/pages/confidentialite.mjs';
 import cgu from './src/pages/cgu.mjs';
 import contact from './src/pages/contact.mjs';
 import reseaux from './src/pages/reseaux.mjs';
 import introuvable from './src/pages/introuvable.mjs';
+import { merci, erreur } from './src/pages/contact.mjs';
 import { cssAvantApres } from './src/accueil-donnees.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const dist = join(ici, 'dist');
 const langues = ['fr', 'en'];
-const pages = [accueil, confidentialite, cgu, contact, reseaux, introuvable];
+const pages = [accueil, confidentialite, cgu, contact, reseaux, introuvable, merci, erreur];
 
 const empreinte = (contenu) => createHash('sha256').update(contenu).digest('hex').slice(0, 10);
 
@@ -90,7 +91,7 @@ async function construire() {
 
   // sitemap.xml et robots.txt
   const jour = new Date().toISOString().slice(0, 10);
-  const indexables = pages.filter((p) => p.cle !== 'introuvable');
+  const indexables = pages.filter((p) => !nonIndexables.has(p.cle));
   const urls = indexables.flatMap((p) =>
     langues.map(
       (langue) => `  <url>
