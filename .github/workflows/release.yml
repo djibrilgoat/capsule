@@ -33,8 +33,10 @@ jobs:
   bureau:
     name: Construire (${{ matrix.os }})
     needs: verifier
+    # Le Mac est facultatif : si GitHub n'a pas de machine Mac libre, Windows sort quand même.
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     strategy:
-      fail-fast: true
+      fail-fast: false
       matrix:
         include:
           - os: windows-latest
@@ -104,7 +106,9 @@ jobs:
 
   publier:
     name: Publier la Release
-    needs: bureau
+    needs: [verifier, bureau]
+    # Publie dès que Windows est prêt, même si le Mac n'a pas pu être construit.
+    if: ${{ always() && needs.verifier.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -113,6 +117,19 @@ jobs:
         with:
           path: sortie
           merge-multiple: true
+      - name: Vérifier les fichiers (Mac facultatif)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if [ ! -f sortie/Capsule-Windows.exe ] || [ ! -f sortie/Capsule-Windows.exe.sig ]; then
+            echo "::error::Pas d'installateur Windows : rien n'est publié."
+            exit 1
+          fi
+          if [ ! -f sortie/Capsule-macOS.dmg ]; then
+            echo "::warning::Mac indisponible : la Release reprend le .dmg de la version précédente, sans mise à jour automatique Mac."
+            gh release download --pattern Capsule-macOS.dmg --dir sortie || echo "::warning::Pas de .dmg précédent."
+          fi
       - name: Notes de version
         run: |
           cat > notes.md <<'EOF'
@@ -132,16 +149,18 @@ jobs:
       - name: Manifeste de mise à jour (latest.json)
         run: |
           base="https://github.com/$GITHUB_REPOSITORY/releases/download/$GITHUB_REF_NAME"
+          plateformes=$(jq -n --arg b "$base" --rawfile ws sortie/Capsule-Windows.exe.sig \
+            '{"windows-x86_64": {signature: $ws, url: ($b + "/Capsule-Windows.exe")}}')
+          # Le Mac n'est annoncé que s'il a été construit pour cette version.
+          if [ -f sortie/Capsule-macOS.app.tar.gz.sig ]; then
+            plateformes=$(echo "$plateformes" | jq --arg b "$base" --rawfile ms sortie/Capsule-macOS.app.tar.gz.sig \
+              '. + {"darwin-aarch64": {signature: $ms, url: ($b + "/Capsule-macOS.app.tar.gz")}}')
+          fi
           jq -n \
             --arg v "${GITHUB_REF_NAME#v}" \
             --arg d "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-            --arg b "$base" \
-            --rawfile ws sortie/Capsule-Windows.exe.sig \
-            --rawfile ms sortie/Capsule-macOS.app.tar.gz.sig \
-            '{version: $v, notes: "Nouvelle version de Capsule.", pub_date: $d, platforms: {
-                "windows-x86_64": {signature: $ws, url: ($b + "/Capsule-Windows.exe")},
-                "darwin-aarch64": {signature: $ms, url: ($b + "/Capsule-macOS.app.tar.gz")}
-              }}' > sortie/latest.json
+            --argjson p "$plateformes" \
+            '{version: $v, notes: "Nouvelle version de Capsule.", pub_date: $d, platforms: $p}' > sortie/latest.json
           cat sortie/latest.json
       - name: Créer la Release
         env:
@@ -149,7 +168,10 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           ls -l sortie
-          fichiers=(sortie/Capsule-Windows.exe sortie/Capsule-macOS.dmg sortie/Capsule-macOS.app.tar.gz sortie/latest.json)
+          fichiers=(sortie/Capsule-Windows.exe sortie/latest.json)
+          for f in sortie/Capsule-macOS.dmg sortie/Capsule-macOS.app.tar.gz; do
+            if [ -f "$f" ]; then fichiers+=("$f"); fi
+          done
           if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
             gh release upload "$GITHUB_REF_NAME" "${fichiers[@]}" --clobber
           else
