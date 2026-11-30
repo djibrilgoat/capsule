@@ -27,7 +27,7 @@ const textes = {
     accueil: 'Capsule, accueil',
     autreLangue: { code: 'en', libelle: 'English' },
     navSections: 'Sections',
-    sections: [['C’est quoi', 'quoi'], ['Avant / après', 'avant-apres'], ['Pour qui', 'pour-qui'], ['FAQ', 'faq']],
+    sections: [['C’est quoi', 'quoi'], ['Avant / après', 'avant-apres'], ['Pour qui', 'pour-qui'], ['Partage', 'partage'], ['FAQ', 'faq']],
     telecharger: 'Télécharger',
     navPied: 'Liens utiles',
     pied: [
@@ -45,7 +45,7 @@ const textes = {
     accueil: 'Capsule, home',
     autreLangue: { code: 'fr', libelle: 'Français' },
     navSections: 'Sections',
-    sections: [['What it is', 'quoi'], ['Before / after', 'avant-apres'], ['Who it is for', 'pour-qui'], ['FAQ', 'faq']],
+    sections: [['What it is', 'quoi'], ['Before / after', 'avant-apres'], ['Who it is for', 'pour-qui'], ['Sharing', 'partage'], ['FAQ', 'faq']],
     telecharger: 'Download',
     navPied: 'Useful links',
     pied: [

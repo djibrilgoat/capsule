@@ -711,3 +711,31 @@ a, .entete__nav a, .pied li a, .langue, .entete__telecharger, .heros__suite, .bo
 
 /* Page d'arrivée d'un lien de partage */
 .rejoindre__etapes { text-align: left; max-width: 34rem; margin: 0 auto 1.25rem; padding-left: 1.4rem; display: grid; gap: .5rem; }
+
+/* =====================================================================
+   Partage de Constellation (accueil)
+   ===================================================================== */
+.partage { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: clamp(32px, 5vw, 64px); align-items: center; }
+.partage__image { width: 100%; max-width: 520px; height: auto; justify-self: center; }
+.partage__flux { animation: flux 2.4s linear infinite; }
+.partage__flux--retour { animation-direction: reverse; }
+@keyframes flux { to { stroke-dashoffset: -48; } }
+.partage__etoile { transform-box: fill-box; transform-origin: center; animation: pouls 3.2s var(--doux) infinite; }
+@keyframes pouls { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.25); } }
+.partage__colonnes { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; }
+.partage__liste ul { list-style: none; margin: 16px 0 0; padding: 0; display: grid; gap: 12px; }
+.partage__liste li { display: flex; align-items: flex-start; gap: 12px; font-size: 15px; line-height: 1.5; color: var(--gris-clair); }
+.partage__liste .icone { flex: none; margin-top: 2px; }
+.partage__liste--prive { background: transparent; border-style: dashed; }
+.partage__liste--prive li span { color: var(--gris); }
+.carte .partage__note { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--ligne); font-size: 14px; color: var(--gris); }
+.partage__garanties { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 28px 24px; }
+.partage__garanties li { padding-top: 18px; border-top: 1px solid var(--ligne); }
+.partage__garanties h3 { margin-top: 12px; font-size: 16px; font-weight: 600; }
+.partage__garanties p { margin-top: 6px; font-size: 14px; line-height: 1.55; color: var(--gris); }
+.partage__liste li { transition: transform 0.3s var(--doux); }
+.partage__liste li:hover { transform: translateX(3px); }
+@media (prefers-reduced-motion: reduce) {
+  .partage__flux, .partage__etoile { animation: none; }
+  .partage__liste li:hover { transform: none; }
+}

@@ -21,6 +21,11 @@ export const IC = {
   controle: '<path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9ZM18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z"/>',
   accueil: '<path d="M5 4h5v5H5ZM14 4h5v5h-5ZM5 15h5v5H5ZM14 15h5v5h-5Z"/>',
   hublots: '<path d="M6 4.5h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-11a2 2 0 0 1 2-2ZM15 4.5h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-3"/>',
+  lien: '<path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/>',
+  oeil: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0Z"/>',
+  sync: '<path d="M4 11a8 8 0 0 1 14-4.5L20 8.5M20 4v4.5h-4.5M20 13a8 8 0 0 1-14 4.5L4 15.5M4 20v-4.5h4.5"/>',
+  personne: '<path d="M8.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0ZM5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/>',
+  oeilBarre: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0ZM4 4l16 16"/>',
   cadenas: '<path d="M7 10.5h10a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5.5a2 2 0 0 1 2-2ZM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
 };
 
@@ -166,12 +171,44 @@ export const T = {
       liste: [
         ['accueil', 'Accueil', 'Toutes tes apps sur un écran. Tu cliques, l’app s’ouvre dans Capsule, au lieu d’un énième onglet.'],
         ['orbite', 'Orbite', 'Ta semaine sur une page : deadlines, rendez-vous, livrables, factures. Tout ce qui a une date.'],
-        ['constel', 'Constellation', 'Choisis un projet. Capsule affiche les mails, fichiers, tâches et personnes qui s’y rattachent.'],
+        ['constel', 'Constellation', 'Choisis un projet. Capsule affiche les mails, fichiers, tâches et personnes qui s’y rattachent. Et tu peux le partager.'],
         ['jauge', 'Objectifs', 'Lancer ton projet, signer 3 clients, valider ton année. Tu fixes le cap, Capsule suit où tu en es.'],
         ['controle', 'Contrôle', 'Une IA qui tourne sur ton ordinateur. Briefing le matin, bilan le vendredi, et une réponse à « sur quoi je me concentre ? ».'],
         ['recherche', 'Recherche universelle', 'Tape un mot, retrouve-le dans toutes tes apps reliées.'],
         ['hublots', 'Hublots', 'Deux ou trois apps côte à côte dans la même fenêtre, et tes dispositions enregistrées.'],
       ],
+    },
+
+    partage: {
+      surtitre: 'NOUVEAU · PARTAGE DE CONSTELLATION',
+      titre: ['UN PROJET,', 'À DEUX.'],
+      texte: 'Une Constellation, c’est un projet et tout ce qui y est relié : le dépôt GitHub, la page Notion, le dossier Drive, les échéances, les devis. Partage-la avec ton binôme : chacun l’a dans sa propre Capsule, et les modifications passent de l’un à l’autre.',
+      image: 'Deux Capsule reliées par un lien chiffré, un cadenas au milieu.',
+      toi: 'Toi',
+      binome: 'Ton binôme',
+      partTitre: 'Ce qui est partagé',
+      part: [
+        ['agenda', 'Les échéances : rendus, rendez-vous, livraisons'],
+        ['lien', 'Les liens vers les apps : page Notion, dépôt GitHub, dossier Drive'],
+        ['facture', 'Les documents : devis et factures, avec leurs montants'],
+        ['personne', 'Les personnes liées au projet : client, prof'],
+        ['notes', 'L’activité : notes, commits, changements d’étape'],
+      ],
+      noteLiens: 'Ton binôme voit le raccourci. Pour ouvrir la page ou le dépôt, il doit y avoir accès lui-même.',
+      resteTitre: 'Ce qui reste chez toi',
+      reste: ['Tes autres projets', 'Tes objectifs', 'Ton agenda perso', 'Tes connexions aux apps', 'Tes briefings', 'Tout élément que tu gardes privé'],
+      etapes: [
+        ['Partager', 'Dans la Constellation du projet, clique sur Partager. La fenêtre liste tout ce qui y est relié.'],
+        ['Garder privé', 'Clique sur l’œil d’un élément : il apparaît barré et reste chez toi.'],
+        ['Envoyer le lien', 'Crée le lien, copie-le, envoie-le par WhatsApp ou par mail. Ton binôme le colle dans Rejoindre un projet partagé.'],
+      ],
+      garanties: [
+        ['cadenas', 'Chiffré de bout en bout', 'La clé n’existe que dans vos deux Capsule et dans le lien. Le serveur ne garde qu’un bloc illisible, même pour moi.'],
+        ['personne', 'Pas de compte', 'Ni nom, ni e-mail. C’est le lien qui donne l’accès : traite-le comme un mot de passe.'],
+        ['sync', 'Synchro toutes les 30 secondes', 'Dans les deux sens, sans être connectés en même temps. Ce que l’un fait arrive chez l’autre à sa prochaine ouverture.'],
+        ['oeil', 'Tu gardes la main', 'Arrête le partage quand tu veux : le serveur efface tout. Sans synchro pendant 12 mois, il efface aussi.'],
+      ],
+      lien: 'Comment le partage protège tes données',
     },
 
     installation: {
@@ -193,7 +230,7 @@ export const T = {
     local: {
       surtitre: 'LOCAL D’ABORD',
       titre: ['TES DONNÉES', 'RESTENT CHEZ TOI.'],
-      texte: 'Capsule range tout sur ton ordinateur. Contrôle, son IA, tourne aussi sur ta machine : tes projets, tes clients et tes mails ne partent sur aucun serveur de Capsule.',
+      texte: 'Capsule range tout sur ton ordinateur. Contrôle, son IA, tourne aussi sur ta machine : tes projets, tes clients et tes mails ne partent sur aucun serveur de Capsule. Seule exception, si tu la choisis : un projet que tu partages, chiffré avant de quitter ta machine.',
       image: 'Un ordinateur portable avec un cadenas : les données restent sur la machine.',
       legende: 'Stocké sur cet ordinateur',
       lien: 'Lire la politique de confidentialité',
@@ -203,7 +240,9 @@ export const T = {
     faq: [
       ['Capsule est gratuit ?', 'Oui. Capsule est gratuit pendant toute la bêta, sans carte bancaire. Tu télécharges, tu installes, c’est tout.'],
       ['Ça marche sur Windows et sur Mac ?', 'Oui. Capsule est une app de bureau pour Windows 10 et 11, et pour macOS 11 ou plus récent. Sur Mac, il faut une puce Apple Silicon (M1 et suivantes). Le bouton de téléchargement te propose la bonne version.'],
-      ['Où vont mes données ?', 'Elles restent sur ton ordinateur. Capsule les range en local, et son IA tourne aussi en local. Tes projets, tes clients et tes mails ne sont envoyés sur aucun serveur de Capsule.'],
+      ['Où vont mes données ?', 'Elles restent sur ton ordinateur. Capsule les range en local, et son IA tourne aussi en local. Tes projets, tes clients et tes mails ne sont envoyés sur aucun serveur de Capsule. Si tu partages un projet, il est chiffré sur ton ordinateur avant d’être envoyé : le serveur ne peut pas le lire.'],
+      ['Je peux travailler à plusieurs sur un projet ?', 'Oui, depuis la version 0.6.0. Dans la Constellation du projet, clique sur Partager, crée le lien et envoie-le. Ton binôme le colle dans Capsule et le projet apparaît chez lui. Il peut aussi ajouter ses propres éléments, qui arrivent chez toi avec son nom.'],
+      ['Mon binôme a accès à tout ?', 'Non. Il reçoit ce projet et ce qui y est relié, sauf les éléments que tu gardes privés avec l’œil. Tes autres projets, tes objectifs, ton agenda perso et tes connexions aux apps ne partent jamais. Pour ouvrir une page Notion ou un dépôt GitHub du projet, il doit y avoir accès lui-même.'],
       ['Quelles apps je peux connecter ?', 'Celles que tu utilises déjà : mails, agenda, stockage en ligne, plateforme de cours, outils de design, de facturation ou de code. Si un outil s’ouvre dans un navigateur, il peut s’ouvrir dans Capsule.'],
       ['Quelle différence avec Notion ou Odoo ?', 'Notion te demande de tout ranger dans Notion. Odoo est pensé pour gérer une entreprise. Capsule part de tes apps actuelles et les réunit pour une seule personne : toi.'],
       ['J’abandonne toujours mes outils d’organisation. Pourquoi celui-là tiendrait ?', 'Parce qu’il ne te demande rien de plus. Tu ne ressaisis rien : Capsule lit ce qui est déjà dans tes apps et te le montre au même endroit. Le jour où tu arrêtes de l’ouvrir, tes apps sont toujours là, intactes.'],
@@ -325,12 +364,44 @@ export const T = {
       liste: [
         ['accueil', 'Home', 'All your apps on one screen. You click, the app opens inside Capsule, instead of yet another tab.'],
         ['orbite', 'Orbite', 'Your week on one page: deadlines, meetings, deliverables, invoices. Everything that has a date.'],
-        ['constel', 'Constellation', 'Pick a project. Capsule shows the emails, files, tasks and people linked to it.'],
+        ['constel', 'Constellation', 'Pick a project. Capsule shows the emails, files, tasks and people linked to it. And you can share it.'],
         ['jauge', 'Objectifs', 'Launch your project, sign 3 clients, pass your year. You set the course, Capsule tracks where you stand.'],
         ['controle', 'Contrôle', 'An AI that runs on your computer. Morning briefing, Friday review, and an answer to “what should I focus on?”.'],
         ['recherche', 'Universal search', 'Type a word, find it across all your linked apps.'],
         ['hublots', 'Hublots', 'Two or three apps side by side in the same window, with your layouts saved.'],
       ],
+    },
+
+    partage: {
+      surtitre: 'NEW · CONSTELLATION SHARING',
+      titre: ['ONE PROJECT,', 'TWO PEOPLE.'],
+      texte: 'A Constellation is a project and everything linked to it: the GitHub repo, the Notion page, the Drive folder, the deadlines, the quotes. Share it with your teammate: each of you has it in your own Capsule, and changes travel from one to the other.',
+      image: 'Two Capsule apps joined by an encrypted link, a padlock in the middle.',
+      toi: 'You',
+      binome: 'Your teammate',
+      partTitre: 'What is shared',
+      part: [
+        ['agenda', 'Deadlines: hand-ins, meetings, deliveries'],
+        ['lien', 'Links to apps: Notion page, GitHub repo, Drive folder'],
+        ['facture', 'Documents: quotes and invoices, with their amounts'],
+        ['personne', 'People linked to the project: client, teacher'],
+        ['notes', 'Activity: notes, commits, stage changes'],
+      ],
+      noteLiens: 'Your teammate sees the shortcut. To open the page or the repo, they need their own access to it.',
+      resteTitre: 'What stays with you',
+      reste: ['Your other projects', 'Your goals', 'Your personal calendar', 'Your app connections', 'Your briefings', 'Anything you keep private'],
+      etapes: [
+        ['Share', 'In the project Constellation, click Share. The window lists everything linked to it.'],
+        ['Keep private', 'Click the eye on an item: it shows crossed out and stays with you.'],
+        ['Send the link', 'Create the link, copy it, send it on WhatsApp or by email. Your teammate pastes it in Join a shared project.'],
+      ],
+      garanties: [
+        ['cadenas', 'End-to-end encrypted', 'The key only exists in your two Capsule apps and in the link. The server keeps an unreadable block, even for me.'],
+        ['personne', 'No account', 'No name, no email. The link grants access: treat it like a password.'],
+        ['sync', 'Sync every 30 seconds', 'Both ways, without being online at the same time. What one does reaches the other next time they open Capsule.'],
+        ['oeil', 'You stay in control', 'Stop sharing whenever you want: the server erases everything. After 12 months without sync, it erases it too.'],
+      ],
+      lien: 'How sharing protects your data',
     },
 
     installation: {
@@ -352,7 +423,7 @@ export const T = {
     local: {
       surtitre: 'LOCAL FIRST',
       titre: ['YOUR DATA', 'STAYS WITH YOU.'],
-      texte: 'Capsule stores everything on your computer. Contrôle, its AI, also runs on your machine: your projects, clients and emails go to no Capsule server.',
+      texte: 'Capsule stores everything on your computer. Contrôle, its AI, also runs on your machine: your projects, clients and emails go to no Capsule server. One exception, if you choose it: a project you share, encrypted before it leaves your machine.',
       image: 'A laptop with a padlock: the data stays on the machine.',
       legende: 'Stored on this computer',
       lien: 'Read the privacy policy',
@@ -362,7 +433,9 @@ export const T = {
     faq: [
       ['Is Capsule free?', 'Yes. Capsule is free for the whole beta, no credit card. You download, you install, that is it.'],
       ['Does it work on Windows and Mac?', 'Yes. Capsule is a desktop app for Windows 10 and 11, and for macOS 11 or later. On Mac, you need an Apple Silicon chip (M1 and newer). The download button offers you the right version.'],
-      ['Where does my data go?', 'It stays on your computer. Capsule stores it locally, and its AI runs locally too. Your projects, clients and emails are sent to no Capsule server.'],
+      ['Where does my data go?', 'It stays on your computer. Capsule stores it locally, and its AI runs locally too. Your projects, clients and emails are sent to no Capsule server. If you share a project, it is encrypted on your computer before it is sent: the server cannot read it.'],
+      ['Can I work on a project with someone?', 'Yes, since version 0.6.0. In the project Constellation, click Share, create the link and send it. Your teammate pastes it in Capsule and the project shows up on their side. They can add their own items too, which reach you with their name.'],
+      ['Does my teammate get access to everything?', 'No. They receive this project and what is linked to it, except the items you keep private with the eye. Your other projects, goals, personal calendar and app connections never leave. To open a Notion page or GitHub repo of the project, they need their own access to it.'],
       ['Which apps can I connect?', 'The ones you already use: mail, calendar, cloud storage, class platform, design, invoicing or code tools. If a tool opens in a browser, it can open in Capsule.'],
       ['How is it different from Notion or Odoo?', 'Notion asks you to put everything in Notion. Odoo is built to run a company. Capsule starts from your current apps and brings them together for one person: you.'],
       ['I always give up on productivity tools. Why would this one stick?', 'Because it asks nothing more of you. You retype nothing: Capsule reads what is already in your apps and shows it in one place. The day you stop opening it, your apps are still there, untouched.'],

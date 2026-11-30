@@ -191,7 +191,7 @@
   if (!calme.matches && 'IntersectionObserver' in window) {
     var cibles = document.querySelectorAll(
       '.bloc__titre, .surtitre--vert, .bloc__intro, .schema-cadre, .trois > li, .ap-tete .interrupteur, .ap-scene, .ap-legende, .ap-lignes > li, ' +
-      '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .pas > li, .signature, .local, .faq details, ' +
+      '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .partage__image, .partage__liste, .partage__garanties > li, .pas > li, .signature, .local, .faq details, ' +
       '.final > *, .article > *, .reseaux > li, .formulaire .champ, .formulaire__pied'
     );
     var vue = new IntersectionObserver(function (entrees) {

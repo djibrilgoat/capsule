@@ -118,6 +118,55 @@ function profils(x, l) {
 ${panneaux}`;
 }
 
+// Partage de Constellation : deux Capsule reliées par un lien chiffré.
+function partageImage(pa) {
+  const fenetre = (x, nom) => `<g transform="translate(${x} 40)">
+<rect width="180" height="150" rx="18" fill="#151816" stroke="#3A3F3C" stroke-width="2"/>
+<circle cx="22" cy="20" r="3.5" fill="#3A3F3C"/><circle cx="34" cy="20" r="3.5" fill="#3A3F3C"/>
+<g stroke="#9BA19D" stroke-width="1.4" opacity=".7"><path d="M60 62 108 52M60 62 84 106M108 52 128 96M84 106 128 96"/></g>
+<circle class="partage__etoile" cx="60" cy="62" r="7" fill="#B8FF3C"/><circle cx="108" cy="52" r="5" fill="#F4F4EF"/><circle cx="84" cy="106" r="5" fill="#F4F4EF"/><circle cx="128" cy="96" r="5" fill="#F4F4EF"/>
+<text x="90" y="138" text-anchor="middle" fill="#B9BEBB" font-family="Inter, Arial, sans-serif" font-size="13">${nom}</text>
+</g>`;
+  return `<svg class="partage__image" viewBox="0 0 560 230" role="img" aria-label="${pa.image}">
+${fenetre(10, pa.toi)}
+${fenetre(370, pa.binome)}
+<path class="partage__flux" d="M196 104H364" stroke="#B8FF3C" stroke-width="2" stroke-dasharray="4 8" stroke-linecap="round"/>
+<path class="partage__flux partage__flux--retour" d="M364 128H196" stroke="#9BA19D" stroke-width="2" stroke-dasharray="4 8" stroke-linecap="round"/>
+<circle cx="280" cy="116" r="30" fill="#1C2A10" stroke="#0B0D0C" stroke-width="6"/>
+<g transform="translate(265 101) scale(1.25)" fill="none" stroke="#B8FF3C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC.cadenas}</g>
+</svg>`;
+}
+
+function partage(pa, l) {
+  return `<section class="bloc" id="partage" aria-labelledby="pa-titre">
+<div class="partage">
+<div>
+${entete(pa.surtitre, pa.titre, 'pa-titre')}
+<p class="bloc__intro">${pa.texte}</p>
+</div>
+${partageImage(pa)}
+</div>
+<div class="partage__colonnes">
+<div class="carte partage__liste">
+<h3>${pa.partTitre}</h3>
+<ul>${pa.part.map(([k, t]) => `<li>${icone(k, 18)}<span>${t}</span></li>`).join('')}</ul>
+<p class="partage__note">${pa.noteLiens}</p>
+</div>
+<div class="carte partage__liste partage__liste--prive">
+<h3>${pa.resteTitre}</h3>
+<ul>${pa.reste.map((t) => `<li>${icone('oeilBarre', 18, '#9BA19D')}<span>${t}</span></li>`).join('')}</ul>
+</div>
+</div>
+<ol class="trois">
+${pa.etapes.map(([t, d], i) => `<li class="carte"><p class="trois__num">0${i + 1}</p><h3>${t}</h3><p>${d}</p></li>`).join('\n')}
+</ol>
+<ul class="partage__garanties">
+${pa.garanties.map(([k, t, d]) => `<li>${icone(k, 20)}<h3>${t}</h3><p>${d}</p></li>`).join('\n')}
+</ul>
+<p class="local__lien"><a href="${lien('confidentialite', l)}">${pa.lien}</a></p>
+</section>`;
+}
+
 function corps(l) {
   const x = T[l];
   const q = x.quoi, a = x.ap, f = x.fonctions, ins = x.installation, lo = x.local;
@@ -174,6 +223,8 @@ ${entete(f.surtitre, f.titre, 'fn-titre')}
 ${f.liste.map(([k, t, d]) => `<li class="carte"><span class="carte__pastille">${icone(k)}</span><h3>${t}</h3><p>${d}</p></li>`).join('\n')}
 </ul>
 </section>
+
+${partage(x.partage, l)}
 
 <section class="bloc installation" id="installation" aria-labelledby="ins-titre">
 <div>
