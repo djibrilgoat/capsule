@@ -12,13 +12,13 @@ let currentUserId: string | null = null;
 export function setRepoUser(id: string | null) {
   currentUserId = id;
 }
-function userId(): string {
+export function userId(): string {
   if (!currentUserId) throw new Error('Aucun profil ouvert.');
   return currentUserId;
 }
 
 const columnsCache = new Map<string, Set<string>>();
-async function columns(table: Table): Promise<Set<string>> {
+export async function columns(table: Table): Promise<Set<string>> {
   let c = columnsCache.get(table);
   if (!c) {
     const rows = await db().select<{ name: string }>(`PRAGMA table_info(${table})`);
@@ -31,7 +31,7 @@ export function resetColumnsCache() {
   columnsCache.clear();
 }
 
-function toSql(table: Table, key: string, v: unknown): SqlValue {
+export function toSql(table: Table, key: string, v: unknown): SqlValue {
   if (v === undefined || v === null) return null;
   if ((TABLES[table].json as readonly string[]).includes(key)) return JSON.stringify(v);
   if (typeof v === 'boolean') return v ? 1 : 0;

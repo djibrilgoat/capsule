@@ -15,13 +15,14 @@ import cgu from './src/pages/cgu.mjs';
 import contact from './src/pages/contact.mjs';
 import reseaux from './src/pages/reseaux.mjs';
 import introuvable from './src/pages/introuvable.mjs';
+import rejoindre from './src/pages/rejoindre.mjs';
 import { merci, erreur } from './src/pages/contact.mjs';
 import { cssAvantApres } from './src/accueil-donnees.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const dist = join(ici, 'dist');
 const langues = ['fr', 'en'];
-const pages = [accueil, confidentialite, cgu, contact, reseaux, introuvable, merci, erreur];
+const pages = [accueil, confidentialite, cgu, contact, reseaux, introuvable, merci, erreur, rejoindre];
 
 const empreinte = (contenu) => createHash('sha256').update(contenu).digest('hex').slice(0, 10);
 

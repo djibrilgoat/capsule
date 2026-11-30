@@ -68,6 +68,18 @@ HTTPS : une adresse `*.pages.dev` est toujours en HTTPS, et `_headers` envoie l'
 
 Cookies : le site n'en dépose aucun et ne charge aucun traceur, donc pas de bandeau. Si tu ajoutes un jour un outil de mesure d'audience, il faudra revoir la page Confidentialité et, selon l'outil, ajouter un bandeau.
 
+## Partage de Constellations
+
+`functions/api/partage/[[chemin]].js` garde les Constellations partagées entre deux Capsule. L'app chiffre tout avant l'envoi : la base ne contient que des blocs illisibles, un par membre, sans nom ni e-mail. La clé n'est que dans le lien de partage, après le `#`. La page `/rejoindre/` est l'arrivée de ce lien : elle explique comment le coller dans Capsule.
+
+Pour l'activer (une fois) :
+
+1. Sur dash.cloudflare.com : **Storage & Databases**, **D1 SQL Database**, **Create**. Nom : `capsule-partage`, emplacement : Europe de l'Ouest si proposé.
+2. Projet `capsule-desktop`, **Settings**, **Bindings**, **Add**, **D1 database** : *Variable name* `PARTAGE`, base `capsule-partage`. Fais-le en *Production*.
+3. Redéploie (onglet **Deployments**, *Retry deployment*).
+
+Les tables se créent toutes seules à la première requête. Sans la base, l'app affiche « Le serveur de partage n'est pas encore activé ». Un partage sans synchronisation depuis 12 mois est effacé.
+
 ## Formulaire de contact
 
 Le formulaire de `/contact/` poste vers `functions/api/contact.js`, une fonction Cloudflare Pages qui t'envoie chaque message par e-mail via [Resend](https://resend.com). La clé et ton adresse restent côté serveur, jamais dans le site. Anti-spam : champ piège, envoi trop rapide ignoré, formulaires venant d'un autre site refusés.

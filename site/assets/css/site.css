@@ -708,3 +708,6 @@ a, .entete__nav a, .pied li a, .langue, .entete__telecharger, .heros__suite, .bo
 .formulaire__statut[data-type='ok'] { color: var(--vert); }
 .formulaire__statut[data-type='erreur'] { color: var(--alerte); }
 .formulaire.est-envoye .champ, .formulaire.est-envoye .formulaire__ligne { opacity: 0.5; }
+
+/* Page d'arrivée d'un lien de partage */
+.rejoindre__etapes { text-align: left; max-width: 34rem; margin: 0 auto 1.25rem; padding-left: 1.4rem; display: grid; gap: .5rem; }

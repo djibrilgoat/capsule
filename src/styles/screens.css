@@ -1052,3 +1052,24 @@ html.mac .topbar {
   text-align: left;
   padding: 0;
 }
+
+/* ——— Partage d'une Constellation ——— */
+.badge-partage {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--vt);
+  background: color-mix(in srgb, var(--vert) 14%, transparent);
+}
+.partage-liste {
+  max-height: 300px;
+  overflow-y: auto;
+  padding-right: 4px;
+  border-top: 1px solid var(--line);
+}
+.partage-el { padding: 8px 0; }
+.partage-el.prive .strong { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }

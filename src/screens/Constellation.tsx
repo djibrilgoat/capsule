@@ -13,6 +13,7 @@ import { useFiltreEspace, useUi } from '../state/ui';
 import { Gauge, Menu, MenuItem, PageHead } from '../ui/kit';
 import { AjoutEcheance } from './Orbite';
 import { AjoutDocument, AjoutPersonne, ModifierProjet, NouveauProjet, RelierElement } from './projets/modales';
+import { BadgePartage, PartagerConstellation, RejoindreConstellation } from './projets/partage';
 
 export const ICONE_LIEN: Record<LienType, string> = {
   page: 'notes',
@@ -28,11 +29,11 @@ export const ICONE_LIEN: Record<LienType, string> = {
 /** La Constellation répond à « Qu'est-ce qui est relié à ce projet ? ». */
 export function Constellation() {
   const d = useNoyau();
-  const { projets, espaces, liens, activites, echeances, documents, apps, personnes, projetPersonnes, objectifs, objectifProjets, contexte, recharger } = d;
+  const { projets, espaces, liens, activites, echeances, documents, apps, personnes, projetPersonnes, objectifs, objectifProjets, partages, contexte, recharger } = d;
   const { projetId, aller, ouvrirApp, toast } = useUi();
   const filtre = useFiltreEspace();
   const [picker, setPicker] = useState(false);
-  const [modale, setModale] = useState<null | 'nouveau' | 'modifier' | 'relier' | 'document' | 'personne' | 'echeance'>(null);
+  const [modale, setModale] = useState<null | 'nouveau' | 'modifier' | 'relier' | 'document' | 'personne' | 'echeance' | 'partager' | 'rejoindre'>(null);
   const [filtreFil, setFiltreFil] = useState<string | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
 
@@ -77,16 +78,23 @@ export function Constellation() {
             Aucun projet pour l’instant.
           </p>
           <p>Un projet relie tout ce qui le concerne : réunions, pages de notes, dépôts, fichiers, factures.</p>
-          <button className="btn btn-primary" onClick={() => setModale('nouveau')}>
-            Créer un projet
-          </button>
+          <div className="inline" style={{ justifyContent: 'center' }}>
+            <button className="btn btn-primary" onClick={() => setModale('nouveau')}>
+              Créer un projet
+            </button>
+            <button className="btn" onClick={() => setModale('rejoindre')}>
+              Rejoindre un projet partagé
+            </button>
+          </div>
         </div>
         {modale === 'nouveau' && <NouveauProjet onClose={() => setModale(null)} />}
+        {modale === 'rejoindre' && <RejoindreConstellation onClose={() => setModale(null)} />}
       </div>
     );
   }
 
   const espace = espaces.find((e) => e.id === projet.espace_id);
+  const partage = partages.find((p) => p.projet_id === projet.id);
   const gens = projetPersonnes.filter((x) => x.projet_id === projet.id).map((x) => personnes.find((p) => p.id === x.personne_id)).filter(Boolean);
   const objs = objectifProjets.filter((x) => x.projet_id === projet.id).map((x) => objectifs.find((o) => o.id === x.objectif_id)).filter(Boolean);
   const docs = documents.filter((x) => x.projet_id === projet.id);
@@ -158,6 +166,11 @@ export function Constellation() {
           <h1 className="display" style={{ fontSize: 52, marginTop: 6, marginBottom: 4 }}>
             {projet.nom}
           </h1>
+          {partage && (
+            <button className="btn-link" style={{ marginBottom: 6 }} onClick={() => setModale('partager')}>
+              <BadgePartage partage={partage} />
+            </button>
+          )}
           <p className="muted">
             {[
               projet.description,
@@ -213,9 +226,23 @@ export function Constellation() {
                 >
                   + Nouveau projet
                 </button>
+                <button
+                  className="picker-item"
+                  style={{ marginTop: 4, border: '1px dashed var(--line-strong)', color: 'var(--muted)', fontWeight: 600 }}
+                  onClick={() => {
+                    setPicker(false);
+                    setModale('rejoindre');
+                  }}
+                >
+                  Rejoindre un projet partagé
+                </button>
               </div>
             )}
           </div>
+          <button className="btn btn-lg" style={{ fontWeight: 600, fontSize: 15 }} onClick={() => setModale('partager')}>
+            <Icon name="partager" size={16} stroke={2} />
+            {partage ? 'Partagé' : 'Partager'}
+          </button>
           <Menu label="Actions du projet">
             {(close) => (
               <>
@@ -514,6 +541,8 @@ export function Constellation() {
       {modale === 'document' && <AjoutDocument projet={projet} onClose={() => setModale(null)} />}
       {modale === 'personne' && <AjoutPersonne projet={projet} onClose={() => setModale(null)} />}
       {modale === 'echeance' && <AjoutEcheance projetId={projet.id} onClose={() => setModale(null)} />}
+      {modale === 'partager' && <PartagerConstellation projet={projet} onClose={() => setModale(null)} />}
+      {modale === 'rejoindre' && <RejoindreConstellation onClose={() => setModale(null)} />}
     </div>
   );
 }

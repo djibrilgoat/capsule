@@ -12,10 +12,11 @@ export const routes = {
   introuvable: { fr: '/404.html', en: '/en/404.html' },
   contactMerci: { fr: '/contact/merci/', en: '/en/contact/thanks/' },
   contactErreur: { fr: '/contact/erreur/', en: '/en/contact/error/' },
+  rejoindre: { fr: '/rejoindre/', en: '/en/join/' },
 };
 
 // Pages techniques : hors sitemap, non indexées.
-export const nonIndexables = new Set(['introuvable', 'contactMerci', 'contactErreur']);
+export const nonIndexables = new Set(['introuvable', 'contactMerci', 'contactErreur', 'rejoindre']);
 
 export const lien = (cle, langue, ancre = '') => routes[cle][langue] + (ancre ? `#${ancre}` : '');
 

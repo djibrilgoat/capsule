@@ -3,6 +3,7 @@ import { calculerAlertes, type Alerte } from '../core/alertes';
 import { setCurrentUser } from '../core/auth';
 import { INTERVALLE_SYNCHRO, synchroniserTout } from '../core/connecteurs';
 import { briefingsDuJour } from '../core/controle';
+import { INTERVALLE_PARTAGE, synchroniserPartages } from '../core/partage';
 import type { DonneesNoyau } from '../core/controle/resume';
 import type {
   Activite,
@@ -14,6 +15,7 @@ import type {
   Lien,
   MinuteurSession,
   Objectif,
+  Partage,
   ObjectifProjet,
   Personne,
   Projet,
@@ -39,6 +41,7 @@ export interface Donnees {
   objectifProjets: ObjectifProjet[];
   sessions: MinuteurSession[];
   briefings: Briefing[];
+  partages: Partage[];
 }
 
 interface NoyauValue extends Donnees {
@@ -52,7 +55,7 @@ interface NoyauValue extends Donnees {
 const Ctx = createContext<NoyauValue | null>(null);
 
 async function charger(userId: string): Promise<Donnees> {
-  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings] =
+  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages] =
     await Promise.all([
       get('users', userId),
       list('espaces', '', [], 'ordre ASC, created_at ASC'),
@@ -68,9 +71,10 @@ async function charger(userId: string): Promise<Donnees> {
       list('objectif_projets'),
       list('minuteur_sessions', '', [], 'debut DESC'),
       list('briefings', '', [], 'date DESC'),
+      list('partages'),
     ]);
   if (!user) throw new Error('Profil introuvable.');
-  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings };
+  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages };
 }
 
 export function NoyauProvider({ user, children }: { user: User; children: ReactNode }) {
@@ -114,6 +118,22 @@ export function NoyauProvider({ user, children }: { user: User; children: ReactN
       clearInterval(t);
     };
   }, [lancer]);
+
+  // Constellations partagées : toutes les 30 secondes, seulement s'il y en a.
+  const aDesPartages = (d?.partages.length ?? 0) > 0;
+  useEffect(() => {
+    if (!aDesPartages) return;
+    const tour = () =>
+      void synchroniserPartages()
+        .then((r) => (r.changements || r.arretes.length ? recharger() : undefined))
+        .catch(() => undefined);
+    const first = setTimeout(tour, 1500);
+    const t = setInterval(tour, INTERVALLE_PARTAGE);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, [aDesPartages, recharger]);
 
   const contexte = useMemo<Contexte | null>(
     () => (d ? { documents: d.documents, projets: d.projets, sessions: d.sessions, objectifProjets: d.objectifProjets } : null),

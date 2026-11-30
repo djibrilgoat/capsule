@@ -28,6 +28,10 @@ export function Confidentialite({ onClose }: { onClose: () => void }) {
             base locale chiffrée par ton mot de passe. Capsule n’a aucun serveur qui la reçoit.
           </p>
           <p>
+            <b>Partager reste ton choix.</b> Seule la Constellation d’un projet que tu partages part en ligne, chiffrée de bout en
+            bout, moins ce que tu gardes privé. Le serveur ne garde qu’un bloc illisible, effacé quand tu arrêtes le partage.
+          </p>
+          <p>
             <b>L’IA est locale.</b> Contrôle tourne sur ta machine (Ollama ou règles intégrées). Aucune question, aucun briefing
             n’est envoyé en ligne.
           </p>

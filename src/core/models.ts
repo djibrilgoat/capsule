@@ -8,7 +8,17 @@ export interface Commun {
   deleted_at: string | null;
 }
 
-export type ProfilId = 'etudiant' | 'freelance' | 'job' | 'autre';
+/**
+ * Éléments d'une Constellation partageable.
+ * partage_de : membre d'origine d'un élément reçu (vide = créé ici).
+ * partage_exclu : 1 = gardé privé, jamais envoyé.
+ */
+export interface Partageable {
+  partage_de?: string | null;
+  partage_exclu?: number;
+}
+
+export type ProfilId ='etudiant' | 'freelance' | 'job' | 'autre';
 export type EspaceType = 'etudes' | 'freelance' | 'job' | 'perso';
 export type Theme = 'nuit' | 'jour';
 
@@ -30,7 +40,7 @@ export interface Espace extends Commun {
 export type ProjetType = 'client' | 'cours' | 'perso';
 export type ProjetStatut = 'actif' | 'termine' | 'archive';
 
-export interface Projet extends Commun {
+export interface Projet extends Commun, Partageable {
   espace_id: string | null;
   nom: string;
   type: ProjetType;
@@ -43,12 +53,12 @@ export interface Projet extends Commun {
 }
 
 export type PersonneRole = 'client' | 'prof' | 'camarade' | 'collegue' | 'autre';
-export interface Personne extends Commun {
+export interface Personne extends Commun, Partageable {
   nom: string;
   role: PersonneRole;
   contact: string | null;
 }
-export interface ProjetPersonne extends Commun {
+export interface ProjetPersonne extends Commun, Partageable {
   projet_id: string;
   personne_id: string;
 }
@@ -74,7 +84,7 @@ export interface App extends Commun {
 }
 
 export type LienType = 'page' | 'depot' | 'site' | 'dossier' | 'tableur' | 'reunion' | 'fichier' | 'autre';
-export interface Lien extends Commun {
+export interface Lien extends Commun, Partageable {
   app_id: string | null;
   app_source: string;
   externe_id: string | null;
@@ -97,7 +107,7 @@ export type EcheanceType =
   | 'travail'
   | 'revision'
   | 'autre';
-export interface Echeance extends Commun {
+export interface Echeance extends Commun, Partageable {
   titre: string;
   debut: string;
   fin: string | null;
@@ -113,7 +123,7 @@ export interface Echeance extends Commun {
 
 export type DocumentType = 'devis' | 'facture' | 'cours' | 'fiche';
 export type DocumentStatut = 'brouillon' | 'envoye' | 'signe' | 'paye' | 'impaye' | 'annule';
-export interface Document extends Commun {
+export interface Document extends Commun, Partageable {
   titre: string;
   type: DocumentType;
   numero: string | null;
@@ -128,7 +138,7 @@ export interface Document extends Commun {
 }
 
 export type ActiviteType = 'commit' | 'reunion' | 'paiement' | 'document' | 'note' | 'site' | 'etape' | 'autre';
-export interface Activite extends Commun {
+export interface Activite extends Commun, Partageable {
   date: string;
   type: ActiviteType;
   texte: string;
@@ -204,6 +214,26 @@ export interface Hublot extends Commun {
   tailles: { cols?: number[]; rows?: number[][] };
 }
 
+/** Partage d'une Constellation : un lien chiffré, un emplacement par membre sur le serveur. */
+export interface MembrePartage {
+  membre: string;
+  nom: string;
+  vu: string;
+}
+export interface Partage extends Commun {
+  projet_id: string;
+  code: string;
+  cle: string;
+  role: 'proprietaire' | 'invite';
+  membre: string;
+  nom: string;
+  membres: MembrePartage[];
+  empreinte: string | null;
+  derniere_synchro: string | null;
+  synchro_etat: 'ok' | 'erreur' | null;
+  synchro_message: string | null;
+}
+
 /** Tables du Noyau et leurs colonnes JSON / booléennes. */
 export const TABLES = {
   users: { json: ['profils'] },
@@ -221,6 +251,7 @@ export const TABLES = {
   minuteur_sessions: { json: [] },
   briefings: { json: ['points', 'sources'] },
   hublots: { json: ['cadres', 'tailles'] },
+  partages: { json: ['membres'] },
 } as const;
 
 export type Table = keyof typeof TABLES;
@@ -241,6 +272,7 @@ export interface TableMap {
   minuteur_sessions: MinuteurSession;
   briefings: Briefing;
   hublots: Hublot;
+  partages: Partage;
 }
 
 /** Champs saisissables : tout sauf les champs communs. */

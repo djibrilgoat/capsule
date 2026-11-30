@@ -31,13 +31,22 @@ const fr = article({
     [
       'Dans l’app Capsule',
       `<ul>
-<li><strong>Tes données restent sur ton ordinateur.</strong> Le Noyau (projets, personnes, échéances, documents, objectifs) est stocké dans une base locale chiffrée par ton mot de passe. Capsule n’a aucun serveur qui la reçoit.</li>
+<li><strong>Tes données restent sur ton ordinateur.</strong> Le Noyau (projets, personnes, échéances, documents, objectifs) est stocké dans une base locale chiffrée par ton mot de passe. Capsule n’a aucun serveur qui la reçoit, sauf pour un projet que tu choisis de partager (voir plus bas), et seulement sous forme chiffrée.</li>
 <li><strong>L’IA est locale.</strong> Contrôle tourne sur ta machine. Aucune question, aucun briefing n’est envoyé en ligne.</li>
 <li><strong>Tu choisis ce que Capsule voit.</strong> Un connecteur (agenda, Notion, GitHub, factures) ne lit que ce que tu relies, directement entre ton ordinateur et le service concerné. Les jetons d’accès sont rangés dans le trousseau du système et effacés quand tu déconnectes l’app.</li>
 <li><strong>Les apps que tu ouvres dans Capsule</strong> (ton agenda en ligne, ta messagerie…) restent soumises à leurs propres règles de confidentialité.</li>
 <li><strong>Tu gardes la main.</strong> Dans Réglages, puis Données : export complet en un fichier, suppression du compte et de toute la base.</li>
 <li>Si une fonction en ligne arrive un jour (des comptes synchronisés, par exemple), elle demandera ton accord avant d’envoyer quoi que ce soit, et cette page sera mise à jour.</li>
 <li>Capsule est réservée aux personnes de 15 ans et plus.</li>
+</ul>`,
+    ],
+    [
+      'Quand tu partages un projet',
+      `<ul>
+<li><strong>Rien ne part sans ton geste.</strong> Seule la Constellation d’un projet sur lequel tu cliques sur Partager est envoyée, moins les éléments que tu gardes privés.</li>
+<li><strong>Chiffrée de bout en bout.</strong> L’app chiffre la Constellation avant l’envoi. La clé n’existe que dans ta Capsule et dans le lien que tu envoies : le serveur, hébergé chez Cloudflare, ne garde qu’un bloc illisible, sans nom, sans e-mail, sans contenu lisible. Je ne peux pas le lire.</li>
+<li><strong>Base légale :</strong> l’exécution du service que tu demandes (article 6.1.b du RGPD). Si la Constellation contient des informations sur d’autres personnes (un client, un professeur), c’est toi qui choisis de les partager avec ton binôme.</li>
+<li><strong>Durée :</strong> le bloc chiffré est effacé dès que tu arrêtes le partage, et automatiquement après 12 mois sans aucune synchronisation. Ce que ton binôme a déjà reçu reste dans sa Capsule.</li>
 </ul>`,
     ],
     [
@@ -82,13 +91,22 @@ const en = article({
     [
       'In the Capsule app',
       `<ul>
-<li><strong>Your data stays on your computer.</strong> The Core (projects, people, deadlines, documents, goals) is stored in a local database encrypted with your password. Capsule has no server that receives it.</li>
+<li><strong>Your data stays on your computer.</strong> The Core (projects, people, deadlines, documents, goals) is stored in a local database encrypted with your password. Capsule has no server that receives it, except for a project you choose to share (see below), and only in encrypted form.</li>
 <li><strong>The AI is local.</strong> Contrôle runs on your machine. No question and no briefing is sent online.</li>
 <li><strong>You choose what Capsule sees.</strong> A connector (calendar, Notion, GitHub, invoices) only reads what you link, directly between your computer and the service. Access tokens are stored in your system keychain and erased when you disconnect the app.</li>
 <li><strong>The apps you open in Capsule</strong> (your online calendar, your mailbox…) remain subject to their own privacy rules.</li>
 <li><strong>You stay in control.</strong> In Settings, then Data: full export to a single file, deletion of the account and of the whole database.</li>
 <li>If an online feature comes one day (synced accounts, for example), it will ask for your consent before sending anything, and this page will be updated.</li>
 <li>Capsule is for people aged 15 and over.</li>
+</ul>`,
+    ],
+    [
+      'When you share a project',
+      `<ul>
+<li><strong>Nothing leaves without your action.</strong> Only the Constellation of a project where you click Share is sent, minus the items you keep private.</li>
+<li><strong>End-to-end encrypted.</strong> The app encrypts the Constellation before sending it. The key only exists in your Capsule and in the link you send: the server, hosted by Cloudflare, only keeps an unreadable block, with no name, no email and no readable content. I cannot read it.</li>
+<li><strong>Legal basis:</strong> performance of the service you ask for (Article 6(1)(b) GDPR). If the Constellation contains information about other people (a client, a teacher), you are the one choosing to share it with your teammate.</li>
+<li><strong>Retention:</strong> the encrypted block is deleted as soon as you stop sharing, and automatically after 12 months without any sync. What your teammate already received stays in their Capsule.</li>
 </ul>`,
     ],
     [
