@@ -1,8 +1,7 @@
 import config from '../../config.mjs';
-import { article, externe } from '../article.mjs';
+import { article, externe, contact } from '../article.mjs';
 import { lien } from '../gabarit.mjs';
 
-const mail = `<a href="mailto:${config.email}">${config.email}</a>`;
 
 const fr = article({
   titre: 'CGU ET MENTIONS LÉGALES',
@@ -14,7 +13,7 @@ const fr = article({
 <dt>Éditeur</dt>
 <dd>Le site et l’app Capsule sont édités par un particulier, à titre non professionnel. Conformément à l’article 6, III, 2 de la loi pour la confiance dans l’économie numérique (LCEN), ses éléments d’identification ont été communiqués à l’hébergeur.</dd>
 <dt>Contact</dt>
-<dd>${mail}</dd>
+<dd>${contact('fr')}</dd>
 <dt>Hébergement du site</dt>
 <dd>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, États-Unis. ${externe('https://www.cloudflare.com/fr-fr/', 'cloudflare.com')}</dd>
 <dt>Hébergement des fichiers d’installation</dt>
@@ -68,7 +67,7 @@ const fr = article({
     ],
     [
       '12. Droit applicable',
-      `<p>Ces conditions sont soumises au droit français. En cas de désaccord, écris d’abord à ${mail} pour trouver une solution amiable. À défaut, le litige sera porté devant les tribunaux français compétents.</p>`,
+      `<p>Ces conditions sont soumises au droit français. En cas de désaccord, contacte-moi d’abord via ${contact('fr')} pour trouver une solution amiable. À défaut, le litige sera porté devant les tribunaux français compétents.</p>`,
     ],
   ],
   maj: `Dernière mise à jour : ${config.majLegal.fr}.`,
@@ -84,7 +83,7 @@ const en = article({
 <dt>Publisher</dt>
 <dd>The Capsule website and app are published by a private individual, on a non-professional basis. In accordance with Article 6, III, 2 of the French law on confidence in the digital economy (LCEN), their identification details have been provided to the host.</dd>
 <dt>Contact</dt>
-<dd>${mail}</dd>
+<dd>${contact('en')}</dd>
 <dt>Website hosting</dt>
 <dd>Cloudflare, Inc., 101 Townsend Street, San Francisco, CA 94107, United States. ${externe('https://www.cloudflare.com/', 'cloudflare.com')}</dd>
 <dt>Installer hosting</dt>
@@ -138,7 +137,7 @@ const en = article({
     ],
     [
       '12. Governing law',
-      `<p>These terms are governed by French law. In case of disagreement, first write to ${mail} to find an amicable solution. Failing that, the dispute will be brought before the competent French courts.</p>`,
+      `<p>These terms are governed by French law. In case of disagreement, first contact me via ${contact('en')} to find an amicable solution. Failing that, the dispute will be brought before the competent French courts.</p>`,
     ],
   ],
   maj: `Last updated: ${config.majLegal.en}.`,

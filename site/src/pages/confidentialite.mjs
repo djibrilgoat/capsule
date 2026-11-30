@@ -1,7 +1,6 @@
 import config from '../../config.mjs';
-import { article, externe } from '../article.mjs';
+import { article, externe, contact } from '../article.mjs';
 
-const mail = `<a href="mailto:${config.email}">${config.email}</a>`;
 
 const fr = article({
   titre: 'CONFIDENTIALITÉ',
@@ -10,7 +9,7 @@ const fr = article({
   sections: [
     [
       'Qui est responsable',
-      `<p>Le site et l’app Capsule sont édités par un particulier, responsable des traitements décrits sur cette page. Pour toute question ou pour exercer tes droits : ${mail}.</p>`,
+      `<p>Le site et l’app Capsule sont édités par un particulier, responsable des traitements décrits sur cette page. Pour toute question ou pour exercer tes droits, passe par ${contact('fr')}.</p>`,
     ],
     [
       'Sur ce site',
@@ -26,8 +25,8 @@ const fr = article({
       `<p>Les fichiers d’installation sont hébergés sur GitHub. Quand tu cliques sur Télécharger, ton navigateur se connecte à GitHub, qui traite ton adresse IP pour te servir le fichier, selon sa ${externe('https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement', 'déclaration de confidentialité')}.</p>`,
     ],
     [
-      'Quand tu m’écris',
-      `<p>Si tu écris à l’adresse de contact, je reçois ton adresse e-mail et ton message. Je les utilise seulement pour te répondre et suivre ta demande (base légale : intérêt légitime). Je les garde au plus 3 ans après notre dernier échange. La messagerie est fournie par Google (Gmail).</p>`,
+      'Quand tu me contactes',
+      `<p>Le contact passe par les tickets GitHub du projet. Ils sont publics : n’y écris aucune donnée personnelle (adresse, téléphone, contenu de ta base). GitHub traite ton compte et tes messages selon sa ${externe('https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement', 'déclaration de confidentialité')}. J’utilise tes messages seulement pour te répondre et suivre ta demande (base légale : intérêt légitime). Tu peux me demander de supprimer ton ticket à tout moment.</p>`,
     ],
     [
       'Dans l’app Capsule',
@@ -43,11 +42,11 @@ const fr = article({
     ],
     [
       'Transferts hors de l’Union européenne',
-      `<p>Cloudflare, GitHub et Google sont établis aux États-Unis. Ces transferts sont encadrés par les garanties prévues par le RGPD : le cadre de protection des données UE–États-Unis (Data Privacy Framework) ou les clauses contractuelles types de la Commission européenne.</p>`,
+      `<p>Cloudflare et GitHub sont établis aux États-Unis. Ces transferts sont encadrés par les garanties prévues par le RGPD : le cadre de protection des données UE–États-Unis (Data Privacy Framework) ou les clauses contractuelles types de la Commission européenne.</p>`,
     ],
     [
       'Tes droits',
-      `<p>Tu peux demander l’accès à tes données, leur rectification, leur effacement, leur portabilité ou la limitation de leur traitement, et tu peux t’opposer à leur traitement. Écris à ${mail} : je réponds sous un mois au plus.</p>
+      `<p>Tu peux demander l’accès à tes données, leur rectification, leur effacement, leur portabilité ou la limitation de leur traitement, et tu peux t’opposer à leur traitement. Passe par ${contact('fr')}, en indiquant « Demande RGPD » sans y écrire de donnée personnelle : je réponds sous un mois au plus et on convient d’un échange privé si besoin.</p>
 <p>Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la ${externe('https://www.cnil.fr/fr/plaintes', 'CNIL')}.</p>`,
     ],
   ],
@@ -61,7 +60,7 @@ const en = article({
   sections: [
     [
       'Who is responsible',
-      `<p>The Capsule website and app are published by a private individual, who is the data controller for the processing described on this page. For any question or to exercise your rights: ${mail}.</p>`,
+      `<p>The Capsule website and app are published by a private individual, who is the data controller for the processing described on this page. For any question or to exercise your rights, use ${contact('en')}.</p>`,
     ],
     [
       'On this site',
@@ -77,8 +76,8 @@ const en = article({
       `<p>The installers are hosted on GitHub. When you click Download, your browser connects to GitHub, which processes your IP address to serve the file, according to its ${externe('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'privacy statement')}.</p>`,
     ],
     [
-      'When you write to me',
-      `<p>If you write to the contact address, I receive your email address and your message. I only use them to answer you and follow up on your request (legal basis: legitimate interest). I keep them for at most 3 years after our last exchange. The mailbox is provided by Google (Gmail).</p>`,
+      'When you contact me',
+      `<p>Contact goes through the project’s GitHub issues. They are public: do not write any personal data in them (address, phone number, content of your database). GitHub processes your account and messages according to its ${externe('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'privacy statement')}. I only use your messages to answer you and follow up on your request (legal basis: legitimate interest). You can ask me to delete your issue at any time.</p>`,
     ],
     [
       'In the Capsule app',
@@ -94,11 +93,11 @@ const en = article({
     ],
     [
       'Transfers outside the European Union',
-      `<p>Cloudflare, GitHub and Google are based in the United States. These transfers rely on the safeguards provided by the GDPR: the EU–US Data Privacy Framework or the European Commission’s standard contractual clauses.</p>`,
+      `<p>Cloudflare and GitHub are based in the United States. These transfers rely on the safeguards provided by the GDPR: the EU–US Data Privacy Framework or the European Commission’s standard contractual clauses.</p>`,
     ],
     [
       'Your rights',
-      `<p>You can request access to your data, its correction, deletion or portability, or the restriction of its processing, and you can object to its processing. Write to ${mail}: I answer within one month at most.</p>
+      `<p>You can request access to your data, its correction, deletion or portability, or the restriction of its processing, and you can object to its processing. Use ${contact('en')}, marking it “GDPR request” without writing any personal data: I answer within one month at most and we agree on a private exchange if needed.</p>
 <p>If you believe your rights are not respected, you can file a complaint with the French data protection authority, the ${externe('https://www.cnil.fr/en/', 'CNIL')}, or with the authority of your country.</p>`,
     ],
   ],

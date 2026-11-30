@@ -20,6 +20,9 @@ const textes = {
     evitement: 'Aller au contenu',
     accueil: 'Capsule, accueil',
     autreLangue: { code: 'en', libelle: 'English' },
+    navSections: 'Sections',
+    sections: [['C’est quoi', 'quoi'], ['Avant / après', 'avant-apres'], ['Pour qui', 'pour-qui'], ['FAQ', 'faq']],
+    telecharger: 'Télécharger',
     concu: 'Conçu par',
     navPied: 'Liens utiles',
     pied: [
@@ -36,6 +39,9 @@ const textes = {
     evitement: 'Skip to content',
     accueil: 'Capsule, home',
     autreLangue: { code: 'fr', libelle: 'Français' },
+    navSections: 'Sections',
+    sections: [['What it is', 'quoi'], ['Before / after', 'avant-apres'], ['Who it is for', 'pour-qui'], ['FAQ', 'faq']],
+    telecharger: 'Download',
     concu: 'Designed by',
     navPied: 'Useful links',
     pied: [
@@ -127,8 +133,12 @@ ${tetes.join('\n')}
 <body>
 <a class="evitement" href="#contenu">${t.evitement}</a>
 <header class="entete">
-<a class="marque" href="${routes.accueil[langue]}" aria-label="${t.accueil}">${symbole(28)}<span class="marque__nom" aria-hidden="true">CAPSULE</span></a>
-<a class="langue" href="${versAutre}" hreflang="${autre}" lang="${autre}">${t.autreLangue.libelle}</a>
+<a class="marque" href="${routes.accueil[langue]}" aria-label="${t.accueil}">${symbole(28)}<span class="marque__nom" aria-hidden="true">CAPSULE</span><span class="marque__version" aria-hidden="true">v${config.version}</span></a>
+<nav class="entete__nav" aria-label="${t.navSections}"><ul>${t.sections.map(([texte, ancre]) => `<li><a href="${routes.accueil[langue]}#${ancre}">${texte}</a></li>`).join('')}</ul></nav>
+<div class="entete__actions">
+<a class="langue" href="${versAutre}" hreflang="${autre}" lang="${autre}" aria-label="${t.autreLangue.code.toUpperCase()}, ${t.autreLangue.libelle}">${t.autreLangue.code.toUpperCase()}</a>
+<a class="entete__telecharger" href="${routes.accueil[langue]}#telecharger">${t.telecharger}</a>
+</div>
 </header>
 <main id="contenu" tabindex="-1">
 ${corps}

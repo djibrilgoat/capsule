@@ -90,7 +90,7 @@
   document.querySelectorAll('[data-cible]').forEach(function (lien) {
     lien.addEventListener('click', function () {
       var cible = lien.getAttribute('data-cible');
-      if (statut) statut.textContent = statut.getAttribute('data-' + cible);
+      if (statut && !lien.closest('.final')) statut.textContent = statut.getAttribute('data-' + cible);
       var libelle = lien.querySelector('.cta__libelle');
       if (libelle && statut) {
         var initial = libelle.textContent;
@@ -99,6 +99,49 @@
       }
     });
   });
+
+  /* ---------- Avant / après : l'interrupteur range les fenêtres ---------- */
+  var interrupteur = document.querySelector('[data-interrupteur]');
+  var scenePlan = document.querySelector('[data-ap]');
+  var legende = document.querySelector('[data-legende]');
+  var lignes = document.querySelector('[data-ap-lignes]');
+  if (interrupteur && scenePlan) {
+    interrupteur.addEventListener('click', function () {
+      var avec = interrupteur.getAttribute('aria-checked') !== 'true';
+      var mode = avec ? 'avec' : 'sans';
+      interrupteur.setAttribute('aria-checked', String(avec));
+      scenePlan.setAttribute('data-mode', mode);
+      if (lignes) lignes.setAttribute('data-mode-lignes', mode);
+      if (legende) legende.textContent = legende.getAttribute('data-' + mode);
+    });
+  }
+
+  /* ---------- Pour qui : onglets de profils (flèches, Début, Fin) ---------- */
+  var onglets = Array.prototype.slice.call(document.querySelectorAll('[data-onglet]'));
+  var panneaux = Array.prototype.slice.call(document.querySelectorAll('[data-panneau]'));
+  var choisir = function (i, focus) {
+    onglets.forEach(function (o, j) {
+      var actif = i === j;
+      o.setAttribute('aria-selected', String(actif));
+      o.tabIndex = actif ? 0 : -1;
+      panneaux[j].hidden = !actif;
+    });
+    if (focus) onglets[i].focus();
+  };
+  if (onglets.length) {
+    choisir(0, false); // sans JavaScript, tous les profils restent visibles
+    onglets.forEach(function (o, i) {
+      o.addEventListener('click', function () { choisir(i, false); });
+      o.addEventListener('keydown', function (e) {
+        var n = onglets.length, cible = null;
+        if (e.key === 'ArrowRight') cible = (i + 1) % n;
+        else if (e.key === 'ArrowLeft') cible = (i - 1 + n) % n;
+        else if (e.key === 'Home') cible = 0;
+        else if (e.key === 'End') cible = n - 1;
+        if (cible !== null) { e.preventDefault(); choisir(cible, true); }
+      });
+    });
+  }
 
   /* ---------- Mac à puce Intel : prévenir avant le téléchargement ---------- */
   if (racine.getAttribute('data-os') === 'mac') {

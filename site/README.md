@@ -13,7 +13,7 @@ node build.mjs --externes   # vérifie aussi que chaque lien externe répond
 node serve.mjs              # aperçu sur http://localhost:8788 (avec les en-têtes de _headers)
 ```
 
-Le build échoue s'il trouve un lien ou une ancre cassés, une image sans texte alternatif, une page sans `<title>`, sans meta description ou sans `<h1>` unique, plus d'un CTA, un point d'exclamation ou un emoji dans le texte.
+Le build échoue s'il trouve une clé ou un jeton (API, GitHub, AWS…) ou une adresse e-mail autre que `config.email` dans les fichiers servis, un lien ou une ancre cassés, une image sans texte alternatif, une page sans `<title>`, sans meta description ou sans `<h1>` unique, un bouton vert qui mène ailleurs qu'au téléchargement, un point d'exclamation ou un emoji dans le texte.
 
 ## Ce qu'on modifie
 
@@ -22,7 +22,8 @@ Tout ce qui change se trouve dans `config.mjs` :
 - `version` : à mettre à jour à chaque Release (affichée sous le bouton) ;
 - `reseaux.instagram`, `reseaux.linkedin` : colle l'adresse du compte. Tant qu'elle est vide, la page Réseaux affiche « Bientôt », sans lien ;
 - `siteUrl` : l'adresse publique du site (sitemap, canonical, hreflang). La variable d'environnement `SITE_URL` la remplace ;
-- `email`, `majLegal` : contact et date des pages légales.
+- `email` : vide par défaut, le contact passe alors par les tickets GitHub. Pour afficher une adresse, prends-en une **dédiée** (jamais ta boîte perso) et adapte le paragraphe « Quand tu me contactes » de la page Confidentialité ;
+- `majLegal` : date des pages légales.
 
 Les liens de téléchargement ne changent jamais : le workflow `.github/workflows/release.yml` publie toujours `Capsule-Windows.exe` et `Capsule-macOS.dmg`.
 
@@ -34,6 +35,7 @@ site/
   build.mjs           générateur et contrôles
   serve.mjs           aperçu local, au plus près de Cloudflare Pages
   src/gabarit.mjs     <head>, en-tête, pied de page, adresses des pages
+  src/accueil-donnees.mjs  textes FR/EN de l'accueil, profils, fenêtres de l'avant/après
   src/pages/          contenu FR et EN de chaque page
   assets/             CSS, JS, polices (Anton, Inter, licence OFL), images WebP
   static/             copié tel quel : _headers, favicon, apple-touch-icon, og.png

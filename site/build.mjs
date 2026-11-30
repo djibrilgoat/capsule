@@ -15,6 +15,7 @@ import cgu from './src/pages/cgu.mjs';
 import contact from './src/pages/contact.mjs';
 import reseaux from './src/pages/reseaux.mjs';
 import introuvable from './src/pages/introuvable.mjs';
+import { cssAvantApres } from './src/accueil-donnees.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const dist = join(ici, 'dist');
@@ -59,6 +60,7 @@ async function construire() {
 
   let css = await readFile(join(ici, 'assets/css/site.css'), 'utf8');
   for (const [police, url] of Object.entries(polices)) css = css.replaceAll(`../fonts/${police}`, url);
+  css += '\n' + cssAvantApres();
   fichiers.css = await publier('css', 'site.css', minifierCss(css));
   fichiers.os = await publier('js', 'os.js', await readFile(join(ici, 'assets/js/os.js')));
   fichiers.js = await publier('js', 'site.js', await readFile(join(ici, 'assets/js/site.js')));
@@ -145,7 +147,9 @@ async function verifier({ externes }) {
     if (!/<meta name="description" content="[^"]{50,}">/.test(source)) signaler('meta description absente ou trop courte');
     if ((source.match(/<h1[ >]/g) || []).length !== 1) signaler('il faut exactement un <h1>');
     for (const img of source.match(/<img\b[^>]*>/g) || []) if (!/\salt="[^"]+"/.test(img)) signaler(`image sans texte alternatif : ${img}`);
-    if ((source.match(/class="cta[ "]/g) || []).length > 2) signaler('plus d’un CTA');
+    // Un seul CTA : tous les boutons verts mènent au téléchargement de l'app, rien d'autre.
+    const cibles = new Set(Object.values(config.telechargements));
+    for (const [, href] of source.matchAll(/<a class="cta[ "][^>]*href="([^"]+)"/g)) if (!cibles.has(href)) signaler(`CTA vers autre chose que le téléchargement : ${href}`);
 
     // Ton de marque : ni point d'exclamation ni emoji dans le texte visible.
     const texte = source
@@ -177,6 +181,17 @@ async function verifier({ externes }) {
       const ancre = interne.split('#')[1];
       if (ancre && !contenus.get(cible)?.includes(`id="${ancre}"`)) signaler(`ancre introuvable : ${url}`);
     }
+  }
+
+  // Aucune clé, aucun jeton, aucune adresse e-mail (sauf l'adresse dédiée de config.mjs) dans ce qui est servi.
+  const secrets = /(AIza[0-9A-Za-z_-]{20,}|sk-(?:ant-|proj-)?[A-Za-z0-9_-]{16,}|gh[pousr]_[A-Za-z0-9]{20,}|xox[abpr]-[A-Za-z0-9-]{10,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|api[_-]?key\s*[:=]|bearer\s+[A-Za-z0-9._-]{20,})/i;
+  const courriel = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
+  for (const f of await lister(dist)) {
+    if (!/\.(html|js|css|txt|xml|json)$|_headers$/.test(f) || f.endsWith('OFL.txt')) continue;
+    const texte = await readFile(f, 'utf8');
+    const s = texte.match(secrets);
+    if (s) erreurs.push(`${versUrl(f)} : clé ou jeton dans le front (${s[0].slice(0, 12)}…)`);
+    for (const m of texte.match(courriel) || []) if (m !== config.email) erreurs.push(`${versUrl(f)} : adresse e-mail publiée (${m})`);
   }
 
   for (const f of ['sitemap.xml', 'robots.txt', 'favicon.ico', '404.html', 'en/404.html', '_headers', 'og.png']) {

@@ -1,131 +1,12 @@
+// Page d'accueil, maquette v0.5.2. Aucun style en ligne (interdit par la CSP) : tout passe par site.css.
 import config from '../../config.mjs';
-import { icones } from '../icones.mjs';
+import { icones, symbole } from '../icones.mjs';
 import { lien } from '../gabarit.mjs';
+import { T, FENETRES, ONGLETS, IC, icone } from '../accueil-donnees.mjs';
 
 const { windows, mac } = config.telechargements;
 
-const t = {
-  fr: {
-    titre: 'Capsule — Tout ton travail, au même endroit',
-    description:
-      "Tes cours, ton job et tes clients dans une seule app de bureau. Capsule relie tes outils, te prévient avant que ça coince et garde tes données sur ton ordinateur. Gratuit, pour Windows et Mac.",
-    scene: 'Une capsule blanche et verte qui s’ouvre, en orbite dans un ciel étoilé.',
-    surtitre: 'ÉTUDES · JOB · FREELANCE',
-    h1: ['TOUT TON TRAVAIL.', 'AU MÊME ENDROIT.'],
-    intro:
-      'Tes cours, ton job et tes clients dans une seule app. Capsule relie tes outils, te prévient avant que ça coince, et garde tes données sur ton ordinateur.',
-    ctaWindows: 'Télécharger pour Windows',
-    ctaMac: 'Télécharger pour Mac',
-    metaWindows: 'Windows 10 et 11, 64 bits',
-    metaMac: 'macOS 11 et plus, puces Apple Silicon (M1 et suivantes)',
-    gratuit: `Gratuit · Version bêta ${config.version}`,
-    aussiMac: 'Aussi sur Mac (Apple Silicon)',
-    aussiWindows: 'Aussi sur Windows',
-    mobile: 'Capsule s’installe sur ordinateur. Ouvre cette page depuis ton Windows ou ton Mac.',
-    linux: 'Pas encore de version Linux. Capsule existe pour Windows et pour Mac.',
-    intel:
-      'Ton Mac semble équipé d’une puce Intel. Cette version ne fonctionne que sur les puces Apple Silicon (M1 et suivantes).',
-    aide: 'L’app n’est pas encore signée : ton système affiche un avertissement au premier lancement.',
-    aideLien: 'Voir comment l’ouvrir',
-    lanceWindows: 'Téléchargement lancé. Ouvre Capsule-Windows.exe et laisse-toi guider.',
-    lanceMac: 'Téléchargement lancé. Ouvre Capsule-macOS.dmg, puis glisse Capsule dans Applications.',
-    lance: 'Téléchargement lancé',
-
-    fonctionsTitre: 'CE QUE FAIT CAPSULE',
-    fonctions: [
-      ['orbite', 'Relie tes outils', 'Agenda, Notion, GitHub, factures : tes apps s’ouvrent dans Capsule et leurs infos se retrouvent au même endroit, rangées par projet.'],
-      ['agenda', 'Te prévient à temps', 'Chaque matin, Contrôle fait le point sur tes échéances, tes retards et tes objectifs. Il conseille, il n’agit jamais à ta place.'],
-      ['dossier', 'Garde tout chez toi', 'Tes données restent sur ton ordinateur, dans une base chiffrée par ton mot de passe. L’IA tourne en local. Rien ne part sur un serveur.'],
-    ],
-
-    installerTitre: 'INSTALLER CAPSULE',
-    installerIntro:
-      'Capsule n’a pas encore de certificat de signature. Ton système ne la connaît pas, alors il te demande une confirmation la première fois. Le code est public sur GitHub.',
-    depot: 'Voir le code sur GitHub',
-    windowsTitre: 'Windows',
-    windowsEtapes: [
-      'Ouvre <strong>Capsule-Windows.exe</strong>.',
-      'Si Windows affiche « Windows a protégé votre ordinateur », clique sur <strong>Informations complémentaires</strong>, puis sur <strong>Exécuter quand même</strong>.',
-      'Suis l’installation, puis lance Capsule depuis le menu Démarrer.',
-    ],
-    macTitre: 'Mac (Apple Silicon)',
-    macEtapes: [
-      'Ouvre <strong>Capsule-macOS.dmg</strong> et glisse Capsule dans <strong>Applications</strong>.',
-      'Dans Applications, fais un <strong>clic droit</strong> sur Capsule, choisis <strong>Ouvrir</strong>, puis confirme.',
-      'Sur macOS 15 et après, si Capsule ne s’ouvre pas : va dans <strong>Réglages Système</strong>, <strong>Confidentialité et sécurité</strong>, et clique sur <strong>Ouvrir quand même</strong>.',
-    ],
-
-    faqTitre: 'QUESTIONS FRÉQUENTES',
-    faq: [
-      ['C’est gratuit ?', 'Oui. Capsule est en bêta et gratuite.'],
-      ['Où vont mes données ?', `Nulle part. Elles restent sur ton ordinateur, chiffrées par ton mot de passe. Capsule n’a aucun serveur qui les reçoit. Le détail est dans la <a href="${lien('confidentialite', 'fr')}">politique de confidentialité</a>.`],
-      ['Ça marche sur un Mac Intel ?', 'Pas encore. La version Mac vise les puces Apple Silicon (M1 et suivantes), sur macOS 11 ou plus récent.'],
-      ['Et sur Linux ou sur mobile ?', 'Pas pour l’instant. Capsule tourne sur Windows 10 et 11, et sur Mac.'],
-      ['J’ai trouvé un bug. Je fais quoi ?', `Écris-moi depuis la page <a href="${lien('contact', 'fr')}">Contact</a> en précisant ton système et la version de Capsule.`],
-    ],
-  },
-  en: {
-    titre: 'Capsule — All your work, in one place',
-    description:
-      'Your classes, your job and your clients in one desktop app. Capsule connects your tools, warns you before things slip and keeps your data on your computer. Free, for Windows and Mac.',
-    scene: 'A white and green capsule opening, orbiting in a starry sky.',
-    surtitre: 'STUDIES · JOB · FREELANCE',
-    h1: ['ALL YOUR WORK.', 'IN ONE PLACE.'],
-    intro:
-      'Your classes, your job and your clients in one app. Capsule connects your tools, warns you before things slip, and keeps your data on your computer.',
-    ctaWindows: 'Download for Windows',
-    ctaMac: 'Download for Mac',
-    metaWindows: 'Windows 10 and 11, 64-bit',
-    metaMac: 'macOS 11 and later, Apple Silicon chips (M1 and newer)',
-    gratuit: `Free · Beta ${config.version}`,
-    aussiMac: 'Also on Mac (Apple Silicon)',
-    aussiWindows: 'Also on Windows',
-    mobile: 'Capsule installs on a computer. Open this page on your Windows PC or your Mac.',
-    linux: 'No Linux version yet. Capsule is available for Windows and Mac.',
-    intel:
-      'Your Mac seems to have an Intel chip. This version only runs on Apple Silicon chips (M1 and newer).',
-    aide: 'The app is not signed yet: your system shows a warning the first time you open it.',
-    aideLien: 'See how to open it',
-    lanceWindows: 'Download started. Open Capsule-Windows.exe and follow the steps.',
-    lanceMac: 'Download started. Open Capsule-macOS.dmg, then drag Capsule into Applications.',
-    lance: 'Download started',
-
-    fonctionsTitre: 'WHAT CAPSULE DOES',
-    fonctions: [
-      ['orbite', 'Connects your tools', 'Calendar, Notion, GitHub, invoices: your apps open inside Capsule and their info comes together in one place, sorted by project.'],
-      ['agenda', 'Warns you in time', 'Every morning, Contrôle reviews your deadlines, delays and goals. It advises, it never acts for you.'],
-      ['dossier', 'Keeps everything with you', 'Your data stays on your computer, in a database encrypted with your password. The AI runs locally. Nothing goes to a server.'],
-    ],
-
-    installerTitre: 'INSTALL CAPSULE',
-    installerIntro:
-      'Capsule does not have a code signing certificate yet. Your system does not know it, so it asks you to confirm the first time. The code is public on GitHub.',
-    depot: 'See the code on GitHub',
-    windowsTitre: 'Windows',
-    windowsEtapes: [
-      'Open <strong>Capsule-Windows.exe</strong>.',
-      'If Windows shows “Windows protected your PC”, click <strong>More info</strong>, then <strong>Run anyway</strong>.',
-      'Follow the installer, then launch Capsule from the Start menu.',
-    ],
-    macTitre: 'Mac (Apple Silicon)',
-    macEtapes: [
-      'Open <strong>Capsule-macOS.dmg</strong> and drag Capsule into <strong>Applications</strong>.',
-      'In Applications, <strong>right-click</strong> Capsule, choose <strong>Open</strong>, then confirm.',
-      'On macOS 15 and later, if Capsule does not open: go to <strong>System Settings</strong>, <strong>Privacy &amp; Security</strong>, and click <strong>Open Anyway</strong>.',
-    ],
-
-    faqTitre: 'FREQUENT QUESTIONS',
-    faq: [
-      ['Is it free?', 'Yes. Capsule is in beta and free.'],
-      ['Where does my data go?', `Nowhere. It stays on your computer, encrypted with your password. Capsule has no server that receives it. Details are in the <a href="${lien('confidentialite', 'en')}">privacy policy</a>.`],
-      ['Does it work on an Intel Mac?', 'Not yet. The Mac version targets Apple Silicon chips (M1 and newer), on macOS 11 or later.'],
-      ['What about Linux or mobile?', 'Not for now. Capsule runs on Windows 10 and 11, and on Mac.'],
-      ['I found a bug. What do I do?', `Write to me from the <a href="${lien('contact', 'en')}">Contact</a> page, with your system and your Capsule version.`],
-    ],
-  },
-};
-
-// Scène du design d'origine : étoiles, halo, orbite, capsule entrouverte. L'animation est pilotée par site.js.
+// Scène du héros : étoiles, halo, orbite, capsule entrouverte. Animée par site.js.
 const scene = (alt) => `<div class="scene" data-scene>
 <svg class="scene__svg" role="img" aria-label="${alt}" viewBox="0 0 1200 560">
 <defs>
@@ -152,10 +33,94 @@ const scene = (alt) => `<div class="scene" data-scene>
 </svg>
 </div>`;
 
+// Les deux boutons (Windows, Mac) : un seul est visible, choisi par os.js.
+const ctas = (x) =>
+  `<a class="cta seulement-windows" href="${windows}" data-cible="windows">${icones.telecharger()}<span class="cta__libelle">${x.ctaWindows}</span></a>
+<a class="cta seulement-mac" href="${mac}" data-cible="mac">${icones.telecharger()}<span class="cta__libelle">${x.ctaMac}</span></a>`;
+
+const entete = (surtitre, titre, id) =>
+  `<p class="surtitre surtitre--vert">${surtitre}</p>
+<h2 id="${id}" class="bloc__titre">${Array.isArray(titre) ? titre.join('<br>') : titre}</h2>`;
+
+// Schéma « C'est quoi » : six apps séparées entrent dans Capsule et ressortent en une page.
+function schema(q) {
+  const apps = [['cours', 50, 50], ['mail', 20, 150], ['agenda', 100, 240], ['tableur', 10, 310], ['chat', 120, 100], ['facture', 70, 380]];
+  const courbes = [[94, 70], [64, 170], [144, 260], [54, 330], [164, 120], [114, 400]]
+    .map(([x, y]) => `<path class="flux" d="M${x} ${y} C ${x + 156} ${y}, 300 240, 420 240" fill="none" stroke="#262A27" stroke-width="1.5"/>`).join('');
+  const tuiles = apps
+    .map(([k, x, y]) => `<g transform="translate(${x} ${y})"><rect width="40" height="40" rx="12" fill="#151816" stroke="#262A27"/><g transform="translate(9 9)" fill="none" stroke="#9BA19D" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</g></g>`)
+    .join('');
+  return `<svg class="schema" viewBox="0 0 1000 480" role="img" aria-label="${q.schema}">
+${courbes}${tuiles}
+<g transform="translate(470 240) rotate(-45) scale(1.7) translate(-60 -24)"><path class="moitie-a" d="M24 0H58V48H24A24 24 0 0 1 24 0Z" fill="#F4F4EF"/><path class="moitie-b" d="M62 0H96A24 24 0 0 1 96 48H62Z" fill="#B8FF3C"/></g>
+<path class="flux" d="M560 240 H 640" stroke="#B8FF3C" stroke-width="2"/>
+<g transform="translate(650 92)">
+<rect width="320" height="296" rx="20" fill="#151816" stroke="#262A27"/>
+<text x="22" y="40" fill="#F4F4EF" font-family="Anton, Impact, sans-serif" font-size="22">${q.semaine}</text>
+<g font-family="Inter, Arial, sans-serif" font-size="13">
+<rect x="22" y="62" width="276" height="46" rx="12" fill="#0B0D0C" stroke="#262A27"/><circle cx="42" cy="85" r="4" fill="#9BA19D"/><text x="56" y="89" fill="#F4F4EF">${q.lignes[0]}</text>
+<rect x="22" y="118" width="276" height="46" rx="12" fill="#1C2A10" stroke="#B8FF3C" stroke-opacity=".5"/><circle cx="42" cy="141" r="4" fill="#B8FF3C"/><text x="56" y="145" fill="#F4F4EF">${q.lignes[1]}</text>
+<rect x="22" y="174" width="276" height="46" rx="12" fill="#0B0D0C" stroke="#262A27"/><circle cx="42" cy="197" r="4" fill="#9BA19D"/><text x="56" y="201" fill="#F4F4EF">${q.lignes[2]}</text>
+<rect x="22" y="236" width="276" height="8" rx="4" fill="#262A27"/><rect x="22" y="236" width="170" height="8" rx="4" fill="#B8FF3C"/>
+<text x="22" y="272" fill="#9BA19D" font-size="12">${q.objectif}</text>
+</g></g>
+</svg>`;
+}
+
+// Avant / après : les fenêtres passent du désordre (« sans ») à une grille rangée (« avec »).
+function avantApres(a, l) {
+  const fenetres = FENETRES.map((f) => `<div class="fen">
+<div class="fen__desordre"><div class="fen__barre"><span></span><span></span><span class="fen__titre">${f.t[l]}</span></div><div class="fen__lignes"><span></span><span></span><span></span><span></span></div>${f.b ? `<span class="fen__badge">${f.b}</span>` : ''}</div>
+<div class="fen__range"><span class="fen__icone">${icone(f.k, 22)}</span><span>${f.t[l]}</span></div>
+</div>`).join('\n');
+  return `<div class="ap-scene" data-mode="sans" data-ap>
+<div class="ap-sans" aria-hidden="true">
+<div class="ap-onglets">${ONGLETS.map(() => '<span></span>').join('')}<em>${a.onglets}</em></div>
+<svg class="ap-gribouillis" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="flux" d="M12 30 C 40 10, 60 90, 88 40 S 30 60, 20 80 S 70 20, 66 70" fill="none" stroke="#6A706C" stroke-width="1" vector-effect="non-scaling-stroke"/><path class="flux" d="M30 85 C 50 40, 80 95, 92 20" fill="none" stroke="#FF7A66" stroke-opacity=".5" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>
+</div>
+<div class="ap-cadre" aria-hidden="true">
+<div class="ap-cadre__barre">${symbole(18)}<span class="ap-cadre__nom">CAPSULE</span><span class="ap-cadre__recherche">${icone('recherche', 12, 'currentColor')}${a.recherche}</span></div>
+<div class="ap-cadre__corps"><p>${a.bonjour}</p><div class="ap-puces"><span>${a.puces[0]}</span><span>${a.puces[1]}</span><span class="ap-puce--vert">${a.puces[2]}</span></div></div>
+</div>
+<svg class="ap-liens" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><path class="flux" d="M19 52 L 39.5 77 M39.5 52 L 80.5 52 M60 77 L 80.5 77 M19 77 L 60 52" stroke="#B8FF3C" stroke-opacity=".55" stroke-width="1.2" vector-effect="non-scaling-stroke" fill="none"/></svg>
+<div class="ap-fenetres" aria-hidden="true">
+${fenetres}
+</div>
+<div class="ap-notes" aria-hidden="true">
+<div class="ap-postit">${a.postit}</div>
+<div class="ap-bulle">${a.bulle}</div>
+<div class="ap-notifs">${a.notifs.map((n) => `<div><span></span>${n}</div>`).join('')}</div>
+</div>
+</div>`;
+}
+
+function profils(x, l) {
+  const p = x.pourQui;
+  const onglets = x.profils
+    .map((pr, i) => `<button type="button" role="tab" id="onglet-${pr.cle}" aria-controls="profil-${pr.cle}" aria-selected="${i === 0}" tabindex="${i === 0 ? 0 : -1}" data-onglet>${pr.label}</button>`)
+    .join('');
+  const panneaux = x.profils
+    .map((pr) => `<div class="profil" role="tabpanel" id="profil-${pr.cle}" aria-labelledby="onglet-${pr.cle}" tabindex="0" data-panneau>
+<div class="profil__texte">
+<h3>${pr.titre}</h3>
+<p>${pr.texte}</p>
+<p class="profil__apps-titre">${p.apps}</p>
+<ul class="profil__apps">${pr.apps.map(([k, nom]) => `<li>${icone(k, 16)}${nom}</li>`).join('')}</ul>
+</div>
+<div class="profil__orbite">
+<div class="profil__orbite-tete"><p>ORBITE</p><span>${p.semaine}</span></div>
+<ul>${pr.items.map(([quand, quoi, alerte]) => `<li${alerte ? ' class="est-alerte"' : ''}><span>${quand}</span><span>${quoi}</span></li>`).join('')}</ul>
+<p class="profil__brief"><strong>Contrôle · </strong>${pr.brief}</p>
+</div>
+</div>`)
+    .join('\n');
+  return `<div class="profils__onglets" role="tablist" aria-label="${p.onglets}">${onglets}</div>
+${panneaux}`;
+}
+
 function corps(l) {
-  const x = t[l];
-  // Le texte de chaque étape tient dans un seul <span> : sinon chaque <strong> devient une cellule de la grille.
-  const etapes = (liste) => `<ol class="etapes">${liste.map((e) => `<li><span>${e}</span></li>`).join('')}</ol>`;
+  const x = T[l];
+  const q = x.quoi, a = x.ap, f = x.fonctions, ins = x.installation, lo = x.local;
   return `<section class="heros" aria-labelledby="titre">
 ${scene(x.scene)}
 <p class="surtitre">${x.surtitre}</p>
@@ -164,37 +129,100 @@ ${scene(x.scene)}
 <div class="telecharger" id="telecharger">
 <p class="note-os seulement-mobile">${x.mobile}</p>
 <p class="note-os seulement-linux">${x.linux}</p>
-<a class="cta seulement-windows" href="${windows}" data-cible="windows">${icones.telecharger()}<span class="cta__libelle">${x.ctaWindows}</span></a>
-<a class="cta seulement-mac" href="${mac}" data-cible="mac">${icones.telecharger()}<span class="cta__libelle">${x.ctaMac}</span></a>
+${ctas(x)}
 <p class="statut" role="status" data-statut data-windows="${x.lanceWindows}" data-mac="${x.lanceMac}" data-lance="${x.lance}"></p>
 <p class="note-os note-intel" data-intel hidden>${x.intel}</p>
-<p class="telecharger__meta"><span class="seulement-windows">${x.metaWindows}</span><span class="seulement-mac">${x.metaMac}</span> · ${x.gratuit}</p>
+<p class="telecharger__meta">${x.gratuit} · <span class="seulement-windows">${x.metaWindows}</span><span class="seulement-mac">${x.metaMac}</span></p>
 <p class="telecharger__autre"><a class="seulement-windows" href="${mac}" data-cible="mac">${x.aussiMac}</a><a class="seulement-mac" href="${windows}" data-cible="windows">${x.aussiWindows}</a></p>
-<p class="telecharger__aide">${x.aide} <a href="#installer">${x.aideLien}</a></p>
+<p class="telecharger__aide">${x.aide} <a href="#installation">${x.aideLien}</a></p>
 </div>
+<a class="heros__suite" href="#avant-apres">${x.voirDiff}<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
 </section>
 
-<section class="bloc" aria-labelledby="fonctions">
-<h2 id="fonctions" class="bloc__titre">${x.fonctionsTitre}</h2>
-<ul class="fonctions">
-${x.fonctions.map(([ic, titre, texte]) => `<li class="carte"><span class="carte__icone">${icones[ic]()}</span><h3>${titre}</h3><p>${texte}</p></li>`).join('\n')}
+<section class="bloc" id="quoi" aria-labelledby="quoi-titre">
+${entete(q.surtitre, q.titre, 'quoi-titre')}
+<p class="bloc__intro">${q.texte}</p>
+<div class="schema-cadre">${schema(q)}</div>
+<ol class="trois">
+${q.etapes.map(([t, d], i) => `<li class="carte"><p class="trois__num">0${i + 1}</p><h3>${t}</h3><p>${d}</p></li>`).join('\n')}
+</ol>
+</section>
+
+<section class="bloc bloc--large" id="avant-apres" aria-labelledby="ap-titre">
+<div class="ap-tete">
+<div>${entete(a.surtitre, a.titre, 'ap-titre')}</div>
+<button type="button" class="interrupteur" role="switch" aria-checked="false" aria-label="${a.interrupteur}" data-interrupteur>
+<span class="interrupteur__piste"><span class="interrupteur__bouton"></span></span>
+<span class="interrupteur__sans">${a.sans}</span><span class="interrupteur__sep" aria-hidden="true">/</span><span class="interrupteur__avec">${a.avec}</span>
+</button>
+</div>
+${avantApres(a, l)}
+<p class="ap-legende" aria-live="polite" data-legende data-sans="${a.legendeSans}" data-avec="${a.legendeAvec}">${a.legendeSans}</p>
+<ul class="ap-lignes" data-ap-lignes>
+${a.lignes.map(([s, v]) => `<li><span class="ap-point"></span><span class="ap-txt-sans">${s}</span><span class="ap-txt-avec">${v}</span></li>`).join('\n')}
 </ul>
 </section>
 
-<section class="bloc" id="installer" aria-labelledby="installer-titre">
-<h2 id="installer-titre" class="bloc__titre">${x.installerTitre}</h2>
-<p class="bloc__intro">${x.installerIntro} <a href="${config.depot}" rel="noopener">${x.depot}${icones.externe()}</a></p>
-<div class="systemes">
-<div class="carte"><h3>${x.windowsTitre}</h3>${etapes(x.windowsEtapes)}</div>
-<div class="carte"><h3>${x.macTitre}</h3>${etapes(x.macEtapes)}</div>
+<section class="bloc" id="pour-qui" aria-labelledby="pq-titre">
+${entete(x.pourQui.surtitre, x.pourQui.titre, 'pq-titre')}
+<p class="bloc__intro">${x.pourQui.texte}</p>
+${profils(x, l)}
+</section>
+
+<section class="bloc" id="fonctions" aria-labelledby="fn-titre">
+${entete(f.surtitre, f.titre, 'fn-titre')}
+<ul class="fonctions">
+${f.liste.map(([k, t, d]) => `<li class="carte"><span class="carte__pastille">${icone(k)}</span><h3>${t}</h3><p>${d}</p></li>`).join('\n')}
+</ul>
+</section>
+
+<section class="bloc installation" id="installation" aria-labelledby="ins-titre">
+<div>
+${entete(ins.surtitre, ins.titre, 'ins-titre')}
+<p class="bloc__intro">${ins.texte}</p>
+</div>
+<div>
+<ol class="pas">
+${ins.etapes.map(([t, d], i) => `<li><span class="pas__num">${i + 1}</span><span><strong>${t}</strong><span>${d}</span></span></li>`).join('\n')}
+</ol>
+<div class="signature">
+<h3>${ins.signeTitre}</h3>
+<p>${ins.signeTexte} <a href="${config.depot}" rel="noopener">${ins.depot}${icones.externe()}</a></p>
+<ul><li>${ins.windows}</li><li>${ins.mac}</li></ul>
+</div>
 </div>
 </section>
 
-<section class="bloc" id="faq" aria-labelledby="faq-titre">
-<h2 id="faq-titre" class="bloc__titre">${x.faqTitre}</h2>
-<div class="faq">
-${x.faq.map(([q, r]) => `<details><summary>${q}${icones.plus()}</summary><p>${r}</p></details>`).join('\n')}
+<section class="bloc" id="local" aria-labelledby="local-titre">
+<div class="local">
+<div>
+${entete(lo.surtitre, lo.titre, 'local-titre')}
+<p class="bloc__intro">${lo.texte}</p>
+<p class="local__lien"><a href="${lien('confidentialite', l)}">${lo.lien}</a></p>
 </div>
+<svg class="local__image" viewBox="0 0 420 300" role="img" aria-label="${lo.image}">
+<rect x="60" y="30" width="300" height="190" rx="16" fill="#0B0D0C" stroke="#3A3F3C" stroke-width="2"/>
+<path d="M20 236h380l-20 30H40Z" fill="#151816" stroke="#3A3F3C" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="210" cy="125" r="70" fill="#1C2A10"/>
+<g transform="translate(174 89) scale(3)" fill="none" stroke="#B8FF3C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${IC.cadenas}</g>
+<text x="210" y="290" text-anchor="middle" fill="#9BA19D" font-family="Inter, Arial, sans-serif" font-size="13">${lo.legende}</text>
+</svg>
+</div>
+</section>
+
+<section class="bloc bloc--etroit" id="faq" aria-labelledby="faq-titre">
+${entete('FAQ', x.faqTitre, 'faq-titre')}
+<div class="faq">
+${x.faq.map(([qq, r]) => `<details><summary>${qq}${icones.plus()}</summary><p>${r}</p></details>`).join('\n')}
+</div>
+</section>
+
+<section class="final" aria-labelledby="final-titre">
+${symbole(28)}
+<h2 id="final-titre" class="final__titre">${x.final.titre[0]}<br><span class="vert">${x.final.titre[1]}</span></h2>
+<p>${x.final.texte}</p>
+<div class="final__cta">${ctas(x)}</div>
+<p class="telecharger__meta">${x.finMeta}</p>
 </section>`;
 }
 
@@ -203,13 +231,14 @@ function donnees(l) {
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'Capsule',
-    description: t[l].description,
-    applicationCategory: 'ProductivityApplication',
+    description: T[l].description,
+    applicationCategory: 'BusinessApplication',
     operatingSystem: 'Windows 10, Windows 11, macOS 11+ (Apple Silicon)',
     softwareVersion: config.version,
-    inLanguage: ['fr', 'en'],
-    downloadUrl: [config.telechargements.windows, config.telechargements.mac],
+    inLanguage: l,
+    downloadUrl: [windows, mac],
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    author: { '@type': 'Person', name: config.auteur },
     url: config.siteUrl + (l === 'fr' ? '/' : '/en/'),
   });
 }
@@ -217,6 +246,6 @@ function donnees(l) {
 export default {
   cle: 'accueil',
   scripts: true,
-  fr: { titre: t.fr.titre, description: t.fr.description, corps: corps('fr'), donnees: donnees('fr') },
-  en: { titre: t.en.titre, description: t.en.description, corps: corps('en'), donnees: donnees('en') },
+  fr: { titre: T.fr.titre, description: T.fr.description, corps: corps('fr'), donnees: donnees('fr') },
+  en: { titre: T.en.titre, description: T.en.description, corps: corps('en'), donnees: donnees('en') },
 };

@@ -1,5 +1,13 @@
 // Mise en page des pages de texte (confidentialité, CGU, contact, réseaux).
+import config from '../config.mjs';
 import { icones } from './icones.mjs';
+import { lien } from './gabarit.mjs';
+
+// Moyen de contact : l'adresse dédiée si config.email est rempli, sinon la page Contact. Jamais d'adresse perso.
+export const contact = (l) =>
+  config.email
+    ? `<a href="mailto:${config.email}">${config.email}</a>`
+    : `<a href="${lien('contact', l)}">${l === 'fr' ? 'la page Contact' : 'the Contact page'}</a>`;
 
 export const externe = (href, texte) => `<a href="${href}" rel="noopener">${texte}${icones.externe()}</a>`;
 

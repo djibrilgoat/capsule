@@ -5,7 +5,7 @@ export default {
   siteUrl: (process.env.SITE_URL || 'https://capsule-desktop.pages.dev').replace(/\/+$/, ''),
 
   // Version affichée à côté du bouton. À mettre à jour à chaque Release.
-  version: '0.1.0',
+  version: '0.5.2',
 
   // Liens stables : le workflow release.yml publie toujours ces deux noms de fichiers.
   telechargements: {
@@ -16,7 +16,9 @@ export default {
   depot: 'https://github.com/djibrilgoat/capsule',
   tickets: 'https://github.com/djibrilgoat/capsule/issues',
 
-  email: 'djibrilgoat.fr@gmail.com',
+  // Adresse de contact publique. Vide : le site renvoie vers les tickets GitHub et n'affiche aucune adresse.
+  // Pour en ajouter une, prends une adresse dédiée (jamais ta boîte perso) : elle sera visible par tous.
+  email: '',
 
   // Nom affiché dans « Conçu par ». Éditeur particulier : l'identité complète reste chez l'hébergeur (LCEN, art. 6).
   auteur: 'Djibril',
@@ -28,5 +30,5 @@ export default {
   },
 
   // Date affichée en bas des pages légales.
-  majLegal: { fr: '29 novembre 2026', en: 'November 29, 2026' },
+  majLegal: { fr: '30 novembre 2026', en: 'November 30, 2026' },
 };
