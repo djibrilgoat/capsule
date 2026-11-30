@@ -6,7 +6,8 @@ import { MOD } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useSession } from '../state/session';
 import { useUi } from '../state/ui';
-import { AmbianceSwitch, AppGlyph, ControlesFenetre, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
+import { AppGlyph, Menu, MenuItem } from '../ui/kit';
+import { CapsuleDock, CapsulesDroite, useDockApps } from './Capsules';
 import { AppView } from './AppView';
 import { Catalogue } from './Catalogue';
 import { Constellation } from './Constellation';
@@ -17,16 +18,31 @@ import { Objectifs } from './Objectifs';
 import { Orbite } from './Orbite';
 import { Reglages } from './Reglages';
 
-/** Ouvrir une app fait apparaître la barre latérale (dock) ; le logo gélule ramène à l'accueil. */
+/** Ouvrir une app fait apparaître le dock ; le logo gélule ramène à l'accueil.
+ *  Plus de barre du haut : les options tiennent dans une capsule flottante.
+ *  En plein écran, le dock devient lui aussi une capsule, en haut à gauche. */
 export function Shell() {
-  const { vue, projetId } = useUi();
+  const { vue, projetId, pleinEcran } = useUi();
+  const app = vue === 'app';
   return (
-    <div className="shell">
-      <Dock />
+    <div className={`shell${pleinEcran ? ' plein-ecran' : ''}`}>
+      {!pleinEcran && <Dock />}
       <div className="main">
-        <TopBar />
-        <main className={`main-body${vue === 'app' ? ' flush' : ''}`} id="contenu">
-          <div key={vue === 'app' ? 'app' : `${vue}-${projetId ?? ''}`} className={vue === 'app' ? undefined : 'vue-entree'}>
+        {!app && (
+          <>
+            <div className="zone-drag" data-tauri-drag-region />
+            {pleinEcran && (
+              <div className="flottant-gauche">
+                <CapsuleDock />
+              </div>
+            )}
+            <div className="flottant-droite">
+              <CapsulesDroite minuteur={<MinuteurChip />} />
+            </div>
+          </>
+        )}
+        <main className={`main-body${app ? ' app' : ''}`} id="contenu">
+          <div key={app ? 'app' : `${vue}-${projetId ?? ''}`} className={app ? 'vue-app' : 'vue-entree'}>
             {vue === 'orbite' && <Orbite />}
             {vue === 'constellation' && <Constellation />}
             {vue === 'objectifs' && <Objectifs />}
@@ -34,7 +50,7 @@ export function Shell() {
             {vue === 'catalogue' && <Catalogue />}
             {vue === 'reglages' && <Reglages />}
             {vue === 'minuteur' && <Minuteur />}
-            {vue === 'app' && <AppView />}
+            {app && <AppView />}
           </div>
         </main>
       </div>
@@ -43,14 +59,9 @@ export function Shell() {
 }
 
 function Dock() {
-  const { apps } = useNoyau();
-  const { vue, appId, aller, accueil, ouvrirApp, espace } = useUi();
+  const { vue, appId, aller, accueil, ouvrirApp } = useUi();
   const { signOut } = useSession();
-  const dockApps = apps.filter(
-    (a) =>
-      a.etat !== 'masquee' &&
-      (espace === 'tout' || ((a.espaces.length === 0 || a.espaces.includes(espace)) && !a.masquee_dans.includes(espace))),
-  );
+  const dockApps = useDockApps();
   return (
     <nav className="dock" aria-label="Dock" data-tauri-drag-region>
       <button className="dock-logo" aria-label="Accueil, toutes les apps" title={`Accueil (${MOD} 1)`} onClick={accueil}>
@@ -91,32 +102,6 @@ function Dock() {
         <Icon name="cadenas" />
       </button>
     </nav>
-  );
-}
-
-function TopBar() {
-  const { espaces } = useNoyau();
-  const { espace, setEspace, setPalette } = useUi();
-  return (
-    <header className="main-top" data-tauri-drag-region>
-      <div role="group" aria-label="Espaces" className="inline" style={{ gap: 6 }}>
-        {[{ id: 'tout', nom: 'Tout' }, ...espaces].map((e) => (
-          <button key={e.id} className="pill" aria-pressed={espace === e.id} onClick={() => setEspace(e.id)}>
-            {e.nom}
-          </button>
-        ))}
-      </div>
-      <button className="search" style={{ flex: '1 1 240px' }} onClick={() => setPalette(true)} aria-label="Rechercher partout">
-        <Icon name="recherche" size={18} />
-        <span className="grow">Rechercher partout…</span>
-        <span className="kbd">{MOD} K</span>
-      </button>
-      <MinuteurChip />
-      <AmbianceSwitch />
-      <ThemeSwitch />
-      <MenuProfil />
-      <ControlesFenetre />
-    </header>
   );
 }
 

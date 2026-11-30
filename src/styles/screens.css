@@ -640,3 +640,199 @@ html.mac .topbar {
     transform: none;
   }
 }
+
+/* ——— v0.4 : capsules flottantes à la place de la barre du haut ——— */
+.main {
+  position: relative;
+}
+.zone-drag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 14px;
+  z-index: 5;
+}
+.flottant-droite,
+.flottant-gauche {
+  position: absolute;
+  top: 14px;
+  z-index: 30;
+}
+.flottant-droite {
+  right: 16px;
+}
+.flottant-gauche {
+  left: 16px;
+}
+.main-body {
+  padding-top: 72px;
+}
+.main-body.app {
+  padding: 0;
+  overflow: hidden;
+}
+.vue-app {
+  height: 100%;
+}
+
+.capsules-droite {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.capsule-ouvrante {
+  position: relative;
+}
+.capsule {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 6px 0 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+  transition: border-color var(--hover), background var(--hover);
+}
+.capsule:hover,
+.capsule.ouverte {
+  border-color: var(--line-strong);
+}
+.capsule.rond {
+  width: 38px;
+  padding: 0;
+  justify-content: center;
+}
+.capsule-texte {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.capsule-avatar {
+  width: 26px;
+  height: 26px;
+  border-radius: 999px;
+  background: var(--sunken);
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+}
+.capsule-panneau {
+  position: absolute;
+  top: calc(100% + 8px);
+  width: 340px;
+  max-height: calc(100vh - 80px);
+  overflow: auto;
+  padding: 16px;
+  border-radius: var(--radius-card);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  z-index: 60;
+  animation: rise 140ms ease;
+}
+.capsule-panneau.droite {
+  right: 0;
+}
+.capsule-panneau.gauche {
+  left: 0;
+}
+.dock-grille {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.dock-tuile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 6px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+}
+.dock-tuile:hover {
+  background: var(--sunken);
+}
+.dock-tuile[aria-current='page'] {
+  background: var(--soft);
+  color: var(--vt);
+}
+
+/* ——— Apps bord à bord : plus de cadre façon iframe ——— */
+.appframe {
+  height: 100vh;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--bg);
+}
+.appframe-bar {
+  height: 48px;
+  flex-wrap: nowrap;
+  gap: 8px;
+  padding: 0 10px 0 14px;
+  background: var(--raised);
+  border-bottom: 1px solid var(--line);
+}
+.appframe-bar .capsule {
+  height: 32px;
+  box-shadow: none;
+}
+.appframe-bar .capsule.rond {
+  width: 32px;
+}
+.appframe-bar .capsule-avatar {
+  width: 22px;
+  height: 22px;
+}
+.appframe-host {
+  background: var(--bg);
+}
+.app-pastille {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  border-radius: 999px;
+  background: var(--vert);
+  color: var(--on-vert);
+  display: grid;
+  place-items: center;
+}
+.app-lien {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 0;
+  min-width: 0;
+}
+.app-lien:hover {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.icon-btn.nu {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+}
+.icon-btn.nu:hover {
+  color: var(--ink);
+  background: var(--sunken);
+}
+.appframe-bar .ctrl-fenetre button {
+  height: 30px;
+}

@@ -3,6 +3,8 @@ import type { Theme } from '../core/models';
 import { insert, update } from '../core/repo';
 import { nowIso } from '../lib/uuid';
 import { ambianceActive, arreterAmbiance, demarrerAmbiance, volumeAmbiance } from '../lib/ambiance';
+import { isTauri } from '../platform';
+import { reglerPleinEcran } from '../platform/fenetre';
 import { useNoyau } from './noyau';
 
 export type Vue = 'orbite' | 'constellation' | 'objectifs' | 'controle' | 'catalogue' | 'reglages' | 'minuteur' | 'app';
@@ -50,6 +52,8 @@ interface UiValue {
   arreterMinuteur: () => Promise<number>;
   ambiance: boolean;
   basculerAmbiance: () => void;
+  pleinEcran: boolean;
+  basculerPleinEcran: () => void;
   volume: number;
   setVolume: (v: number) => void;
 }
@@ -107,6 +111,26 @@ export function UiProvider({ children }: { children: ReactNode }) {
     } catch {
       // préférence non enregistrée, sans conséquence
     }
+  }, []);
+
+  // Plein écran : la fenêtre occupe tout l'écran, le dock devient une capsule flottante.
+  const [pleinEcran, setPleinEcran] = useState(false);
+  const basculerPleinEcran = useCallback(() => {
+    setPleinEcran((p) => {
+      void reglerPleinEcran(!p);
+      return !p;
+    });
+  }, []);
+  useEffect(() => {
+    // Sortie par le système (Échap du navigateur) : on suit.
+    const sync = () => {
+      if (!document.fullscreenElement && !isTauri) setPleinEcran(false);
+    };
+    document.addEventListener('fullscreenchange', sync);
+    return () => {
+      document.removeEventListener('fullscreenchange', sync);
+      void reglerPleinEcran(false);
+    };
   }, []);
 
   // La musique s'arrête quand Capsule se verrouille.
@@ -221,6 +245,8 @@ export function UiProvider({ children }: { children: ReactNode }) {
         arreterMinuteur,
         ambiance,
         basculerAmbiance,
+        pleinEcran,
+        basculerPleinEcran,
         volume,
         setVolume,
       }}

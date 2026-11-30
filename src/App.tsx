@@ -53,7 +53,7 @@ export function App() {
 }
 
 function Capsule() {
-  const { screen, accueil, aller, setPalette, palette, theme, setTheme, toast } = useUi();
+  const { screen, accueil, aller, setPalette, palette, theme, setTheme, toast, basculerPleinEcran } = useUi();
   const { briefings, alertes } = useNoyau();
 
   // Notifications du système : briefing du matin (une fois par jour) et alertes graves nouvelles.
@@ -108,6 +108,11 @@ function Capsule() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
+      if (e.key === 'F11') {
+        e.preventDefault();
+        basculerPleinEcran();
+        return;
+      }
       if (!mod || e.altKey) return;
       const k = e.key.toLowerCase();
       const actions: Record<string, () => void> = {
@@ -126,7 +131,7 @@ function Capsule() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [accueil, aller, setPalette, palette, theme, setTheme]);
+  }, [accueil, aller, setPalette, palette, theme, setTheme, basculerPleinEcran]);
 
   return (
     <>

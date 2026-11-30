@@ -5,6 +5,8 @@ import { appView, isTauri, openExternal } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useUi } from '../state/ui';
 import { AppGlyph } from '../ui/kit';
+import { CapsuleDock, CapsulesDroite } from './Capsules';
+import { MinuteurChip } from './Shell';
 
 /**
  * Les apps s'ouvrent dans une fenêtre intégrée, jamais dans un nouvel onglet.
@@ -13,7 +15,7 @@ import { AppGlyph } from '../ui/kit';
  */
 export function AppView() {
   const { apps, liens, projets } = useNoyau();
-  const { appId, appUrl, aller, overlays, palette } = useUi();
+  const { appId, appUrl, aller, overlays, palette, pleinEcran } = useUi();
   const app = apps.find((a) => a.id === appId);
   const url = appUrl ?? app?.url ?? null;
   const host = useRef<HTMLDivElement>(null);
@@ -66,32 +68,38 @@ export function AppView() {
 
   return (
     <div className="appframe">
-      <div className="appframe-bar">
-        <span className="app-avatar">
-          <AppGlyph app={app} size={18} />
+      {/* Barre fine, façon barre de titre : elle sert aussi à déplacer la fenêtre. */}
+      <div className="appframe-bar" data-tauri-drag-region>
+        {pleinEcran && <CapsuleDock compact />}
+        <span className="app-pastille">
+          <AppGlyph app={app} size={14} />
         </span>
-        <b style={{ fontSize: 16 }}>{app.nom}</b>
-        <span className="small muted ellipsis" style={{ minWidth: 0 }}>
-          {projetCourant ? `· relié à ${projetCourant.nom}` : '· aucun projet relié'}
+        <b className="ellipsis" style={{ fontSize: 14 }}>
+          {app.nom}
+        </b>
+        <button
+          className="app-lien ellipsis"
+          title="Voir dans la constellation"
+          onClick={() => aller('constellation', { projetId: projetCourant?.id ?? null })}
+        >
+          {projetCourant ? `relié à ${projetCourant.nom}` : 'aucun projet relié'}
           {app.etat === 'deconnectee' ? ' · déconnectée' : ''}
-        </span>
-        <span className="spacer" />
-        <button className="icon-btn sm" aria-label="Recharger" title="Recharger" onClick={() => setCle((k) => k + 1)}>
-          <Icon name="recharger" size={16} />
+        </button>
+        <span className="spacer" data-tauri-drag-region />
+        <button className="icon-btn sm nu" aria-label="Recharger" title="Recharger" onClick={() => setCle((k) => k + 1)}>
+          <Icon name="recharger" size={15} />
         </button>
         {url && (
           <button
-            className="icon-btn sm"
+            className="icon-btn sm nu"
             aria-label="Ouvrir dans une fenêtre séparée"
             title="Ouvrir dans une fenêtre séparée"
             onClick={() => (isTauri ? void appView.window(`${label}-w`, url, app.nom) : void openExternal(url))}
           >
-            <Icon name="externe" size={16} />
+            <Icon name="externe" size={15} />
           </button>
         )}
-        <button className="btn btn-sm" onClick={() => aller('constellation', { projetId: projetCourant?.id ?? null })}>
-          Voir dans la constellation
-        </button>
+        <CapsulesDroite minuteur={<MinuteurChip />} />
       </div>
       <div className="appframe-host" ref={host}>
         {!url && (
