@@ -42,6 +42,7 @@ const P: Record<string, ReactNode> = {
   // — Interface —
   lune: <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />,
   reduire: <path d="M6 12h12" />,
+  hublots: (<><rect x="2.5" y="5.5" width="5.5" height="13" rx="2" /><rect x="9.25" y="5.5" width="5.5" height="13" rx="2" /><rect x="16" y="5.5" width="5.5" height="13" rx="2" /></>),
   pleinEcran: <path d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15" />,
   reduireEcran: <path d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5" />,
   agrandir: <rect x="6.5" y="6.5" width="11" height="11" rx="2" />,

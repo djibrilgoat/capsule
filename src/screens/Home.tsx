@@ -17,6 +17,7 @@ export const VUES_CAPSULE: { vue: Vue; nom: string; icone: string; label: string
   { vue: 'constellation', nom: 'Constellation', icone: 'constellation', label: 'Constellation, fiche projet' },
   { vue: 'objectifs', nom: 'Objectifs', icone: 'objectifs', label: 'Objectifs' },
   { vue: 'controle', nom: 'Contrôle', icone: 'controle', label: 'Contrôle, briefings' },
+  { vue: 'hublots', nom: 'Hublots', icone: 'hublots', label: 'Hublots, plusieurs apps côte à côte' },
 ];
 
 /** Accueil : grille d'apps façon Odoo, sans barre latérale. */

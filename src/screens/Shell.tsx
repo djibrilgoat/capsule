@@ -9,6 +9,7 @@ import { useUi } from '../state/ui';
 import { AppGlyph, Menu, MenuItem } from '../ui/kit';
 import { CapsuleDock, CapsulesDroite, useDockApps } from './Capsules';
 import { AppView } from './AppView';
+import { Hublots } from './Hublots';
 import { Catalogue } from './Catalogue';
 import { Constellation } from './Constellation';
 import { Controle } from './Controle';
@@ -23,7 +24,7 @@ import { Reglages } from './Reglages';
  *  En plein écran, le dock devient lui aussi une capsule, en haut à gauche. */
 export function Shell() {
   const { vue, projetId, pleinEcran } = useUi();
-  const app = vue === 'app';
+  const app = vue === 'app' || vue === 'hublots';
   return (
     <div className={`shell${pleinEcran ? ' plein-ecran' : ''}`}>
       {!pleinEcran && <Dock />}
@@ -42,7 +43,7 @@ export function Shell() {
           </>
         )}
         <main className={`main-body${app ? ' app' : ''}`} id="contenu">
-          <div key={app ? 'app' : `${vue}-${projetId ?? ''}`} className={app ? 'vue-app' : 'vue-entree'}>
+          <div key={app ? vue : `${vue}-${projetId ?? ''}`} className={app ? 'vue-app' : 'vue-entree'}>
             {vue === 'orbite' && <Orbite />}
             {vue === 'constellation' && <Constellation />}
             {vue === 'objectifs' && <Objectifs />}
@@ -50,7 +51,8 @@ export function Shell() {
             {vue === 'catalogue' && <Catalogue />}
             {vue === 'reglages' && <Reglages />}
             {vue === 'minuteur' && <Minuteur />}
-            {app && <AppView />}
+            {vue === 'app' && <AppView />}
+            {vue === 'hublots' && <Hublots />}
           </div>
         </main>
       </div>

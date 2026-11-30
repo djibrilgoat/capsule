@@ -2,12 +2,14 @@ import type { Db } from './types';
 import m001 from './migrations/001_creation.sql?raw';
 import m002 from './migrations/002_objectifs.sql?raw';
 import m003 from './migrations/003_controle.sql?raw';
+import m004 from './migrations/004_hublots.sql?raw';
 
 /** Migrations numérotées, appliquées dans l'ordre, en local comme en ligne. */
 export const MIGRATIONS: { version: string; sql: string }[] = [
   { version: '001_creation', sql: m001 },
   { version: '002_objectifs', sql: m002 },
   { version: '003_controle', sql: m003 },
+  { version: '004_hublots', sql: m004 },
 ];
 
 export async function migrate(db: Db): Promise<string[]> {

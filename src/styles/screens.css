@@ -836,3 +836,219 @@ html.mac .topbar {
 .appframe-bar .ctrl-fenetre button {
   height: 30px;
 }
+
+/* ——— Hublots : plusieurs apps côte à côte ——— */
+.hublots {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+}
+.hublots-grille {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  padding: 6px;
+}
+.hublots-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex-grow: 0;
+  flex-shrink: 1;
+}
+.hublot-place {
+  display: flex;
+  min-height: 0;
+  flex-grow: 0;
+  flex-shrink: 1;
+}
+.hublots-sep {
+  flex: 0 0 6px;
+  position: relative;
+  touch-action: none;
+}
+.hublots-sep.vertical {
+  cursor: col-resize;
+}
+.hublots-sep.horizontal {
+  cursor: row-resize;
+}
+.hublots-sep::after {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background var(--hover);
+}
+.hublots-sep.vertical::after {
+  left: 2px;
+  width: 2px;
+  top: 45%;
+  height: 10%;
+}
+.hublots-sep.horizontal::after {
+  top: 2px;
+  height: 2px;
+  left: 45%;
+  width: 10%;
+}
+.hublots-sep:hover::after {
+  background: var(--vert);
+}
+.hublot {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  transition: border-color var(--hover), box-shadow var(--hover);
+}
+.hublot.cible {
+  border-color: var(--line-strong);
+}
+.hublot.cible:hover,
+.hublot-place:has(.hublot.cible):hover .hublot {
+  border-color: var(--vert);
+  box-shadow: 0 0 0 2px var(--vert) inset;
+}
+.hublot-barre {
+  height: 34px;
+  flex: 0 0 34px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 12px;
+  border-bottom: 1px solid var(--line);
+}
+.hublot-barre[draggable='true'] {
+  cursor: grab;
+}
+.hublot-barre .icon-btn.sm {
+  width: 26px;
+  height: 26px;
+}
+.hublot-zone {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: var(--bg);
+}
+.hublot-zone iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #fff;
+}
+.hublot-vide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-weight: 500;
+}
+.hublot-vide:hover {
+  color: var(--ink);
+}
+.hublot-plus {
+  width: 52px;
+  height: 52px;
+  border-radius: 999px;
+  border: 1.5px dashed var(--line-strong);
+  display: grid;
+  place-items: center;
+}
+.hublot-vide:hover .hublot-plus {
+  border-color: var(--vert);
+  color: var(--vt);
+}
+.hublot-centre {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+.hublot-apercu {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--sunken);
+}
+.hublot-choix {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(320px, calc(100% - 24px));
+  padding: 10px;
+  border-radius: var(--radius-card);
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: rise 140ms ease;
+}
+.hublot-choix .input {
+  height: 38px;
+}
+.hublot-choix-liste {
+  max-height: 260px;
+  overflow: auto;
+}
+.hublots-modeles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.hublots-modele {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 22px 16px;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--ink);
+  transition: border-color var(--hover), transform var(--hover);
+}
+.hublots-modele:hover {
+  border-color: var(--vert);
+  transform: translateY(-2px);
+}
+.hublots-modele svg {
+  color: var(--muted);
+}
+.hublots-modele:hover svg {
+  color: var(--vt);
+}
+.hublots-ouvrir {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  padding: 0;
+}

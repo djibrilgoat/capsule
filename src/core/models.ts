@@ -191,6 +191,19 @@ export interface Briefing extends Commun {
   moteur: string;
 }
 
+/** Hublots : une disposition d'apps enregistrée. */
+export type ModeleHublots = '2' | '3-grand' | '3-colonnes' | '4';
+export interface CadreHublot {
+  appId: string;
+  url: string | null;
+}
+export interface Hublot extends Commun {
+  nom: string;
+  modele: ModeleHublots;
+  cadres: (CadreHublot | null)[];
+  tailles: { cols?: number[]; rows?: number[][] };
+}
+
 /** Tables du Noyau et leurs colonnes JSON / booléennes. */
 export const TABLES = {
   users: { json: ['profils'] },
@@ -207,6 +220,7 @@ export const TABLES = {
   objectif_projets: { json: [] },
   minuteur_sessions: { json: [] },
   briefings: { json: ['points', 'sources'] },
+  hublots: { json: ['cadres', 'tailles'] },
 } as const;
 
 export type Table = keyof typeof TABLES;
@@ -226,6 +240,7 @@ export interface TableMap {
   objectif_projets: ObjectifProjet;
   minuteur_sessions: MinuteurSession;
   briefings: Briefing;
+  hublots: Hublot;
 }
 
 /** Champs saisissables : tout sauf les champs communs. */
