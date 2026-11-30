@@ -27,7 +27,7 @@ function Coins() {
         Privé par défaut
       </p>
       <p className="auth-corner" style={{ left: 32, bottom: 28 }}>
-        Capsule v0.1{isTauri ? '' : ' · navigateur'}
+        Capsule v{__APP_VERSION__}{isTauri ? '' : ' · navigateur'}
       </p>
     </>
   );
