@@ -1,7 +1,7 @@
 {
   "name": "capsule",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Capsule — tous tes outils dans un seul espace, reliés entre eux.",
   "type": "module",
   "scripts": {
@@ -23,6 +23,7 @@
     "@tauri-apps/plugin-opener": "^2.7.3",
     "@tauri-apps/plugin-process": "^2.4.0",
     "@tauri-apps/plugin-updater": "^2.14.1",
+    "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sql.js": "^1.17.0"

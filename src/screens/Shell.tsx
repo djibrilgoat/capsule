@@ -1,3 +1,5 @@
+import { Budget } from './Budget';
+import { vueInterne } from '../core/catalogue';
 import { useEffect, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { Symbole } from '../brand/Logo';
@@ -51,6 +53,7 @@ export function Shell() {
             {vue === 'catalogue' && <Catalogue />}
             {vue === 'reglages' && <Reglages />}
             {vue === 'minuteur' && <Minuteur />}
+            {vue === 'budget' && <Budget />}
             {vue === 'app' && <AppView />}
             {vue === 'hublots' && <Hublots />}
           </div>
@@ -77,7 +80,7 @@ function Dock() {
       <div className="dock-sep" />
       <div className="dock-apps">
         {dockApps.map((a) => {
-          const actif = (vue === 'app' && appId === a.id) || (vue === 'minuteur' && a.url === 'capsule://minuteur');
+          const actif = (vue === 'app' && appId === a.id) || (vue !== 'app' && vue === vueInterne(a.url));
           return (
             <button
               key={a.id}
@@ -85,7 +88,7 @@ function Dock() {
               aria-label={`${a.nom}${a.synchro_etat === 'erreur' ? ', connecteur en panne' : ''}`}
               title={a.nom}
               aria-current={actif ? 'page' : undefined}
-              onClick={() => (a.url === 'capsule://minuteur' ? aller('minuteur') : ouvrirApp(a.id))}
+              onClick={() => { const v = vueInterne(a.url); if (v) aller(v); else ouvrirApp(a.id); }}
             >
               <AppGlyph app={a} />
               {a.synchro_etat === 'erreur' && <span className="etat" />}

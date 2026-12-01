@@ -10,7 +10,7 @@ import { AmbianceSwitch, AppGlyph, ControlesFenetre, Menu, MenuItem, ThemeSwitch
 import { ConnecterApp, ModifierApp, SupprimerApp, deplacer, useAppActions } from './apps/gestion';
 import { MenuProfil, MinuteurChip } from './Shell';
 import { connecteur } from '../core/connecteurs';
-import { outil } from '../core/catalogue';
+import { outil, vueInterne } from '../core/catalogue';
 
 export const VUES_CAPSULE: { vue: Vue; nom: string; icone: string; label: string }[] = [
   { vue: 'orbite', nom: 'Orbite', icone: 'orbite', label: 'Orbite, vue d’ensemble' },
@@ -36,7 +36,8 @@ export function Home() {
   const visibles = useMemo(() => apps.filter((a) => a.etat !== 'masquee'), [apps]);
 
   function ouvrir(a: App) {
-    if (a.type === 'interne' && a.url === 'capsule://minuteur') aller('minuteur');
+    const v = vueInterne(a.url);
+    if (a.type === 'interne' && v) aller(v);
     else ouvrirApp(a.id);
   }
 

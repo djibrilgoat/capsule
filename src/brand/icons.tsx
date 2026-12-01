@@ -14,6 +14,7 @@ const P: Record<string, ReactNode> = {
   design: (<><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="3" /><path d="M12 3.5V9M12 15v5.5" /></>),
   dossier: <path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z" />,
   facture: (<><path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2Z" /><path d="M9 8.5h6M9 12h6" /></>),
+  budget: (<><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h10A1.5 1.5 0 0 1 18 6.5V8" /><rect x="3.5" y="8" width="17" height="11.5" rx="2.5" /><path d="M16 13.75h1.5" /></>),
   jauge: (<><rect x="3" y="9" width="18" height="6" rx="3" /><path d="M6 12h7" /></>),
   mail: (<><rect x="3" y="5.5" width="18" height="13" rx="3" /><path d="m4 7.5 8 6 8-6" /></>),
   notes: (<><rect x="5" y="3.5" width="14" height="17" rx="3" /><path d="M9 8.5h6M9 12h6M9 15.5h3" /></>),
@@ -77,7 +78,7 @@ const P: Record<string, ReactNode> = {
 export type IconName = keyof typeof P;
 export const ICONES_APPS: IconName[] = [
   'web', 'agenda', 'notes', 'dossier', 'etudes', 'visio', 'facture', 'taches', 'planning', 'mail',
-  'messagerie', 'code', 'cloud', 'design', 'tableur', 'minuteur', 'jauge', 'profil',
+  'messagerie', 'code', 'cloud', 'design', 'tableur', 'minuteur', 'budget', 'jauge', 'profil',
 ];
 
 export function Icon({

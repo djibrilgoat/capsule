@@ -28,6 +28,10 @@ export function Confidentialite({ onClose }: { onClose: () => void }) {
             base locale chiffrée par ton mot de passe. Capsule n’a aucun serveur qui la reçoit.
           </p>
           <p>
+            <b>Ton budget ne sort pas.</b> Les relevés que tu importes sont lus sur ton ordinateur ; seules les opérations utiles sont gardées,
+            dans ta base chiffrée. Aucune banque n’est connectée, aucun relevé n’est envoyé.
+          </p>
+          <p>
             <b>Partager reste ton choix.</b> Seule la Constellation d’un projet que tu partages part en ligne, chiffrée de bout en
             bout, moins ce que tu gardes privé. Le serveur ne garde qu’un bloc illisible, effacé quand tu arrêtes le partage.
           </p>

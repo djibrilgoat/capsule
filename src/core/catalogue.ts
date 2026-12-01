@@ -8,6 +8,7 @@ export type Categorie =
   | 'etudes'
   | 'visio'
   | 'minuteur'
+  | 'budget'
   | 'facturation'
   | 'taches'
   | 'planning'
@@ -24,6 +25,7 @@ export const CATEGORIES: Record<Categorie, { label: string; icone: string; noyau
   etudes: { label: 'Études', icone: 'etudes', noyau: 'Cours, rendus, notes' },
   visio: { label: 'Visio', icone: 'visio', noyau: 'Réunions, activité' },
   minuteur: { label: 'Minuteur de révisions', icone: 'minuteur', noyau: 'Heures de révision' },
+  budget: { label: 'Budget', icone: 'budget', noyau: 'Dépenses, solde, fin de mois' },
   facturation: { label: 'Facturation', icone: 'facture', noyau: "Devis, factures, objectifs de chiffre d'affaires" },
   taches: { label: 'Tâches', icone: 'taches', noyau: 'Tâches, avancement' },
   planning: { label: 'Planning des horaires', icone: 'planning', noyau: 'Horaires, missions' },
@@ -63,6 +65,7 @@ export const OUTILS: Outil[] = [
   { id: 'zoom', nom: 'Zoom', categorie: 'visio', url: 'https://app.zoom.us/wc' },
   { id: 'teams', nom: 'Teams', categorie: 'visio', url: 'https://teams.microsoft.com' },
   { id: 'capsule-minuteur', nom: 'Minuteur', categorie: 'minuteur', url: 'capsule://minuteur' },
+  { id: 'capsule-budget', nom: 'Budget', categorie: 'budget', url: 'capsule://budget' },
   { id: 'abby', nom: 'Abby', categorie: 'facturation', url: 'https://app.abby.fr', connecteur: 'csv-factures' },
   { id: 'indy', nom: 'Indy', categorie: 'facturation', url: 'https://app.indy.fr', connecteur: 'csv-factures' },
   { id: 'freebe', nom: 'Freebe', categorie: 'facturation', url: 'https://app.freebe.me', connecteur: 'csv-factures' },
@@ -148,6 +151,7 @@ export const OUTIL_PAR_DEFAUT: Partial<Record<Categorie, string>> = {
   etudes: 'moodle',
   visio: 'meet',
   minuteur: 'capsule-minuteur',
+  budget: 'capsule-budget',
   facturation: 'abby',
   taches: 'trello',
   planning: 'skello',
@@ -180,4 +184,11 @@ export function normaliserUrl(input: string): string | null {
   } catch {
     return null;
   }
+}
+
+/** Vue de Capsule ouverte par une app interne (« capsule://minuteur », « capsule://budget »). */
+export function vueInterne(url: string | null | undefined): 'minuteur' | 'budget' | null {
+  if (url === 'capsule://minuteur') return 'minuteur';
+  if (url === 'capsule://budget') return 'budget';
+  return null;
 }

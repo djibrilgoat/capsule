@@ -32,6 +32,7 @@ const fr = article({
       'Dans l’app Capsule',
       `<ul>
 <li><strong>Tes données restent sur ton ordinateur.</strong> Le Noyau (projets, personnes, échéances, documents, objectifs) est stocké dans une base locale chiffrée par ton mot de passe. Capsule n’a aucun serveur qui la reçoit, sauf pour un projet que tu choisis de partager (voir plus bas), et seulement sous forme chiffrée.</li>
+<li><strong>Ton budget ne sort pas.</strong> Les relevés bancaires que tu importes dans l’app Budget sont lus sur ton ordinateur ; seules les opérations utiles sont gardées, dans ta base chiffrée. Capsule ne se connecte à aucune banque et n’envoie aucun relevé.</li>
 <li><strong>L’IA est locale.</strong> Contrôle tourne sur ta machine. Aucune question, aucun briefing n’est envoyé en ligne.</li>
 <li><strong>Tu choisis ce que Capsule voit.</strong> Un connecteur (agenda, Notion, GitHub, factures) ne lit que ce que tu relies, directement entre ton ordinateur et le service concerné. Les jetons d’accès sont rangés dans le trousseau du système et effacés quand tu déconnectes l’app.</li>
 <li><strong>Les apps que tu ouvres dans Capsule</strong> (ton agenda en ligne, ta messagerie…) restent soumises à leurs propres règles de confidentialité.</li>
@@ -92,6 +93,7 @@ const en = article({
       'In the Capsule app',
       `<ul>
 <li><strong>Your data stays on your computer.</strong> The Core (projects, people, deadlines, documents, goals) is stored in a local database encrypted with your password. Capsule has no server that receives it, except for a project you choose to share (see below), and only in encrypted form.</li>
+<li><strong>Your budget stays put.</strong> The bank statements you import into the Budget app are read on your computer; only the useful transactions are kept, in your encrypted database. Capsule connects to no bank and sends no statement.</li>
 <li><strong>The AI is local.</strong> Contrôle runs on your machine. No question and no briefing is sent online.</li>
 <li><strong>You choose what Capsule sees.</strong> A connector (calendar, Notion, GitHub, invoices) only reads what you link, directly between your computer and the service. Access tokens are stored in your system keychain and erased when you disconnect the app.</li>
 <li><strong>The apps you open in Capsule</strong> (your online calendar, your mailbox…) remain subject to their own privacy rules.</li>

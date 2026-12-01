@@ -1,5 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { calculerAlertes, type Alerte } from '../core/alertes';
+import { chargerBudget, lireReglages, REGLAGES_DEFAUT, type ReglagesBudget } from '../core/budget';
+import { alertesPrelevements, jourDe, type DonneesBudget } from '../core/budget/calcul';
+import { fmtEuros } from '../lib/format';
 import { setCurrentUser } from '../core/auth';
 import { INTERVALLE_SYNCHRO, synchroniserTout } from '../core/connecteurs';
 import { briefingsDuJour } from '../core/controle';
@@ -42,6 +45,8 @@ export interface Donnees {
   sessions: MinuteurSession[];
   briefings: Briefing[];
   partages: Partage[];
+  budget: DonneesBudget;
+  budgetReglages: ReglagesBudget;
 }
 
 interface NoyauValue extends Donnees {
@@ -55,7 +60,7 @@ interface NoyauValue extends Donnees {
 const Ctx = createContext<NoyauValue | null>(null);
 
 async function charger(userId: string): Promise<Donnees> {
-  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages] =
+  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages] =
     await Promise.all([
       get('users', userId),
       list('espaces', '', [], 'ordre ASC, created_at ASC'),
@@ -72,9 +77,11 @@ async function charger(userId: string): Promise<Donnees> {
       list('minuteur_sessions', '', [], 'debut DESC'),
       list('briefings', '', [], 'date DESC'),
       list('partages'),
+      chargerBudget(),
+      lireReglages().catch(() => REGLAGES_DEFAUT),
     ]);
   if (!user) throw new Error('Profil introuvable.');
-  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages };
+  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages };
 }
 
 export function NoyauProvider({ user, children }: { user: User; children: ReactNode }) {
@@ -166,7 +173,7 @@ export function NoyauProvider({ user, children }: { user: User; children: ReactN
   const alertes = useMemo(
     () =>
       d && contexte
-        ? calculerAlertes({ echeances: d.echeances, projets: d.projets, documents: d.documents, activites: d.activites, objectifs: d.objectifs, espaces: d.espaces, contexte })
+        ? [...alertesBudget(d.budget), ...calculerAlertes({ echeances: d.echeances, projets: d.projets, documents: d.documents, activites: d.activites, objectifs: d.objectifs, espaces: d.espaces, contexte })]
         : [],
     [d, contexte],
   );
@@ -176,6 +183,25 @@ export function NoyauProvider({ user, children }: { user: User; children: ReactN
   return (
     <Ctx.Provider value={{ ...d, recharger, contexte, noyau, alertes, synchro: { enCours, lancer } }}>{children}</Ctx.Provider>
   );
+}
+
+/** Un prélèvement qui ferait dépasser le découvert autorisé : 8 € de frais évitables. */
+function alertesBudget(b: DonneesBudget): Alerte[] {
+  if (!b.comptes.length) return [];
+  const jour = jourDe(new Date());
+  return alertesPrelevements(b, jour).map((a) => ({
+    id: `budget-${a.recurrence.id}-${a.date}`,
+    type: 'budget' as const,
+    gravite: 3 as const,
+    titre: `${a.recurrence.nom} prélève ${fmtEuros(-a.recurrence.centimes / 100)} ${a.date === jour ? "aujourd'hui" : `le ${new Date(`${a.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`} : il manque ${fmtEuros(a.manque / 100)} sur ${a.compte.nom}.`,
+    detail: a.depuis
+      ? `Vire ${fmtEuros(Math.ceil(a.manque / 100))} depuis ${a.depuis.nom} avant, pour éviter les frais d'incident.`
+      : 'Le prélèvement risque d’être rejeté ou facturé : un petit virement avant suffit à l’éviter.',
+    date: a.date,
+    projetId: null,
+    espaceIds: [],
+    refs: [],
+  }));
 }
 
 function Chargement() {

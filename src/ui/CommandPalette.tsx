@@ -1,3 +1,4 @@
+import { vueInterne } from '../core/catalogue';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { GROUPES, rechercher, type Resultat } from '../core/recherche';
@@ -52,7 +53,8 @@ function Palette({ onClose }: { onClose: () => void }) {
         break;
       case 'app': {
         const a = n.apps.find((x) => x.id === r.id);
-        if (a?.url === 'capsule://minuteur') aller('minuteur');
+        const v = vueInterne(a?.url);
+        if (v) aller(v);
         else ouvrirApp(r.id);
         break;
       }

@@ -8,7 +8,7 @@ import { progression, type Contexte } from './objectifs';
  * Alertes « À surveiller », calculées avec du code classique : fiables et instantanées.
  * Contrôle les lit et les cite ; il ne les invente jamais.
  */
-export type AlerteType = 'conflit' | 'inactif' | 'impayee' | 'retard' | 'rythme';
+export type AlerteType = 'conflit' | 'inactif' | 'impayee' | 'retard' | 'rythme' | 'budget';
 
 export interface Alerte {
   id: string;

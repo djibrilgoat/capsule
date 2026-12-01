@@ -156,6 +156,11 @@ export function Orbite() {
                   Voir le projet
                 </button>
               )}
+              {a.type === 'budget' && (
+                <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => aller('budget')}>
+                  Voir le budget
+                </button>
+              )}
             </div>
           ))}
           {alertesF.slice(1, 4).map((a) => (
@@ -169,6 +174,11 @@ export function Orbite() {
               </div>
               {a.projetId && (
                 <button className="btn-link" onClick={() => aller('constellation', { projetId: a.projetId })}>
+                  Voir
+                </button>
+              )}
+              {a.type === 'budget' && (
+                <button className="btn-link" onClick={() => aller('budget')}>
                   Voir
                 </button>
               )}

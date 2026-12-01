@@ -234,6 +234,44 @@ export interface Partage extends Commun {
   synchro_message: string | null;
 }
 
+/** Budget : montants en centimes, dates d'opération en AAAA-MM-JJ. */
+export interface BudgetCompte extends Commun {
+  nom: string;
+  banque: 'bnp' | 'bourso' | 'autre';
+  numero: string | null;
+  decouvert: number;
+  quotidien: number;
+  ordre: number;
+}
+export interface BudgetOperation extends Commun {
+  compte_id: string;
+  date: string;
+  centimes: number;
+  libelle: string;
+  marchand: string;
+  categorie: string;
+  categorie_fixee: number;
+  source: 'releve' | 'ticket' | 'ecart';
+  externe_id: string | null;
+  interne: number;
+}
+export interface BudgetSolde extends Commun {
+  compte_id: string;
+  date: string;
+  centimes: number;
+  source: 'releve' | 'pointage';
+}
+export interface BudgetRecurrence extends Commun {
+  nom: string;
+  centimes: number;
+  jour: number;
+  categorie: string;
+  compte_id: string | null;
+  marchand: string | null;
+  paie: number;
+  actif: number;
+}
+
 /** Tables du Noyau et leurs colonnes JSON / booléennes. */
 export const TABLES = {
   users: { json: ['profils'] },
@@ -252,6 +290,10 @@ export const TABLES = {
   briefings: { json: ['points', 'sources'] },
   hublots: { json: ['cadres', 'tailles'] },
   partages: { json: ['membres'] },
+  budget_comptes: { json: [] },
+  budget_operations: { json: [] },
+  budget_soldes: { json: [] },
+  budget_recurrences: { json: [] },
 } as const;
 
 export type Table = keyof typeof TABLES;
@@ -273,6 +315,10 @@ export interface TableMap {
   briefings: Briefing;
   hublots: Hublot;
   partages: Partage;
+  budget_comptes: BudgetCompte;
+  budget_operations: BudgetOperation;
+  budget_soldes: BudgetSolde;
+  budget_recurrences: BudgetRecurrence;
 }
 
 /** Champs saisissables : tout sauf les champs communs. */

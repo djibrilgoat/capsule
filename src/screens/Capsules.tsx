@@ -1,3 +1,4 @@
+import { vueInterne } from '../core/catalogue';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../brand/icons';
 import { Symbole } from '../brand/Logo';
@@ -172,7 +173,7 @@ export function CapsuleDock({ compact = false }: { compact?: boolean }) {
   const dockApps = useDockApps();
   const { signOut } = useSession();
   const courant =
-    vue === 'app' ? apps.find((a) => a.id === appId)?.nom : VUES_CAPSULE.find((v) => v.vue === vue)?.nom ?? (vue === 'reglages' ? 'Réglages' : vue === 'catalogue' ? 'Ajouter' : vue === 'minuteur' ? 'Minuteur' : '');
+    vue === 'app' ? apps.find((a) => a.id === appId)?.nom : VUES_CAPSULE.find((v) => v.vue === vue)?.nom ?? (vue === 'reglages' ? 'Réglages' : vue === 'catalogue' ? 'Ajouter' : vue === 'minuteur' ? 'Minuteur' : vue === 'budget' ? 'Budget' : '');
   return (
     <CapsuleOuvrante
       label="Ouvrir le dock"
@@ -199,7 +200,7 @@ export function CapsuleDock({ compact = false }: { compact?: boolean }) {
                 key={a.id}
                 className="dock-tuile"
                 aria-current={vue === 'app' && appId === a.id ? 'page' : undefined}
-                onClick={go(() => (a.url === 'capsule://minuteur' ? aller('minuteur') : ouvrirApp(a.id)))}
+                onClick={go(() => { const v = vueInterne(a.url); if (v) aller(v); else ouvrirApp(a.id); })}
               >
                 <AppGlyph app={a} />
                 <span className="ellipsis" style={{ maxWidth: '100%' }}>
