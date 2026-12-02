@@ -6,7 +6,9 @@ const v = config.version;
 
 export const T2 = {
   fr: {
+    noteHeros: 'dix minutes, et c’est rangé',
     orbite: {
+      note: 'il s’est rempli tout seul',
       surtitre: 'ORBITE · TA JOURNÉE',
       titre: ['TA JOURNÉE,', 'DÉJÀ ORGANISÉE.'],
       texte: 'Orbite répond à une seule question : où j’en suis aujourd’hui ? Capsule pose tes tâches dans les trous de ton vrai agenda, et ne touche jamais à un cours, une réunion ou une heure de travail.',
@@ -33,6 +35,7 @@ export const T2 = {
     },
 
     constellation: {
+      note: 'tout le projet, sur une page',
       surtitre: 'CONSTELLATION · TES PROJETS',
       titre: ['ÉCLATÉ DANS 6 APPS.', 'RÉUNI SUR UNE PAGE.'],
       texte: 'Notion range des pages, Drive des fichiers, GitHub du code. Aucun ne relie le mail, le commit, la facture et le rendez-vous d’un même projet. Tu choisis un projet, et Constellation met tout ce qui le concerne sur un écran, juste avant ton appel ou ton rendu.',
@@ -51,6 +54,7 @@ export const T2 = {
     },
 
     controle: {
+      note: 'à lire avec ton café',
       surtitre: 'CONTRÔLE · TON ASSISTANT',
       titre: ['UN BRIEFING CHAQUE MATIN.', 'SANS QUITTER TA MACHINE.'],
       texte: 'Contrôle est l’IA de Capsule. Elle lit ce que Capsule sait de ton travail et te dit par quoi commencer. Elle tourne sur ton ordinateur : tes clients, tes factures et tes notes restent chez toi.',
@@ -132,6 +136,7 @@ export const T2 = {
     },
 
     pile: {
+      note: 'oui, vraiment tout.',
       titre: ['TOUT ÇA,', 'GRATUIT.'],
       texte: 'Télécharge Capsule, coche ton profil, connecte tes comptes. Dix minutes plus tard, ta semaine est rangée.',
       liste: [
@@ -147,7 +152,9 @@ export const T2 = {
   },
 
   en: {
+    noteHeros: 'ten minutes, and it’s sorted',
     orbite: {
+      note: 'it filled itself in',
       surtitre: 'ORBITE · YOUR DAY',
       titre: ['YOUR DAY,', 'ALREADY PLANNED.'],
       texte: 'Orbite answers one question: where do I stand today? Capsule places your tasks in the gaps of your real calendar, and never touches a class, a meeting or a work shift.',
@@ -174,6 +181,7 @@ export const T2 = {
     },
 
     constellation: {
+      note: 'the whole project, one page',
       surtitre: 'CONSTELLATION · YOUR PROJECTS',
       titre: ['SPREAD ACROSS 6 APPS.', 'BROUGHT TOGETHER ON ONE PAGE.'],
       texte: 'Notion stores pages, Drive stores files, GitHub stores code. None of them links the email, the commit, the invoice and the meeting of the same project. Pick a project, and Constellation puts everything about it on one screen, right before your call or your hand-in.',
@@ -192,6 +200,7 @@ export const T2 = {
     },
 
     controle: {
+      note: 'best read over coffee',
       surtitre: 'CONTRÔLE · YOUR ASSISTANT',
       titre: ['A BRIEFING EVERY MORNING.', 'WITHOUT LEAVING YOUR COMPUTER.'],
       texte: 'Contrôle is Capsule’s AI. It reads what Capsule knows about your work and tells you where to start. It runs on your computer: your clients, invoices and notes stay with you.',
@@ -273,6 +282,7 @@ export const T2 = {
     },
 
     pile: {
+      note: 'yes, all of it.',
       titre: ['ALL OF THIS,', 'FREE.'],
       texte: 'Download Capsule, tick your profile, connect your accounts. Ten minutes later, your week is in order.',
       liste: [

@@ -54,7 +54,7 @@ async function construire() {
   // Ressources avec empreinte
   const fichiers = {};
   const polices = {};
-  for (const police of ['anton-latin.woff2', 'inter-latin.woff2']) {
+  for (const police of ['anton-latin.woff2', 'inter-latin.woff2', 'caveat-latin.woff2']) {
     polices[police] = await publier('fonts', police, await readFile(join(ici, 'assets/fonts', police)));
   }
   fichiers.anton = polices['anton-latin.woff2'];

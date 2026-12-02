@@ -171,6 +171,10 @@ ${pa.garanties.map(([k, t, d]) => `<li>${icone(k, 20)}<h3>${t}</h3><p>${d}</p></
 // --- Piliers : texte à gauche, maquette animée à droite (sens inversé un bloc sur deux) ---
 const points = (liste) => `<ul class="pilier__points">${liste.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>`;
 
+// Petite note écrite à la main, avec sa flèche tracée au stylo.
+const FLECHE = '<svg class="main__fleche" viewBox="0 0 48 40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M4 6c14-2 30 4 36 24"/><path d="M32 26l8 6 3-10"/></svg>';
+const main = (texte, sorte) => `<p class="main main--${sorte}">${texte}${FLECHE}</p>`;
+
 function pilier(id, p, maquette, inverse = false) {
   return `<section class="bloc pilier${inverse ? ' pilier--inverse' : ''}" id="${id}" aria-labelledby="${id}-titre">
 <div class="pilier__texte">
@@ -178,7 +182,7 @@ ${entete(p.surtitre, p.titre, id + '-titre')}
 <p class="bloc__intro">${p.texte}</p>
 ${points(p.points)}
 </div>
-<div class="pilier__visuel">${maquette}</div>
+<div class="pilier__visuel">${p.note ? main(p.note, 'maquette') : ''}${maquette}</div>
 </section>`;
 }
 
@@ -276,6 +280,7 @@ function corps(l) {
 ${scene(x.scene)}
 <p class="surtitre">${x.surtitre}</p>
 <h1 id="titre" class="heros__titre">${x.h1[0]}<br><span class="vert">${x.h1[1]}</span></h1>
+${main(y.noteHeros, 'heros')}
 <p class="heros__intro">${x.intro}</p>
 <div class="telecharger" id="telecharger">
 <p class="note-os seulement-mobile">${x.mobile}</p>
@@ -377,6 +382,7 @@ ${x.faq.map(([qq, r]) => `<details><summary>${qq}${icones.plus()}</summary><p>${
 <section class="final" aria-labelledby="final-titre">
 ${symbole(28)}
 <h2 id="final-titre" class="final__titre">${y.pile.titre[0]}<br><span class="vert">${y.pile.titre[1]}</span></h2>
+${main(y.pile.note, 'final')}
 <p>${y.pile.texte}</p>
 <ul class="pile">${y.pile.liste.map((t) => `<li>${icone('coche', 18)}<span>${t}</span></li>`).join('')}</ul>
 <div class="final__cta">${ctas(x)}</div>
