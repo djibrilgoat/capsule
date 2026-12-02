@@ -282,6 +282,8 @@ export interface Tache extends Commun, Partageable {
   duree: number;
   ordre: number;
   reporte_au: string | null;
+  /** 1 basse, 2 moyenne, 3 haute. */
+  priorite: number;
 }
 
 /** Tables du Noyau et leurs colonnes JSON / booléennes. */

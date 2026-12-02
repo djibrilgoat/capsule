@@ -24,6 +24,8 @@ export interface Bloc {
   /** Minutes depuis minuit. */
   debut: number;
   fin: number;
+  /** Petite tâche glissée dans un trou, en plus des blocs principaux. */
+  petit?: boolean;
 }
 export interface JourPlan {
   jour: string;
@@ -89,6 +91,29 @@ function creneaux(jour: string, echeances: Echeance[], reglages: ReglagesPlan, m
   return libres.filter(([a, b]) => b > a);
 }
 
+/** Une tâche « petite » : 30 minutes ou moins. Jusqu'à 2 par jour en plus des blocs principaux. */
+const PETITE = 30;
+const PETITES_PAR_JOUR = 2;
+
+/**
+ * L'ordre des tâches, dans le plan comme avec le bouton « Ordonner » :
+ * 1. ce qui est à rendre dans les 2 jours (ou en retard) ;
+ * 2. la priorité (haute, moyenne, basse) ;
+ * 3. la date limite la plus proche (sans date : après) ;
+ * 4. à égalité, la plus rapide d'abord, puis l'ordre de la liste.
+ */
+export function comparerTaches(a: Tache, la: string | null, b: Tache, lb: string | null, aujourdhui: string): number {
+  const urgente = (l: string | null) => (l && l <= plusJours(aujourdhui, 2) ? 0 : 1);
+  return (
+    urgente(la) - urgente(lb) ||
+    (b.priorite ?? 2) - (a.priorite ?? 2) ||
+    (la ?? '9999').localeCompare(lb ?? '9999') ||
+    (a.duree || 60) - (b.duree || 60) ||
+    a.ordre - b.ordre ||
+    a.created_at.localeCompare(b.created_at)
+  );
+}
+
 export function planifier(taches: Tache[], projets: Projet[], echeances: Echeance[], maintenant: Date, reglages: ReglagesPlan = PLAN_DEFAUT, nbJours = 7): Plan {
   const aujourdhui = jourLocal(maintenant);
   const ouvertes = taches.filter((t) => !t.fait && !t.deleted_at);
@@ -99,25 +124,43 @@ export function planifier(taches: Tache[], projets: Projet[], echeances: Echeanc
     if (limite && limite < aujourdhui) enRetard.push(t);
     candidates.push({ t, limite });
   }
-  // Ordre : date limite la plus proche, puis l'ordre de la liste. Les tâches sans date viennent après.
-  candidates.sort((a, b) => (a.limite ?? '9999').localeCompare(b.limite ?? '9999') || a.t.ordre - b.t.ordre || a.t.created_at.localeCompare(b.t.created_at));
+  candidates.sort((a, b) => comparerTaches(a.t, a.limite, b.t, b.limite, aujourdhui));
 
   const placees = new Set<string>();
   const jours: JourPlan[] = [];
+  /** Un créneau pour une durée : le plus petit qui suffit pour une tâche courte (on garde les grands trous), le premier sinon. */
+  const choisir = (libres: [number, number][], duree: number) => {
+    const ok = libres.map((s, k) => [s, k] as const).filter(([[a, b]]) => b - a >= duree);
+    if (!ok.length) return -1;
+    if (duree > PETITE) return ok[0][1];
+    return ok.sort((x, y) => x[0][1] - x[0][0] - (y[0][1] - y[0][0]))[0][1];
+  };
   for (let i = 0; i < nbJours; i++) {
     const jour = plusJours(aujourdhui, i);
     const libres = creneaux(jour, echeances, reglages, maintenant);
     const blocs: Bloc[] = [];
-    for (const { t } of candidates) {
-      if (blocs.length >= reglages.maxBlocs) break;
-      if (placees.has(t.id) || (t.reporte_au && t.reporte_au > jour)) continue;
+    const placer = (t: Tache, petit: boolean) => {
       const duree = Math.max(15, t.duree || 60);
-      const k = libres.findIndex(([a, b]) => b - a >= duree);
-      if (k < 0) continue;
+      const k = choisir(libres, duree);
+      if (k < 0) return false;
       const debut = libres[k][0];
-      blocs.push({ tache: t, jour, debut, fin: debut + duree });
+      blocs.push({ tache: t, jour, debut, fin: debut + duree, petit });
       libres[k][0] = debut + duree + reglages.pause;
       placees.add(t.id);
+      return true;
+    };
+    const libre = (t: Tache) => !placees.has(t.id) && !(t.reporte_au && t.reporte_au > jour);
+    // 1. Les blocs principaux : les plus importants d'abord, au plus maxBlocs.
+    let principaux = 0;
+    for (const { t } of candidates) {
+      if (principaux >= reglages.maxBlocs) break;
+      if (libre(t) && placer(t, false)) principaux++;
+    }
+    // 2. Les petites tâches (30 min ou moins) se glissent dans les trous qui restent, même un jour chargé.
+    let petites = 0;
+    for (const { t } of candidates) {
+      if (petites >= PETITES_PAR_JOUR) break;
+      if ((t.duree || 60) <= PETITE && libre(t) && placer(t, true)) petites++;
     }
     const sansCreneau = candidates.filter(({ t, limite }) => limite === jour && !placees.has(t.id)).map(({ t }) => t);
     jours.push({ jour, blocs: blocs.sort((a, b) => a.debut - b.debut), sansCreneau });

@@ -1322,3 +1322,48 @@ html.mac .topbar {
 .semaine-jour .bloc { gap: 8px; }
 .semaine-jour .bloc-heure { width: auto; flex: 0 0 auto; font-size: 13px; }
 .select-petit { height: 32px; padding: 0 28px 0 12px; width: auto; min-width: 72px; }
+
+/* Priorité et durée des tâches */
+.tache { flex-wrap: wrap; }
+.tache-prio {
+  border: 0;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.tache-prio.p1 { background: var(--sunken); color: var(--muted); }
+.tache-prio.p2 { background: color-mix(in srgb, var(--b-proches) 18%, transparent); color: var(--ink); }
+.tache-prio.p3 { background: color-mix(in srgb, var(--alerte) 22%, transparent); color: var(--ink); }
+.tache-prio.p3::before { content: '● '; color: var(--alerte); }
+.tache-chip.ouvert { border-color: var(--vt); color: var(--ink); }
+.tache-reglage { flex-basis: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 4px 0 2px 28px; }
+.tache-autre { height: 30px; width: 170px; padding: 0 10px; font-size: 13px; }
+
+/* Carte des projets */
+.carte-projets { width: 100%; height: auto; display: block; overflow: visible; }
+.carte-mini { cursor: zoom-in; }
+.carte-fil { stroke: var(--line); stroke-width: 1; }
+.carte-pont { stroke: var(--b-autre); stroke-width: 1.2; stroke-dasharray: 3 4; opacity: 0.7; }
+.carte-objectif { fill: var(--b-autre); stroke: var(--raised); stroke-width: 2; }
+.carte-projet { cursor: pointer; }
+.carte-projet circle:first-child { fill: var(--raised); stroke: var(--line-strong); stroke-width: 1.5; transition: stroke 150ms ease, fill 150ms ease; }
+.carte-projet circle.urgent { stroke: var(--alerte); }
+.carte-projet:hover circle:first-child, .carte-projet.choisi circle:first-child { fill: var(--soft); stroke: var(--vt); stroke-width: 2; }
+.carte-projet:focus-visible { outline: none; }
+.carte-projet:focus-visible circle:first-child { stroke: var(--vt); stroke-width: 3; }
+.carte-nom { fill: var(--ink); font-size: 11px; font-weight: 600; }
+.carte-projets.petite .carte-nom { font-size: 10px; }
+.carte-pastille { fill: var(--vert); stroke: var(--raised); stroke-width: 2; }
+.carte-pastille-n { fill: var(--on-vert); font-size: 10px; font-weight: 700; }
+.carte-grande { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 860px) { .carte-grande { grid-template-columns: 1fr; } }
+.carte-zone { display: flex; flex-direction: column; gap: 10px; }
+.carte-detail { display: flex; flex-direction: column; gap: 6px; max-height: 480px; overflow-y: auto; padding-right: 4px; }
+.carte-lien { display: inline-flex; align-items: center; gap: 6px; text-align: left; padding: 2px 0; }
+.carte-legende { gap: 12px; }
+.carte-legende-objectif { background: var(--b-autre); transform: rotate(45deg); border-radius: 2px; width: 9px; height: 9px; flex-basis: 9px; }
+.carte-legende-taches { display: inline-grid; place-items: center; width: 16px; height: 16px; border-radius: 99px; background: var(--vert); color: var(--on-vert); font-size: 9px; font-weight: 700; }
+.tache .tache-titre { flex: 1 1 160px; min-width: 140px; }

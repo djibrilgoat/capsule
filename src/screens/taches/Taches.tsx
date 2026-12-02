@@ -1,9 +1,10 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../brand/icons';
 import type { Tache } from '../../core/models';
-import { ajouterTache, changerDuree, changerEcheance, cocher, libelleDuree, renommer, supprimerTache } from '../../core/taches';
+import { ajouterTache, changerDuree, changerEcheance, changerPriorite, cocher, DUREES, libelleDuree, libellePriorite, lireDuree, ordonner, renommer, supprimerTache } from '../../core/taches';
 import { jouer } from '../../lib/sons';
 import { useNoyau } from '../../state/noyau';
+import { useUi } from '../../state/ui';
 
 const dateCourte = (j: string) => new Date(`${j}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
 
@@ -13,6 +14,8 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
   const [edition, setEdition] = useState(false);
   const [titre, setTitre] = useState(t.titre);
   const [date, setDate] = useState(false);
+  const [reglage, setReglage] = useState(false);
+  const [autre, setAutre] = useState('');
 
   return (
     <li className={`tache${t.fait ? ' faite' : ''}`}>
@@ -51,7 +54,15 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
       )}
       {actions && !t.fait && (
         <>
-          <button className="tache-chip" title="Durée estimée : clique pour changer" onClick={() => void changerDuree(t).then(recharger)}>
+          <button
+            className={`tache-prio p${t.priorite ?? 2}`}
+            title={`Priorité ${libellePriorite(t.priorite ?? 2).toLowerCase()} : clique pour changer`}
+            aria-label={`Priorité ${libellePriorite(t.priorite ?? 2).toLowerCase()}, changer`}
+            onClick={() => void changerPriorite(t, ((t.priorite ?? 2) % 3) + 1).then(recharger)}
+          >
+            {libellePriorite(t.priorite ?? 2)}
+          </button>
+          <button className={`tache-chip${reglage ? ' ouvert' : ''}`} title="Durée estimée" aria-expanded={reglage} onClick={() => setReglage((r) => !r)}>
             {libelleDuree(t.duree)}
           </button>
           {date ? (
@@ -78,6 +89,38 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
           <Icon name="fermer" size={13} />
         </button>
       )}
+      {reglage && !t.fait && (
+        <div className="tache-reglage" role="group" aria-label="Durée de la tâche">
+          <span className="tiny muted">Durée :</span>
+          {DUREES.map((m) => (
+            <button
+              key={m}
+              className={`chip${t.duree === m ? ' actif' : ''}`}
+              onClick={() => {
+                setReglage(false);
+                void changerDuree(t, m).then(recharger);
+              }}
+            >
+              {libelleDuree(m)}
+            </button>
+          ))}
+          <input
+            className="input tache-autre"
+            placeholder="Autre : 45, 1 h 30…"
+            value={autre}
+            onChange={(e) => setAutre(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              const m = lireDuree(autre);
+              if (!m) return;
+              setReglage(false);
+              setAutre('');
+              void changerDuree(t, m).then(recharger);
+            }}
+            aria-label="Autre durée"
+          />
+        </div>
+      )}
     </li>
   );
 }
@@ -102,7 +145,8 @@ export function AjoutTache({ projetId, placeholder = 'Ajouter une tâche, puis E
 
 /** La carte « À faire » d'un projet. */
 export function CarteTaches({ projetId }: { projetId: string }) {
-  const { taches } = useNoyau();
+  const { taches, projets, recharger } = useNoyau();
+  const { toast } = useUi();
   const [voirFaites, setVoirFaites] = useState(false);
   const liste = taches.filter((t) => t.projet_id === projetId);
   const ouvertes = liste.filter((t) => !t.fait);
@@ -115,8 +159,25 @@ export function CarteTaches({ projetId }: { projetId: string }) {
           À faire
         </h2>
         {liste.length > 0 && (
-          <span className="tiny muted num">
-            {faites.length} sur {liste.length}
+          <span className="inline" style={{ gap: 10 }}>
+            <span className="tiny muted num">
+              {faites.length} sur {liste.length}
+            </span>
+            {ouvertes.length > 1 && (
+              <button
+                className="btn btn-ghost btn-sm"
+                title="Range les tâches : l’urgent d’abord, puis la priorité, la date, et le plus rapide"
+                onClick={() =>
+                  void ordonner(projetId, projets).then(async () => {
+                    await recharger();
+                    jouer('tick');
+                    toast({ message: 'Tâches rangées : l’urgent, puis la priorité, la date, et le plus rapide.', son: null });
+                  })
+                }
+              >
+                <Icon name="synchro" size={14} /> Ordonner
+              </button>
+            )}
           </span>
         )}
       </div>

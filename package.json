@@ -1,7 +1,7 @@
 {
   "name": "capsule",
   "private": true,
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Capsule — tous tes outils dans un seul espace, reliés entre eux.",
   "type": "module",
   "scripts": {

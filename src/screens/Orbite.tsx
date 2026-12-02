@@ -1,3 +1,4 @@
+import { CarteProjets } from './projets/CarteProjets';
 import { PlanDuJour } from './taches/PlanDuJour';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../brand/icons';
@@ -109,6 +110,8 @@ export function Orbite() {
           })}
           {agenda.length === 0 && <p className="muted" style={{ marginTop: 8 }}>Rien de prévu {periode === 'jour' ? 'aujourd’hui' : 'cette semaine'}.</p>}
         </section>
+
+        <CarteProjets />
 
         <section className="card card-col" aria-labelledby="t-obj" style={{ gap: 16 }}>
           <div className="card-head" style={{ marginBottom: 0 }}>
