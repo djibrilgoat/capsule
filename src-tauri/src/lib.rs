@@ -46,6 +46,7 @@ pub fn run() {
             appview::appview_show,
             appview::appview_hide,
             appview::appview_navigate,
+            appview::appview_reparer,
             appview::appview_close,
             appview::appview_close_all,
             appview::appwindow_open,

@@ -44,6 +44,7 @@ const VUES = [
   { id: 'controle', titre: 'Contrôle', icone: 'controle' },
   { id: 'minuteur', titre: 'Minuteur', icone: 'minuteur' },
   { id: 'budget', titre: 'Budget', icone: 'budget' },
+  { id: 'grilles', titre: 'Grille', icone: 'tableur' },
   { id: 'hublots', titre: 'Hublots', icone: 'hublots' },
   { id: 'catalogue', titre: 'Ajouter une app', icone: 'ajouter' },
   { id: 'reglages', titre: 'Réglages', icone: 'reglages' },

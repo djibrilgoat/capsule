@@ -51,6 +51,8 @@ export const appView = {
   hide: (label: string) => invoke<void>('appview_hide', { label }),
   close: (label: string) => invoke<void>('appview_close', { label }),
   reload: (label: string, url: string) => invoke<void>('appview_navigate', { label, url }),
+  /** Vide le cache et les données du navigateur intégré, puis recharge l'app. */
+  reparer: (label: string) => invoke<void>('appview_reparer', { label }),
   /** Repli : fenêtre Capsule séparée quand un outil refuse l'affichage intégré. */
   window: (label: string, url: string, title: string) => invoke<void>('appwindow_open', { label, url, title }),
 };

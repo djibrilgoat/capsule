@@ -286,6 +286,21 @@ export interface Tache extends Commun, Partageable {
   priorite: number;
 }
 
+/** Grille : une feuille de calcul. Les cellules gardent ce qu'on a tapé (« 12 », « =SOMME(A1:A3) »). */
+export interface DonneesGrille {
+  cellules: Record<string, string>;
+  lignes: number;
+  colonnes: number;
+  largeurs?: Record<string, number>;
+  /** 1 = la première ligne est un en-tête (en gras, figée, jamais triée). */
+  entete?: number;
+}
+export interface Grille extends Commun {
+  nom: string;
+  donnees: DonneesGrille;
+  ordre: number;
+}
+
 /** Tables du Noyau et leurs colonnes JSON / booléennes. */
 export const TABLES = {
   users: { json: ['profils'] },
@@ -309,6 +324,7 @@ export const TABLES = {
   budget_soldes: { json: [] },
   budget_recurrences: { json: [] },
   taches: { json: [] },
+  grilles: { json: ['donnees'] },
 } as const;
 
 export type Table = keyof typeof TABLES;
@@ -335,6 +351,7 @@ export interface TableMap {
   budget_soldes: BudgetSolde;
   budget_recurrences: BudgetRecurrence;
   taches: Tache;
+  grilles: Grille;
 }
 
 /** Champs saisissables : tout sauf les champs communs. */

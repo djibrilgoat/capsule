@@ -1,3 +1,4 @@
+import { Grilles } from './Grilles';
 import { Budget } from './Budget';
 import { vueInterne } from '../core/catalogue';
 import { useEffect, useState } from 'react';
@@ -54,6 +55,7 @@ export function Shell() {
             {vue === 'reglages' && <Reglages />}
             {vue === 'minuteur' && <Minuteur />}
             {vue === 'budget' && <Budget />}
+            {vue === 'grilles' && <Grilles />}
             {vue === 'app' && <AppView />}
             {vue === 'hublots' && <Hublots />}
           </div>

@@ -173,7 +173,7 @@ export function CapsuleDock({ compact = false }: { compact?: boolean }) {
   const dockApps = useDockApps();
   const { signOut } = useSession();
   const courant =
-    vue === 'app' ? apps.find((a) => a.id === appId)?.nom : VUES_CAPSULE.find((v) => v.vue === vue)?.nom ?? (vue === 'reglages' ? 'Réglages' : vue === 'catalogue' ? 'Ajouter' : vue === 'minuteur' ? 'Minuteur' : vue === 'budget' ? 'Budget' : '');
+    vue === 'app' ? apps.find((a) => a.id === appId)?.nom : VUES_CAPSULE.find((v) => v.vue === vue)?.nom ?? (vue === 'reglages' ? 'Réglages' : vue === 'catalogue' ? 'Ajouter' : vue === 'minuteur' ? 'Minuteur' : vue === 'budget' ? 'Budget' : vue === 'grilles' ? 'Grille' : '');
   return (
     <CapsuleOuvrante
       label="Ouvrir le dock"

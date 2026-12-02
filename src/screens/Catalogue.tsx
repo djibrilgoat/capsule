@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../brand/icons';
-import { CATEGORIES, OUTILS, nomDepuisUrl, normaliserUrl, type Categorie, type Outil } from '../core/catalogue';
+import { APPS_CAPSULE, CATEGORIES, DESCRIPTIONS_CAPSULE, OUTILS, nomDepuisUrl, normaliserUrl, vueInterne, type Categorie, type Outil } from '../core/catalogue';
 import { CONNECTEURS, synchroniserApp } from '../core/connecteurs';
 import type { App } from '../core/models';
 import { insert } from '../core/repo';
@@ -22,7 +22,7 @@ function categorieDepuisUrl(url: string): Categorie {
 
 export function Catalogue() {
   const { apps, espaces, recharger } = useNoyau();
-  const { espace, toast, ouvrirApp } = useUi();
+  const { espace, toast, ouvrirApp, aller } = useUi();
   const { deconnecter } = useAppActions();
   const [url, setUrl] = useState('');
   const [nom, setNom] = useState('');
@@ -132,11 +132,49 @@ export function Catalogue() {
       </div>
 
       <h2 className="kicker" style={{ marginTop: 8 }}>
+        Capsule · des apps faites maison, qui marchent sans connexion
+      </h2>
+      <div className="grid-fill">
+        {APPS_CAPSULE.map((o) => {
+          const app = apps.find((a) => a.outil === o.id);
+          return (
+            <div key={o.id} className="card card-col" style={{ padding: 18, gap: 10 }}>
+              <div className="inline" style={{ flexWrap: 'nowrap', gap: 14 }}>
+                <span className="icon-btn" style={{ width: 48, height: 48, flex: '0 0 48px', background: 'var(--soft)', color: 'var(--vt)' }}>
+                  <Icon name={CATEGORIES[o.categorie].icone} />
+                </span>
+                <div className="grow">
+                  <p className="strong">{o.nom}</p>
+                  <p className="small muted">{DESCRIPTIONS_CAPSULE[o.id] ?? CATEGORIES[o.categorie].noyau}</p>
+                </div>
+              </div>
+              {app ? (
+                <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => aller(vueInterne(o.url)!)}>
+                  Ouvrir
+                </button>
+              ) : (
+                <button
+                  className="btn btn-primary"
+                  style={{ alignSelf: 'flex-start' }}
+                  onClick={async () => {
+                    const a = await creer(o);
+                    toast({ message: `${a.nom} ajoutée à ton accueil.`, action: { label: 'Ouvrir', run: () => aller(vueInterne(o.url)!) }, duree: 6 });
+                  }}
+                >
+                  Ajouter
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      <h2 className="kicker" style={{ marginTop: 8 }}>
         Par catégorie
       </h2>
       <div className="stack-sm">
         {(Object.keys(CATEGORIES) as Categorie[])
-          .filter((cat) => cat !== 'web' && OUTILS.some((o) => o.categorie === cat))
+          .filter((cat) => cat !== 'web' && OUTILS.some((o) => o.categorie === cat && !o.url.startsWith('capsule://')))
           .map((cat) => (
             <div key={cat} className="card tight inline" style={{ alignItems: 'center' }}>
               <span className="muted" style={{ display: 'flex' }}>
@@ -147,7 +185,7 @@ export function Catalogue() {
                 <p className="tiny muted">{CATEGORIES[cat].noyau}</p>
               </div>
               <div className="inline grow" style={{ gap: 6 }}>
-                {OUTILS.filter((o) => o.categorie === cat).map((o) => {
+                {OUTILS.filter((o) => o.categorie === cat && !o.url.startsWith('capsule://')).map((o) => {
                   const installee = apps.some((a) => a.outil === o.id);
                   return (
                     <button

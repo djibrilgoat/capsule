@@ -8,7 +8,7 @@ import { isTauri } from '../platform';
 import { reglerPleinEcran } from '../platform/fenetre';
 import { useNoyau } from './noyau';
 
-export type Vue = 'orbite' | 'constellation' | 'objectifs' | 'controle' | 'catalogue' | 'reglages' | 'minuteur' | 'budget' | 'hublots' | 'app';
+export type Vue = 'orbite' | 'constellation' | 'objectifs' | 'controle' | 'catalogue' | 'reglages' | 'minuteur' | 'budget' | 'grilles' | 'hublots' | 'app';
 
 export interface Toast {
   id: number;

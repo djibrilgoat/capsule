@@ -9,6 +9,7 @@ export type Categorie =
   | 'visio'
   | 'minuteur'
   | 'budget'
+  | 'grilles'
   | 'facturation'
   | 'taches'
   | 'planning'
@@ -26,6 +27,7 @@ export const CATEGORIES: Record<Categorie, { label: string; icone: string; noyau
   visio: { label: 'Visio', icone: 'visio', noyau: 'Réunions, activité' },
   minuteur: { label: 'Minuteur de révisions', icone: 'minuteur', noyau: 'Heures de révision' },
   budget: { label: 'Budget', icone: 'budget', noyau: 'Dépenses, solde, fin de mois' },
+  grilles: { label: 'Grille', icone: 'tableur', noyau: 'Feuilles de calcul, import et export Excel' },
   facturation: { label: 'Facturation', icone: 'facture', noyau: "Devis, factures, objectifs de chiffre d'affaires" },
   taches: { label: 'Tâches', icone: 'taches', noyau: 'Tâches, avancement' },
   planning: { label: 'Planning des horaires', icone: 'planning', noyau: 'Horaires, missions' },
@@ -66,6 +68,7 @@ export const OUTILS: Outil[] = [
   { id: 'teams', nom: 'Teams', categorie: 'visio', url: 'https://teams.microsoft.com' },
   { id: 'capsule-minuteur', nom: 'Minuteur', categorie: 'minuteur', url: 'capsule://minuteur' },
   { id: 'capsule-budget', nom: 'Budget', categorie: 'budget', url: 'capsule://budget' },
+  { id: 'capsule-grilles', nom: 'Grille', categorie: 'grilles', url: 'capsule://grilles' },
   { id: 'abby', nom: 'Abby', categorie: 'facturation', url: 'https://app.abby.fr', connecteur: 'csv-factures' },
   { id: 'indy', nom: 'Indy', categorie: 'facturation', url: 'https://app.indy.fr', connecteur: 'csv-factures' },
   { id: 'freebe', nom: 'Freebe', categorie: 'facturation', url: 'https://app.freebe.me', connecteur: 'csv-factures' },
@@ -187,8 +190,17 @@ export function normaliserUrl(input: string): string | null {
 }
 
 /** Vue de Capsule ouverte par une app interne (« capsule://minuteur », « capsule://budget »). */
-export function vueInterne(url: string | null | undefined): 'minuteur' | 'budget' | null {
+export function vueInterne(url: string | null | undefined): 'minuteur' | 'budget' | 'grilles' | null {
   if (url === 'capsule://minuteur') return 'minuteur';
   if (url === 'capsule://budget') return 'budget';
+  if (url === 'capsule://grilles') return 'grilles';
   return null;
 }
+
+/** Les apps faites par Capsule (pas des sites externes) : regroupées dans le catalogue. */
+export const APPS_CAPSULE = OUTILS.filter((o) => o.url.startsWith('capsule://'));
+export const DESCRIPTIONS_CAPSULE: Record<string, string> = {
+  'capsule-budget': 'Un chiffre par jour pour finir le mois, tes relevés lus sur ton ordinateur.',
+  'capsule-minuteur': 'Des séances de travail chronométrées, comptées dans tes objectifs.',
+  'capsule-grilles': 'Tes feuilles de calcul, avec formules, import et export Excel.',
+};

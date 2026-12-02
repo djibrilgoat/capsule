@@ -4,7 +4,7 @@ import { Symbole } from '../brand/Logo';
 import { appView, isTauri, openExternal } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useUi } from '../state/ui';
-import { AppGlyph } from '../ui/kit';
+import { AppGlyph, Modal } from '../ui/kit';
 import { CapsuleDock, CapsulesDroite } from './Capsules';
 import { MinuteurChip } from './Shell';
 
@@ -20,6 +20,9 @@ export function AppView() {
   const url = appUrl ?? app?.url ?? null;
   const host = useRef<HTMLDivElement>(null);
   const [cle, setCle] = useState(0);
+  const [reparer, setReparer] = useState(false);
+  const [enReparation, setEnReparation] = useState(false);
+  const { toast } = useUi();
   const label = app ? `app-${app.id.slice(0, 8)}` : '';
 
   // Projets reliés à cette app (par ses liens).
@@ -89,6 +92,11 @@ export function AppView() {
         <button className="icon-btn sm nu" aria-label="Recharger" title="Recharger" onClick={() => setCle((k) => k + 1)}>
           <Icon name="recharger" size={15} />
         </button>
+        {isTauri && url && (
+          <button className="icon-btn sm nu" aria-label="Réparer cette app" title="Réparer cette app (si elle ne se charge plus)" onClick={() => setReparer(true)}>
+            <Icon name="reglages" size={15} />
+          </button>
+        )}
         {url && (
           <button
             className="icon-btn sm nu"
@@ -101,6 +109,44 @@ export function AppView() {
         )}
         <CapsulesDroite minuteur={<MinuteurChip />} />
       </div>
+      {reparer && (
+        <Modal
+          titre={`Réparer ${app.nom}`}
+          kicker="Si l’app ne se charge plus ou affiche une erreur"
+          onClose={() => setReparer(false)}
+          actions={
+            <>
+              <button className="btn" onClick={() => setReparer(false)}>
+                Annuler
+              </button>
+              <button
+                className="btn btn-primary"
+                disabled={enReparation}
+                onClick={async () => {
+                  setEnReparation(true);
+                  try {
+                    await appView.reparer(label);
+                    toast({ message: `${app.nom} est réparée. Reconnecte-toi si elle te le demande.`, son: 'succes' });
+                    setReparer(false);
+                  } catch (e) {
+                    toast({ message: `Réparation impossible : ${(e as Error).message ?? e}`, son: 'erreur' });
+                  } finally {
+                    setEnReparation(false);
+                  }
+                }}
+              >
+                {enReparation ? 'Réparation…' : 'Réparer'}
+              </button>
+            </>
+          }
+        >
+          <p>Capsule vide la mémoire de son navigateur intégré (les fichiers gardés en cache et les données enregistrées par les sites), puis recharge l’app.</p>
+          <p className="small muted">
+            Cette mémoire est commune à toutes les apps ouvertes dans Capsule : il faudra te reconnecter une fois à tes comptes (Google, Notion…). Tes projets, tâches, budget et
+            grilles ne sont pas touchés.
+          </p>
+        </Modal>
+      )}
       <div className="appframe-host" ref={host}>
         {!url && (
           <Vide titre={`${app.nom} n’a pas d’adresse`} texte="Ajoute son adresse dans Réglages → Apps pour l’ouvrir ici." />

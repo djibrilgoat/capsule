@@ -55,7 +55,7 @@ beforeEach(async () => {
 describe('Noyau', () => {
   it('applique les migrations une seule fois', async () => {
     const d = await SqlJsDb.create(SQL);
-    expect(await migrate(d)).toEqual(['001_creation', '002_objectifs', '003_controle', '004_hublots', '005_partage', '006_budget', '007_taches', '008_priorites']);
+    expect(await migrate(d)).toEqual(['001_creation', '002_objectifs', '003_controle', '004_hublots', '005_partage', '006_budget', '007_taches', '008_priorites', '009_grilles']);
     expect(await migrate(d)).toEqual([]);
   });
 

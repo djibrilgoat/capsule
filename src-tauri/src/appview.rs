@@ -122,6 +122,22 @@ pub async fn appview_navigate(app: AppHandle, views: State<'_, AppViews>, label:
     Ok(())
 }
 
+/// « Réparer cette app » : vide le cache et les données enregistrées du navigateur intégré
+/// (communs à toutes les apps ouvertes dans Capsule), puis recharge l'app.
+/// Il faudra se reconnecter une fois aux sites ; les données de Capsule ne sont pas touchées.
+#[tauri::command]
+pub async fn appview_reparer(app: AppHandle, views: State<'_, AppViews>, label: String) -> Result<(), String> {
+    check_label(&label)?;
+    let url = views.0.lock().map_err(err)?.get(&label).cloned();
+    if let Some(wv) = app.get_webview(&label) {
+        wv.clear_all_browsing_data().map_err(err)?;
+        if let Some(u) = url {
+            wv.navigate(parse(&u)?).map_err(err)?;
+        }
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub async fn appview_close(app: AppHandle, views: State<'_, AppViews>, label: String) -> Result<(), String> {
     check_label(&label)?;

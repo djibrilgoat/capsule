@@ -7,6 +7,7 @@ import m005 from './migrations/005_partage.sql?raw';
 import m006 from './migrations/006_budget.sql?raw';
 import m007 from './migrations/007_taches.sql?raw';
 import m008 from './migrations/008_priorites.sql?raw';
+import m009 from './migrations/009_grilles.sql?raw';
 
 /** Migrations numérotées, appliquées dans l'ordre, en local comme en ligne. */
 export const MIGRATIONS: { version: string; sql: string }[] = [
@@ -18,6 +19,7 @@ export const MIGRATIONS: { version: string; sql: string }[] = [
   { version: '006_budget', sql: m006 },
   { version: '007_taches', sql: m007 },
   { version: '008_priorites', sql: m008 },
+  { version: '009_grilles', sql: m009 },
 ];
 
 export async function migrate(db: Db): Promise<string[]> {
