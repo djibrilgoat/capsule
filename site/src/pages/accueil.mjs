@@ -1,8 +1,9 @@
-// Page d'accueil, maquette v0.5.2. Aucun style en ligne (interdit par la CSP) : tout passe par site.css.
+// Page d'accueil, v0.12 : trois piliers, apps maison, comparatif. Aucun style en ligne (interdit par la CSP) : tout passe par site.css.
 import config from '../../config.mjs';
 import { icones, symbole } from '../icones.mjs';
 import { lien } from '../gabarit.mjs';
 import { T, FENETRES, ONGLETS, IC, icone } from '../accueil-donnees.mjs';
+import { T2 } from '../accueil-plus.mjs';
 
 const { windows, mac } = config.telechargements;
 
@@ -167,8 +168,109 @@ ${pa.garanties.map(([k, t, d]) => `<li>${icone(k, 20)}<h3>${t}</h3><p>${d}</p></
 </section>`;
 }
 
+// --- Piliers : texte à gauche, maquette animée à droite (sens inversé un bloc sur deux) ---
+const points = (liste) => `<ul class="pilier__points">${liste.map(([t, d]) => `<li><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>`;
+
+function pilier(id, p, maquette, inverse = false) {
+  return `<section class="bloc pilier${inverse ? ' pilier--inverse' : ''}" id="${id}" aria-labelledby="${id}-titre">
+<div class="pilier__texte">
+${entete(p.surtitre, p.titre, id + '-titre')}
+<p class="bloc__intro">${p.texte}</p>
+${points(p.points)}
+</div>
+<div class="pilier__visuel">${maquette}</div>
+</section>`;
+}
+
+function maquettePlan(m) {
+  return `<div class="maquette plan" role="img" aria-label="${m.alt}" data-anime>
+<div class="maquette__tete"><span><b>ORBITE</b> · ${m.tete}</span><span>${m.jour}</span></div>
+<ol class="plan__liste">
+${m.lignes.map(([h, t, d, type]) => `<li class="plan__ligne plan__ligne--${type}"><span class="plan__heure">${h}</span><span class="plan__bloc"><strong>${t}</strong>${d ? `<span>${d}</span>` : ''}</span></li>`).join('\n')}
+</ol>
+<p class="plan__alerte">${m.alerte}</p>
+</div>`;
+}
+
+function maquetteConstellation(m) {
+  const cx = 250, cy = 165;
+  const astres = m.astres.map((nom, i) => {
+    const a = (-90 + (360 / m.astres.length) * i) * Math.PI / 180;
+    const x = Math.round(cx + Math.cos(a) * 185), y = Math.round(cy + Math.sin(a) * 118);
+    const r = i === 4 ? 9 : 6;
+    return `<g class="astre"><line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="#3A3F3C" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="${r}" fill="${i === 4 ? '#B8FF3C' : '#F4F4EF'}"/><text x="${x}" y="${y + (y < cy ? -14 : 24)}" text-anchor="middle" fill="#B9BEBB" font-family="Inter, Arial, sans-serif" font-size="13">${nom}</text></g>`;
+  }).join('');
+  return `<div class="maquette constel" role="img" aria-label="${m.alt}" data-anime>
+<svg viewBox="0 0 500 330" aria-hidden="true" focusable="false">
+<ellipse cx="${cx}" cy="${cy}" rx="185" ry="118" fill="none" stroke="#262A27" stroke-dasharray="3 7"/>
+${astres}
+<circle cx="${cx}" cy="${cy}" r="44" fill="#1C2A10"/><circle class="constel__coeur" cx="${cx}" cy="${cy}" r="14" fill="#B8FF3C"/>
+<text x="${cx}" y="${cy + 66}" text-anchor="middle" fill="#F4F4EF" font-family="Inter, Arial, sans-serif" font-size="15" font-weight="600">${m.projet}</text>
+</svg>
+<ol class="constel__etapes">${m.etapes.map((e, i) => `<li class="${i < 2 ? 'est-fait' : i === 2 ? 'est-actif' : ''}">${e}</li>`).join('')}</ol>
+</div>`;
+}
+
+function maquetteBriefing(m) {
+  return `<div class="maquette brief" role="img" aria-label="${m.alt}" data-anime>
+<div class="maquette__tete"><span><b>CONTRÔLE</b> · ${m.tete}</span></div>
+<p class="brief__resume">${m.resume}</p>
+<ul class="brief__points">${m.points.map(([t, src]) => `<li><span>${t}</span><em>${src}</em></li>`).join('')}</ul>
+<p class="brief__question">${m.question}<span class="brief__curseur"></span></p>
+</div>`;
+}
+
+function maison(m) {
+  const b = m.budget, g = m.grille, t = m.minuteur;
+  return `<section class="bloc" id="maison" aria-labelledby="maison-titre">
+${entete(m.surtitre, m.titre, 'maison-titre')}
+<p class="bloc__intro">${m.texte}</p>
+<ul class="maison">
+<li class="carte maison__carte">
+<div class="maison__visuel budget" aria-hidden="true"><p>${b.chiffreTitre}</p><p class="budget__chiffre">${b.chiffre}</p><p>${b.chiffreNote}</p><span class="budget__courbe"></span></div>
+<h3>${b.nom}</h3><p>${b.texte}</p>
+</li>
+<li class="carte maison__carte">
+<div class="maison__visuel grille" aria-hidden="true">
+<table><thead><tr>${g.entetes.map((e) => `<th>${e}</th>`).join('')}</tr></thead>
+<tbody>${g.lignes.map(([c, mt, st, k]) => `<tr><td>${c}</td><td>${mt}</td><td><span class="pastille pastille--${k}">${st}</span></td></tr>`).join('')}</tbody></table>
+<p class="grille__total">${g.total}</p>
+</div>
+<h3>${g.nom}</h3><p>${g.texte}</p>
+</li>
+<li class="carte maison__carte">
+<div class="maison__visuel minuteur" aria-hidden="true"><p class="minuteur__temps">${t.temps}</p><span class="minuteur__jauge"><span></span></span><p>${t.objectif}</p></div>
+<h3>${t.nom}</h3><p>${t.texte}</p>
+</li>
+</ul>
+</section>`;
+}
+
+function aussi(a) {
+  return `<section class="bloc" id="fonctions" aria-labelledby="fn-titre">
+${entete(a.surtitre, a.titre, 'fn-titre')}
+<ul class="aussi">
+${a.liste.map(([k, t, d]) => `<li><span class="carte__pastille">${icone(k, 20)}</span><div><h3>${t}</h3><p>${d}</p></div></li>`).join('\n')}
+</ul>
+</section>`;
+}
+
+function comparatif(c) {
+  return `<section class="bloc" id="comparatif" aria-labelledby="cmp-titre">
+${entete(c.surtitre, c.titre, 'cmp-titre')}
+<p class="bloc__intro">${c.texte}</p>
+<table class="comparatif">
+<thead><tr>${c.colonnes.map((t) => `<th scope="col">${t}</th>`).join('')}</tr></thead>
+<tbody>
+${c.lignes.map(([o, d, p]) => `<tr><th scope="row">${o}</th><td data-titre="${c.colonnes[1]}">${d}</td><td data-titre="${c.colonnes[2]}">${icone('coche', 18)}<span>${p}</span></td></tr>`).join('\n')}
+</tbody>
+</table>
+<p class="comparatif__phrase">${c.phrase}</p>
+</section>`;
+}
+
 function corps(l) {
-  const x = T[l];
+  const x = T[l], y = T2[l];
   const q = x.quoi, a = x.ap, f = x.fonctions, ins = x.installation, lo = x.local;
   return `<section class="heros" aria-labelledby="titre">
 ${scene(x.scene)}
@@ -211,20 +313,25 @@ ${a.lignes.map(([s, v]) => `<li><span class="ap-point"></span><span class="ap-tx
 </ul>
 </section>
 
+${pilier('orbite', y.orbite, maquettePlan(y.orbite.maquette))}
+
+${pilier('constellation', y.constellation, maquetteConstellation(y.constellation.maquette), true)}
+
+${pilier('controle', y.controle, maquetteBriefing(y.controle.maquette))}
+
 <section class="bloc" id="pour-qui" aria-labelledby="pq-titre">
 ${entete(x.pourQui.surtitre, x.pourQui.titre, 'pq-titre')}
 <p class="bloc__intro">${x.pourQui.texte}</p>
 ${profils(x, l)}
 </section>
 
-<section class="bloc" id="fonctions" aria-labelledby="fn-titre">
-${entete(f.surtitre, f.titre, 'fn-titre')}
-<ul class="fonctions">
-${f.liste.map(([k, t, d]) => `<li class="carte"><span class="carte__pastille">${icone(k)}</span><h3>${t}</h3><p>${d}</p></li>`).join('\n')}
-</ul>
-</section>
+${maison(y.maison)}
+
+${aussi(y.aussi)}
 
 ${partage(x.partage, l)}
+
+${comparatif(y.comparatif)}
 
 <section class="bloc installation" id="installation" aria-labelledby="ins-titre">
 <div>
@@ -269,10 +376,12 @@ ${x.faq.map(([qq, r]) => `<details><summary>${qq}${icones.plus()}</summary><p>${
 
 <section class="final" aria-labelledby="final-titre">
 ${symbole(28)}
-<h2 id="final-titre" class="final__titre">${x.final.titre[0]}<br><span class="vert">${x.final.titre[1]}</span></h2>
-<p>${x.final.texte}</p>
+<h2 id="final-titre" class="final__titre">${y.pile.titre[0]}<br><span class="vert">${y.pile.titre[1]}</span></h2>
+<p>${y.pile.texte}</p>
+<ul class="pile">${y.pile.liste.map((t) => `<li>${icone('coche', 18)}<span>${t}</span></li>`).join('')}</ul>
 <div class="final__cta">${ctas(x)}</div>
 <p class="telecharger__meta">${x.finMeta}</p>
+<p class="pile__garantie">${y.pile.garantie}</p>
 </section>`;
 }
 
@@ -288,6 +397,10 @@ function donnees(l) {
     inLanguage: l,
     downloadUrl: [windows, mac],
     offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+    isAccessibleForFree: true,
+    featureList: [
+      ...T2[l].pile.liste,
+    ],
     author: { '@type': 'Person', name: config.auteur },
     url: config.siteUrl + (l === 'fr' ? '/' : '/en/'),
   });

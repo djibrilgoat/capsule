@@ -26,6 +26,11 @@ export const IC = {
   sync: '<path d="M4 11a8 8 0 0 1 14-4.5L20 8.5M20 4v4.5h-4.5M20 13a8 8 0 0 1-14 4.5L4 15.5M4 20v-4.5h4.5"/>',
   personne: '<path d="M8.5 8a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0ZM5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/>',
   oeilBarre: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12ZM9.5 12a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0-5 0ZM4 4l16 16"/>',
+  coche: '<path d="M7 4h10a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3ZM8.5 12.5l2.5 2.5 4.5-5"/>',
+  espaces: '<path d="M4 6.5h16M4 12h16M4 17.5h10"/>',
+  outil: '<path d="M14.5 6.5a4 4 0 0 0 4.9 4.9L20.5 10l-6.8 6.8a2.5 2.5 0 0 1-3.5-3.5L17 6.5l-1.4-1.1a4 4 0 0 0-1.1 1.1ZM5 19l4.2-4.2"/>',
+  fichier: '<path d="M7 3.5h7l5 5v10a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-13a2 2 0 0 1 2-2ZM14 3.5V8.5h5M9.5 14.5h5"/>',
+  lune: '<path d="M19.5 14.5A7.5 7.5 0 0 1 9.5 4.5a7.5 7.5 0 1 0 10 10Z"/>',
   cadenas: '<path d="M7 10.5h10a2 2 0 0 1 2 2V18a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-5.5a2 2 0 0 1 2-2ZM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
 };
 
@@ -62,14 +67,14 @@ export function cssAvantApres() {
 
 export const T = {
   fr: {
-    titre: 'Capsule : l’app gratuite qui réunit tes apps de travail',
+    titre: 'Capsule : tes apps de travail réunies, ta journée planifiée',
     description:
-      'Capsule regroupe tes projets, tes mails, ton agenda et tes clients dans une seule app de bureau gratuite pour Windows et Mac. Tes données restent chez toi.',
+      'App gratuite pour Windows et Mac : tes apps de travail dans une fenêtre, tes tâches placées dans ton agenda, un briefing chaque matin. Tout reste chez toi.',
     scene: 'Le logo Capsule, une gélule qui s’ouvre, en orbite.',
     surtitre: 'PROJETS · CLIENTS · JOB · ÉTUDES',
     h1: ['TOUT TON TRAVAIL.', 'AU MÊME ENDROIT.'],
     intro:
-      'Tes projets, tes clients, ton job ou tes cours dans une seule app. Capsule relie tes outils, te prévient avant que ça coince, et garde tes données sur ton ordinateur.',
+      'Tu ouvres Capsule, ta journée est déjà rangée. Tes apps de travail dans une seule fenêtre, tes tâches posées dans les trous de ton agenda, et un briefing chaque matin par une IA qui ne quitte pas ton ordinateur.',
     ctaWindows: 'Télécharger pour Windows',
     ctaMac: 'Télécharger pour Mac',
     metaWindows: 'Windows 10 et 11, 64 bits',
@@ -120,7 +125,7 @@ export const T = {
         ['Le brief du projet traîne entre tes mails et une conversation de groupe.', 'Le brief est rangé dans l’espace du projet, avec sa date limite.'],
         ['Tu découvres la veille que ta deadline tombe le jour d’un rendez-vous important.', 'Orbite te montre le conflit dès le lundi matin.'],
         ['Avant chaque appel client, tu fouilles trois apps.', 'Tu ouvres le projet : le dernier mail, la maquette et la facture sont sur la même page.'],
-        ['Ta liste de choses à faire vit dans ta tête.', 'Contrôle te fait un briefing chaque matin et un bilan le vendredi.'],
+        ['Ta liste de choses à faire vit dans ta tête.', 'Contrôle te fait un briefing chaque matin, et le point sur la semaine le lundi.'],
       ],
     },
 
@@ -153,7 +158,7 @@ export const T = {
         brief: 'Relance la facture n°12 avant l’appel de mercredi. Le client sera en ligne, autant en parler.' },
       { cle: 'salarie', label: 'Salarié',
         titre: 'Tes réunions, tes dossiers et tes objectifs, sans jongler entre les outils de la boîte.',
-        texte: 'Chaque matin, Contrôle te dit ce qui t’attend et ce qui a bougé depuis la veille. Le vendredi, tu as un bilan de la semaine prêt pour ton point d’équipe.',
+        texte: 'Chaque matin, Contrôle te dit ce qui t’attend et ce qui a bougé depuis la veille. Le lundi, le point sur la semaine est prêt pour ta réunion d’équipe.',
         apps: [['mail', 'Mails'], ['agenda', 'Agenda'], ['tableur', 'Tableur'], ['chat', 'Messagerie'], ['visio', 'Visio']],
         items: [['Lun 9h30', 'Point d’équipe hebdo', 0], ['Mar', 'Dossier fournisseur à relire', 0], ['Mer 11h', 'Deux réunions au même créneau', 1], ['Ven', 'Objectif du trimestre · 3 sur 5', 0]],
         brief: 'Mercredi 11h, deux réunions se chevauchent. Décale celle qui n’a pas encore d’ordre du jour.' },
@@ -229,10 +234,10 @@ export const T = {
 
     local: {
       surtitre: 'LOCAL D’ABORD',
-      titre: ['TES DONNÉES', 'RESTENT CHEZ TOI.'],
-      texte: 'Capsule range tout sur ton ordinateur. Contrôle, son IA, tourne aussi sur ta machine : tes projets, tes clients et tes mails ne partent sur aucun serveur de Capsule. Seule exception, si tu la choisis : un projet que tu partages, chiffré avant de quitter ta machine.',
+      titre: ['TON TRAVAIL NE PART SUR AUCUN SERVEUR.', 'MÊME PAS LE NÔTRE.'],
+      texte: 'Capsule range tout sur ton ordinateur, dans une base chiffrée par ton mot de passe. Contrôle tourne sur ta machine, Budget lit tes relevés sans banque connectée. Seule exception, si tu la choisis : un projet que tu partages, chiffré avant de partir. Et le code est public sur GitHub, chacun peut vérifier ce qu’il fait.',
       image: 'Un ordinateur portable avec un cadenas : les données restent sur la machine.',
-      legende: 'Stocké sur cet ordinateur',
+      legende: 'Chiffré sur cet ordinateur',
       lien: 'Lire la politique de confidentialité',
     },
 
@@ -243,7 +248,10 @@ export const T = {
       ['Où vont mes données ?', 'Elles restent sur ton ordinateur. Capsule les range en local, et son IA tourne aussi en local. Tes projets, tes clients et tes mails ne sont envoyés sur aucun serveur de Capsule. Si tu partages un projet, il est chiffré sur ton ordinateur avant d’être envoyé : le serveur ne peut pas le lire.'],
       ['Je peux travailler à plusieurs sur un projet ?', 'Oui, depuis la version 0.6.0. Dans la Constellation du projet, clique sur Partager, crée le lien et envoie-le. Ton binôme le colle dans Capsule et le projet apparaît chez lui. Il peut aussi ajouter ses propres éléments, qui arrivent chez toi avec son nom.'],
       ['Mon binôme a accès à tout ?', 'Non. Il reçoit ce projet et ce qui y est relié, sauf les éléments que tu gardes privés avec l’œil. Tes autres projets, tes objectifs, ton agenda perso et tes connexions aux apps ne partent jamais. Pour ouvrir une page Notion ou un dépôt GitHub du projet, il doit y avoir accès lui-même.'],
-      ['Quelles apps je peux connecter ?', 'Celles que tu utilises déjà : mails, agenda, stockage en ligne, plateforme de cours, outils de design, de facturation ou de code. Si un outil s’ouvre dans un navigateur, il peut s’ouvrir dans Capsule.'],
+      ['Contrôle a besoin d’internet ou d’un abonnement à une IA ?', 'Non. Contrôle tourne sur ton ordinateur. Si Ollama est installé, il s’en sert pour rédiger. Sinon, le mode simple écrit par règles, sans modèle. Tu peux aussi le couper : les alertes d’Orbite restent actives.'],
+      ['Budget se connecte à ma banque ?', 'Non. Tu importes toi-même tes relevés : en PDF pour BNP Paribas et Boursobank, en CSV pour toutes les banques. Capsule les lit sur ton ordinateur et n’envoie rien.'],
+      ['Je peux ouvrir mes fichiers Excel ?', 'Oui, dans Grille. Elle importe et exporte en .xlsx et en CSV, menus déroulants compris, et le copier-coller marche avec Excel et Google Sheets.'],
+      ['Quelles apps je peux connecter ?', 'Plus de 40 sont prêtes à ajouter : Google Agenda, Outlook, Notion, Drive, Gmail, Moodle, Classroom, Meet, Zoom, Teams, Slack, Abby, Trello, GitHub, Figma, Canva… Et si un outil s’ouvre dans un navigateur, il peut s’ouvrir dans Capsule.'],
       ['Quelle différence avec Notion ou Odoo ?', 'Notion te demande de tout ranger dans Notion. Odoo est pensé pour gérer une entreprise. Capsule part de tes apps actuelles et les réunit pour une seule personne : toi.'],
       ['J’abandonne toujours mes outils d’organisation. Pourquoi celui-là tiendrait ?', 'Parce qu’il ne te demande rien de plus. Tu ne ressaisis rien : Capsule lit ce qui est déjà dans tes apps et te le montre au même endroit. Le jour où tu arrêtes de l’ouvrir, tes apps sont toujours là, intactes.'],
     ],
@@ -255,14 +263,14 @@ export const T = {
   },
 
   en: {
-    titre: 'Capsule: the free app that brings your work apps together',
+    titre: 'Capsule: your work apps in one place, your day planned',
     description:
-      'Capsule brings your projects, mail, calendar and clients into one free desktop app for Windows and Mac. Your data stays with you.',
+      'Free app for Windows and Mac: your work apps in one window, your tasks placed in your calendar, a briefing every morning. Everything stays on your computer.',
     scene: 'The Capsule logo, a capsule opening, in orbit.',
     surtitre: 'PROJECTS · CLIENTS · JOB · STUDIES',
     h1: ['ALL YOUR WORK.', 'IN ONE PLACE.'],
     intro:
-      'Your projects, your clients, your job or your classes in one app. Capsule connects your tools, warns you before things slip, and keeps your data on your computer.',
+      'You open Capsule and your day is already in order. Your work apps in one window, your tasks placed in the gaps of your calendar, and a briefing every morning from an AI that never leaves your computer.',
     ctaWindows: 'Download for Windows',
     ctaMac: 'Download for Mac',
     metaWindows: 'Windows 10 and 11, 64-bit',
@@ -313,7 +321,7 @@ export const T = {
         ['The project brief is lost between your mail and a group chat.', 'The brief sits in the project space, with its deadline.'],
         ['The day before, you find out your deadline falls on the day of an important meeting.', 'Orbite shows you the conflict on Monday morning.'],
         ['Before every client call, you dig through three apps.', 'You open the project: the last email, the mockup and the invoice are on the same page.'],
-        ['Your to-do list lives in your head.', 'Contrôle gives you a briefing every morning and a review on Friday.'],
+        ['Your to-do list lives in your head.', 'Contrôle gives you a briefing every morning, and a weekly review on Monday.'],
       ],
     },
 
@@ -346,7 +354,7 @@ export const T = {
         brief: 'Chase invoice #12 before Wednesday’s call. The client will be on the line, you might as well bring it up.' },
       { cle: 'salarie', label: 'Employee',
         titre: 'Your meetings, your files and your goals, without juggling the company’s tools.',
-        texte: 'Every morning, Contrôle tells you what is ahead and what changed since yesterday. On Friday, you have a weekly review ready for your team meeting.',
+        texte: 'Every morning, Contrôle tells you what is ahead and what changed since yesterday. On Monday, the weekly review is ready for your team meeting.',
         apps: [['mail', 'Mail'], ['agenda', 'Calendar'], ['tableur', 'Spreadsheet'], ['chat', 'Messaging'], ['visio', 'Video calls']],
         items: [['Mon 9:30am', 'Weekly team meeting', 0], ['Tue', 'Supplier file to review', 0], ['Wed 11am', 'Two meetings in the same slot', 1], ['Fri', 'Quarter goal · 3 of 5', 0]],
         brief: 'Wednesday 11am, two meetings overlap. Move the one that has no agenda yet.' },
@@ -422,10 +430,10 @@ export const T = {
 
     local: {
       surtitre: 'LOCAL FIRST',
-      titre: ['YOUR DATA', 'STAYS WITH YOU.'],
-      texte: 'Capsule stores everything on your computer. Contrôle, its AI, also runs on your machine: your projects, clients and emails go to no Capsule server. One exception, if you choose it: a project you share, encrypted before it leaves your machine.',
+      titre: ['YOUR WORK GOES TO NO SERVER.', 'NOT EVEN OURS.'],
+      texte: 'Capsule stores everything on your computer, in a database encrypted with your password. Contrôle runs on your machine, Budget reads your statements with no bank connected. One exception, if you choose it: a project you share, encrypted before it leaves. And the code is public on GitHub, anyone can check what it does.',
       image: 'A laptop with a padlock: the data stays on the machine.',
-      legende: 'Stored on this computer',
+      legende: 'Encrypted on this computer',
       lien: 'Read the privacy policy',
     },
 
@@ -436,7 +444,10 @@ export const T = {
       ['Where does my data go?', 'It stays on your computer. Capsule stores it locally, and its AI runs locally too. Your projects, clients and emails are sent to no Capsule server. If you share a project, it is encrypted on your computer before it is sent: the server cannot read it.'],
       ['Can I work on a project with someone?', 'Yes, since version 0.6.0. In the project Constellation, click Share, create the link and send it. Your teammate pastes it in Capsule and the project shows up on their side. They can add their own items too, which reach you with their name.'],
       ['Does my teammate get access to everything?', 'No. They receive this project and what is linked to it, except the items you keep private with the eye. Your other projects, goals, personal calendar and app connections never leave. To open a Notion page or GitHub repo of the project, they need their own access to it.'],
-      ['Which apps can I connect?', 'The ones you already use: mail, calendar, cloud storage, class platform, design, invoicing or code tools. If a tool opens in a browser, it can open in Capsule.'],
+      ['Does Contrôle need internet or an AI subscription?', 'No. Contrôle runs on your computer. If Ollama is installed, it uses it to write. Otherwise, simple mode writes by rules, with no model. You can also turn it off: Orbite alerts stay on.'],
+      ['Does Budget connect to my bank?', 'No. You import your statements yourself: PDF for BNP Paribas and Boursobank, CSV for any bank. Capsule reads them on your computer and sends nothing.'],
+      ['Can I open my Excel files?', 'Yes, in Grille. It imports and exports .xlsx and CSV, dropdowns included, and copy and paste works with Excel and Google Sheets.'],
+      ['Which apps can I connect?', 'Over 40 are ready to add: Google Calendar, Outlook, Notion, Drive, Gmail, Moodle, Classroom, Meet, Zoom, Teams, Slack, Trello, GitHub, Figma, Canva… And if a tool opens in a browser, it can open in Capsule.'],
       ['How is it different from Notion or Odoo?', 'Notion asks you to put everything in Notion. Odoo is built to run a company. Capsule starts from your current apps and brings them together for one person: you.'],
       ['I always give up on productivity tools. Why would this one stick?', 'Because it asks nothing more of you. You retype nothing: Capsule reads what is already in your apps and shows it in one place. The day you stop opening it, your apps are still there, untouched.'],
     ],

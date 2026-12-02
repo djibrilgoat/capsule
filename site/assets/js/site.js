@@ -186,12 +186,29 @@
     window.addEventListener('scroll', marquer, { passive: true });
   }
 
+  /* ---------- Maquettes animées (plan du jour, constellation, briefing) ---------- */
+  // Sans JavaScript ou avec « réduire les animations », elles restent affichées, immobiles.
+  if (!calme.matches && 'IntersectionObserver' in window) {
+    var maquettes = document.querySelectorAll('[data-anime]');
+    var joueur = new IntersectionObserver(function (entrees) {
+      entrees.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('est-joue');
+        joueur.unobserve(en.target);
+      });
+    }, { threshold: 0.3 });
+    Array.prototype.forEach.call(maquettes, function (el) {
+      el.classList.add('anime');
+      joueur.observe(el);
+    });
+  }
+
   /* ---------- Apparitions douces au défilement ---------- */
   // Ajoutées seulement par JavaScript : sans lui (ou avec « réduire les animations »), tout reste visible.
   if (!calme.matches && 'IntersectionObserver' in window) {
     var cibles = document.querySelectorAll(
       '.bloc__titre, .surtitre--vert, .bloc__intro, .schema-cadre, .trois > li, .ap-tete .interrupteur, .ap-scene, .ap-legende, .ap-lignes > li, ' +
-      '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .partage__image, .partage__liste, .partage__garanties > li, .pas > li, .signature, .local, .faq details, ' +
+      '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .pilier__points > li, .maison > li, .aussi > li, .comparatif, .comparatif__phrase, .pile > li, .partage__image, .partage__liste, .partage__garanties > li, .pas > li, .signature, .local, .faq details, ' +
       '.final > *, .article > *, .reseaux > li, .formulaire .champ, .formulaire__pied'
     );
     var vue = new IntersectionObserver(function (entrees) {
