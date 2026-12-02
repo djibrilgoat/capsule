@@ -294,6 +294,8 @@ export interface DonneesGrille {
   largeurs?: Record<string, number>;
   /** 1 = la première ligne est un en-tête (en gras, figée, jamais triée). */
   entete?: number;
+  /** Menus déroulants : pour une cellule, la liste des choix possibles. */
+  listes?: Record<string, string[]>;
 }
 export interface Grille extends Commun {
   nom: string;

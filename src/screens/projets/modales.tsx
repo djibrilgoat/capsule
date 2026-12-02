@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { CATEGORIES } from '../../core/catalogue';
 import { connecteur, contexte, synchroniserApp } from '../../core/connecteurs';
 import { chercherPages } from '../../core/connecteurs/notion';
-import type { App, Document, LienType, PersonneRole, Projet, ProjetType } from '../../core/models';
+import { chargerGrilles, grilleDuLien, relierGrille } from '../../core/grille';
+import type { App, Document, Grille, LienType, PersonneRole, Projet, ProjetType } from '../../core/models';
 import { ETAPES, TYPES_PROJET } from '../../core/projets';
 import { insert, update } from '../../core/repo';
 import { fromInputs, toInputDate } from '../../lib/dates';
@@ -327,6 +328,7 @@ export function RelierElement({ projet, onClose }: { projet: Projet; onClose: ()
       }
     >
       <p className="muted small">Un lien garde un titre, l’adresse et la date de synchro. Capsule va chercher le reste à la demande.</p>
+      <RelierGrille projet={projet} onClose={onClose} />
       <div className="form-grid">
         <Field label="App">
           <select className="select" value={appId} onChange={(e) => choisirApp(e.target.value)}>
@@ -524,5 +526,47 @@ export function AjoutPersonne({ projet, onClose }: { projet: Projet; onClose: ()
         </div>
       )}
     </Modal>
+  );
+}
+
+/** Dans « Relier un élément » : relier une de ses grilles (feuilles de calcul de Capsule) au projet. */
+function RelierGrille({ projet, onClose }: { projet: Projet; onClose: () => void }) {
+  const { liens, recharger } = useNoyau();
+  const { toast } = useUi();
+  const [grilles, setGrilles] = useState<Grille[]>([]);
+  const [choix, setChoix] = useState('');
+  useEffect(() => {
+    void chargerGrilles().then(setGrilles);
+  }, []);
+  const deja = new Set(liens.filter((l) => l.projet_id === projet.id).map((l) => grilleDuLien(l.url)).filter(Boolean));
+  const libres = grilles.filter((g) => !deja.has(g.id));
+  const g = libres.find((x) => x.id === choix) ?? libres[0];
+  if (!grilles.length || !g) return null;
+  return (
+    <div className="relier-grille">
+      <Field label="Une de tes grilles" hint="La feuille de calcul s’ouvrira dans Grille, depuis la Constellation.">
+        <div className="inline" style={{ flexWrap: 'nowrap' }}>
+          <select className="select" value={g.id} onChange={(e) => setChoix(e.target.value)} aria-label="Grille à relier">
+            {libres.map((x) => (
+              <option key={x.id} value={x.id}>
+                {x.nom}
+              </option>
+            ))}
+          </select>
+          <button
+            className="btn btn-primary"
+            onClick={async () => {
+              await relierGrille(g, projet.id);
+              await recharger();
+              toast({ message: `« ${g.nom} » est reliée à ${projet.nom}.`, son: 'succes' });
+              onClose();
+            }}
+          >
+            Relier
+          </button>
+        </div>
+      </Field>
+      <p className="tiny muted relier-ou">ou un élément d’une autre app</p>
+    </div>
   );
 }

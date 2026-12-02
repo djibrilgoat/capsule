@@ -149,7 +149,7 @@ export function lireXlsx(octets: Uint8Array): { nom: string; donnees: DonneesGri
       }
       if (valeur) cellules[r] = valeur;
     }
-    out.push({ nom: f.nom, donnees: ajuster({ ...grilleVide(0, 0), cellules }) });
+    out.push({ nom: f.nom, donnees: ajuster({ ...grilleVide(0, 0), cellules, listes: listesDe(xml) }) });
   }
   return out;
 }
@@ -252,8 +252,47 @@ export function ecrireXlsx(grilles: { nom: string; donnees: DonneesGrille }[]): 
       if (cells.length) rows.push(`<row r="${li + 1}">${cells.join('')}</row>`);
     }
     fichiers[`xl/worksheets/sheet${i + 1}.xml`] = strToU8(
-      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.join('')}</sheetData></worksheet>`,
+      `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.join('')}</sheetData>${validations(d)}</worksheet>`,
     );
   });
   return zipSync(fichiers);
+}
+
+/* ——— Menus déroulants ↔ « validations de données » d'Excel ——— */
+
+/** Les menus d'une grille, regroupés par liste identique (une règle Excel par liste). */
+function validations(d: DonneesGrille): string {
+  const parListe = new Map<string, string[]>();
+  for (const [a, choix] of Object.entries(d.listes ?? {})) {
+    const cle = choix.map((c) => c.replace(/[,"]/g, ' ').trim()).join(',');
+    if (!cle || cle.length > 250) continue;
+    parListe.set(cle, [...(parListe.get(cle) ?? []), a]);
+  }
+  if (!parListe.size) return '';
+  const regles = [...parListe.entries()].map(
+    ([cle, cases]) => `<dataValidation type="list" allowBlank="1" showDropDown="0" sqref="${cases.join(' ')}"><formula1>"${echapper(cle)}"</formula1></dataValidation>`,
+  );
+  return `<dataValidations count="${regles.length}">${regles.join('')}</dataValidations>`;
+}
+
+/** Relit les listes de choix d'une feuille Excel (« Liste » dans Données > Validation). */
+function listesDe(xml: string): Record<string, string[]> | undefined {
+  const listes: Record<string, string[]> = {};
+  for (const m of xml.matchAll(/<dataValidation\b([^>]*)>([\s\S]*?)<\/dataValidation>/g)) {
+    if (!/type="list"/.test(m[1])) continue;
+    const f = decoder(m[2].match(/<formula1>([\s\S]*?)<\/formula1>/)?.[1] ?? '');
+    const lit = f.match(/^"(.*)"$/);
+    if (!lit) continue; // une liste qui renvoie à une plage d'une autre feuille n'est pas reprise
+    const choix = lit[1].split(',').map((x) => x.trim()).filter(Boolean);
+    const sqref = m[1].match(/sqref="([^"]+)"/)?.[1] ?? '';
+    let n = 0;
+    for (const zone of sqref.split(/\s+/)) {
+      const [a, b] = zone.split(':');
+      const p1 = lireAdresse(a);
+      const p2 = lireAdresse(b ?? a);
+      if (!p1 || !p2) continue;
+      for (let l = p1.ligne; l <= p2.ligne && n < 5000; l++) for (let c = p1.col; c <= p2.col && n < 5000; c++, n++) listes[adresse(c, l)] = choix;
+    }
+  }
+  return Object.keys(listes).length ? listes : undefined;
 }

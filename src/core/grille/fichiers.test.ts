@@ -38,3 +38,14 @@ describe('Excel (.xlsx)', () => {
     expect(feuilles[1].donnees.cellules.A1).toBe('Bonjour <monde>');
   });
 });
+
+describe('Menus déroulants dans Excel', () => {
+  it('garde les listes de choix à l’export et les relit à l’import', () => {
+    const octets = ecrireXlsx([
+      { nom: 'Suivi', donnees: { cellules: { A1: 'Facture', B1: 'Statut', B2: 'Payé' }, lignes: 10, colonnes: 3, listes: { B2: ['Payé', 'En attente', 'Annulé'], B3: ['Payé', 'En attente', 'Annulé'] } } },
+    ]);
+    const [f] = lireXlsx(octets);
+    expect(f.donnees.listes).toEqual({ B2: ['Payé', 'En attente', 'Annulé'], B3: ['Payé', 'En attente', 'Annulé'] });
+    expect(f.donnees.cellules.B2).toBe('Payé');
+  });
+});

@@ -7,6 +7,8 @@ import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
 import { Modal } from '../../ui/kit';
 import { AjoutTache, LigneTache } from '../taches/Taches';
+import { grilleDuLien } from '../../core/grille';
+import { useOuvrirGrille } from '../grille/ouvrir';
 
 /** Les familles d'éléments autour d'un projet, chacune sa couleur (palette validée). */
 const TYPES = {
@@ -147,6 +149,7 @@ function Legende() {
 function Detail({ projetId, onClose }: { projetId: string; onClose: () => void }) {
   const { projets, taches, echeances, liens, documents, projetPersonnes, personnes } = useNoyau();
   const { aller } = useUi();
+  const ouvrirGrille = useOuvrirGrille();
   const p = projets.find((x) => x.id === projetId);
   if (!p) return null;
   const ouvertes = taches.filter((t) => t.projet_id === p.id && !t.fait);
@@ -195,8 +198,8 @@ function Detail({ projetId, onClose }: { projetId: string; onClose: () => void }
             Liens
           </p>
           {ls.map((l) => (
-            <button key={l.id} className="btn-link small carte-lien" disabled={!l.url} onClick={() => l.url && void openExternal(l.url)}>
-              <Icon name="externe" size={13} /> {l.titre} <span className="tiny muted">· {l.app_source}</span>
+            <button key={l.id} className="btn-link small carte-lien" disabled={!l.url} onClick={() => { const gid = grilleDuLien(l.url); if (gid) void ouvrirGrille(gid); else if (l.url) void openExternal(l.url); }}>
+              <Icon name={grilleDuLien(l.url) ? 'tableur' : 'externe'} size={13} /> {l.titre} <span className="tiny muted">· {l.app_source}</span>
             </button>
           ))}
         </>

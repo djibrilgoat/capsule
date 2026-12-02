@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
 import { Icon } from '../../brand/icons';
 import { adresse, affichage, Calcul, estErreur, FONCTIONS, formaterNombre, lettre, valeurBrute, type Valeur } from '../../core/grille/formules';
 import type { DonneesGrille } from '../../core/models';
+import { Modal } from '../../ui/kit';
 
 const HAUTEUR = 30;
 const LARGEUR = 120;
@@ -19,6 +20,8 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
   const [ancre, setAncre] = useState<Pos>({ c: 0, l: 0 });
   const [edition, setEdition] = useState<string | null>(null);
   const [depuisBarre, setDepuisBarre] = useState(false);
+  const [menu, setMenu] = useState<Pos | null>(null);
+  const [reglageListe, setReglageListe] = useState(false);
   const [vue, setVue] = useState({ haut: 0, hauteur: 600 });
   const historique = useRef<DonneesGrille[]>([]);
   const futur = useRef<DonneesGrille[]>([]);
@@ -92,6 +95,40 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
     onChange(s);
   };
 
+  /* ——— Menus déroulants ——— */
+  const choisir = (o: string) => {
+    if (!menu) return;
+    ecrire({ [adresse(menu.c, menu.l)]: o });
+    setMenu(null);
+    zone.current?.focus();
+  };
+  /** Les choix proposés à l'ouverture : la liste déjà là, sinon les mots séparés par des virgules de la case. */
+  const choixInitiaux = (): string[] => {
+    const existant = donnees.listes?.[adresse(sel.c, sel.l)];
+    if (existant) return existant;
+    const r = brut(sel);
+    return r && !r.startsWith('=') && r.includes(',') ? [...new Set(r.split(',').map((x) => x.trim()).filter(Boolean))] : [];
+  };
+  const appliquerListe = (choix: string[] | null) => {
+    const source = brut(sel);
+    modifier((d) => {
+      const listes = { ...d.listes };
+      const cellules = { ...d.cellules };
+      for (let l = b.l1; l <= b.l2; l++)
+        for (let c = b.c1; c <= b.c2; c++) {
+          const a = adresse(c, l);
+          if (choix && choix.length) {
+            listes[a] = choix;
+            // La case qui contenait la liste « mot, mot, mot » devient un vrai menu, vide pour l'instant.
+            if (cellules[a] && cellules[a].includes(',') && cellules[a] === source && !source.startsWith('=')) delete cellules[a];
+          } else delete listes[a];
+        }
+      return { ...d, listes, cellules };
+    });
+    setReglageListe(false);
+    zone.current?.focus();
+  };
+
   const effacerSelection = () => {
     const vide: Record<string, string> = {};
     for (let l = b.l1; l <= b.l2; l++) for (let c = b.c1; c <= b.c2; c++) if (donnees.cellules[adresse(c, l)]) vide[adresse(c, l)] = '';
@@ -101,6 +138,19 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
   /* ——— Clavier ——— */
   const touche = (e: KeyboardEvent<HTMLDivElement>) => {
     const ctrl = e.ctrlKey || e.metaKey;
+    if (menu) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setMenu(null);
+      }
+      return;
+    }
+    // Une case à menu déroulant : Entrée, F2, espace, Alt + flèche bas ou une lettre ouvrent le menu.
+    if (edition === null && donnees.listes?.[adresse(sel.c, sel.l)] && !ctrl && (e.key === 'Enter' || e.key === 'F2' || (e.altKey && e.key === 'ArrowDown') || (e.key.length === 1 && !e.altKey))) {
+      e.preventDefault();
+      setMenu(sel);
+      return;
+    }
     if (edition !== null) {
       // Frappe rapide : les lettres tapées avant que la case de saisie prenne la main ne se perdent pas.
       if (e.target === zone.current && e.key.length === 1 && !ctrl && !e.altKey) {
@@ -176,6 +226,7 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
     return t ? { c: Number(t.dataset.c), l: Number(t.dataset.l) } : null;
   };
   const appui = (e: PointerEvent<HTMLDivElement>) => {
+    if (menu) setMenu(null);
     if (redim.current) return;
     const p = cellule(e);
     if (!p) return;
@@ -339,6 +390,13 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
           <Icon name="chevron" size={15} />
         </button>
         <button
+          className={`btn btn-ghost btn-sm${donnees.listes?.[adresse(sel.c, sel.l)] ? ' actif' : ''}`}
+          title="Transformer les cases choisies en menu déroulant (ou une case « choix, choix, choix » en menu)"
+          onClick={() => setReglageListe(true)}
+        >
+          ▾ Menu déroulant
+        </button>
+        <button
           className={`btn btn-ghost btn-sm${donnees.entete ? ' actif' : ''}`}
           title="La première ligne sert de titres de colonnes : en gras, figée, jamais triée"
           aria-pressed={!!donnees.entete}
@@ -364,7 +422,10 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
         onPointerLeave={relache}
         onDoubleClick={(e) => {
           const t = (e.target as HTMLElement).closest('[data-c]');
-          if (t) setEdition(brut(sel));
+          if (t) {
+            if (donnees.listes?.[adresse(sel.c, sel.l)]) setMenu(sel);
+            else setEdition(brut(sel));
+          }
         }}
         role="grid"
         aria-label="Feuille de calcul"
@@ -396,7 +457,8 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
                 const dans = c >= b.c1 && c <= b.c2 && l >= b.l1 && l <= b.l2;
                 const v = r ? calc.valeur(a) : '';
                 const texte = r ? affichage(r, v) : '';
-                const classe = ['grille-cell', typeof v === 'number' ? 'nombre' : '', typeof v === 'number' && v < 0 ? 'negatif' : '', estErreur(v) ? 'erreur' : '', dans ? 'dans' : '', choisie ? 'choisie' : '']
+                const choix = donnees.listes?.[a];
+                const classe = ['grille-cell', typeof v === 'number' ? 'nombre' : '', typeof v === 'number' && v < 0 ? 'negatif' : '', estErreur(v) ? 'erreur' : '', dans ? 'dans' : '', choisie ? 'choisie' : '', choix ? 'liste' : '']
                   .filter(Boolean)
                   .join(' ');
                 return (
@@ -422,6 +484,23 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
                         onBlur={() => edition !== null && !depuisBarre && valider()}
                         aria-label={`Cellule ${a}`}
                       />
+                    ) : choix ? (
+                      <>
+                        {texte ? <span className="grille-choix" style={pastille(choix, r)}>{texte}</span> : <span className="grille-choix vide">Choisir…</span>}
+                        <button
+                          className="grille-liste-btn"
+                          tabIndex={-1}
+                          aria-label={`Ouvrir le menu de ${a}`}
+                          onPointerDown={(e) => {
+                            e.stopPropagation();
+                            setSel({ c, l });
+                            setAncre({ c, l });
+                            setMenu({ c, l });
+                          }}
+                        >
+                          ▾
+                        </button>
+                      </>
                     ) : (
                       texte
                     )}
@@ -430,8 +509,29 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
               })}
             </div>
           ))}
+          {menu && donnees.listes?.[adresse(menu.c, menu.l)] && (
+            <div
+              className="grille-menu"
+              role="listbox"
+              aria-label={`Choix pour ${adresse(menu.c, menu.l)}`}
+              style={{ left: 46 + colonnes.slice(0, menu.c).reduce((s, c) => s + largeur(c), 0), top: (menu.l + 2) * HAUTEUR, minWidth: largeur(menu.c) }}
+              onPointerDown={(e) => e.stopPropagation()}
+            >
+              {donnees.listes[adresse(menu.c, menu.l)].map((o) => (
+                <button key={o} role="option" aria-selected={brut(menu) === o} className={brut(menu) === o ? 'actif' : ''} onClick={() => choisir(o)}>
+                  <span className="grille-choix" style={pastille(donnees.listes![adresse(menu.c, menu.l)], o)}>{o}</span>
+                </button>
+              ))}
+              {brut(menu) && (
+                <button className="vider" onClick={() => choisir('')}>
+                  Vider la case
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
+      {reglageListe && <ReglageListe initiaux={choixInitiaux()} existe={!!donnees.listes?.[adresse(sel.c, sel.l)]} nb={(b.c2 - b.c1 + 1) * (b.l2 - b.l1 + 1)} onApply={appliquerListe} onClose={() => setReglageListe(false)} />}
 
       <div className="grille-etat">
         <span className="tiny muted">
@@ -454,6 +554,51 @@ export function Editeur({ donnees, onChange }: { donnees: DonneesGrille; onChang
   );
 }
 
+/** La petite fenêtre du menu déroulant : les choix, séparés par des virgules ou un par ligne. */
+function ReglageListe({ initiaux, existe, nb, onApply, onClose }: { initiaux: string[]; existe: boolean; nb: number; onApply: (choix: string[] | null) => void; onClose: () => void }) {
+  const [texte, setTexte] = useState(initiaux.join(', '));
+  const choix = [...new Set(texte.split(/[,\n;]/).map((x) => x.trim()).filter(Boolean))];
+  return (
+    <Modal
+      titre="Menu déroulant"
+      kicker={nb > 1 ? `Pour les ${nb} cases choisies` : 'Pour la case choisie'}
+      onClose={onClose}
+      actions={
+        <>
+          {existe && (
+            <button className="btn btn-ghost" onClick={() => onApply(null)}>
+              Retirer le menu
+            </button>
+          )}
+          <span className="grow" />
+          <button className="btn" onClick={onClose}>
+            Annuler
+          </button>
+          <button className="btn btn-primary" disabled={!choix.length} onClick={() => onApply(choix)}>
+            {existe ? 'Enregistrer' : 'Créer le menu'}
+          </button>
+        </>
+      }
+    >
+      <label className="field">
+        Les choix possibles
+        <textarea className="input" rows={3} autoFocus value={texte} onChange={(e) => setTexte(e.target.value)} placeholder="Payé, En attente, Annulé" />
+        <span className="field-hint">Sépare-les par des virgules, ou mets-en un par ligne.</span>
+      </label>
+      {choix.length > 0 && (
+        <div className="choix-ligne" aria-label="Aperçu">
+          {choix.map((c) => (
+            <span key={c} className="grille-choix" style={pastille(choix, c)}>
+              {c}
+            </span>
+          ))}
+        </div>
+      )}
+      <p className="tiny muted">Astuce : dans une case, écris « Payé, En attente, Annulé », puis clique sur « Menu déroulant » : les choix sont déjà remplis.</p>
+    </Modal>
+  );
+}
+
 function messageErreur(e: string): string {
   switch (e) {
     case '#DIV/0!':
@@ -469,4 +614,11 @@ function messageErreur(e: string): string {
     default:
       return 'Formule mal écrite : vérifie les parenthèses et les séparateurs.';
   }
+}
+
+/** Une couleur par choix, dans l'ordre de la liste (palette lisible par les daltoniens). Un texte hors liste reste neutre. */
+const COULEURS = ['var(--b-plaisirs)', 'var(--b-proches)', 'var(--b-fixe)', 'var(--b-autre)', 'var(--b-courant)'];
+function pastille(liste: string[], valeur: string): CSSProperties {
+  const i = liste.indexOf(valeur);
+  return i < 0 ? {} : ({ '--pastille': COULEURS[i % COULEURS.length] } as CSSProperties);
 }

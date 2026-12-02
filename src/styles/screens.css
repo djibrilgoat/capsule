@@ -1412,3 +1412,37 @@ html.mac .topbar {
 .grille-ligne.titres .grille-cell { font-weight: 700; background: color-mix(in srgb, var(--ink) 4%, transparent); }
 .grille-saisie { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; outline: none; padding: 0 8px; font: inherit; color: var(--ink); background: var(--raised); box-shadow: inset 0 0 0 2px var(--vt); }
 .grille-etat { display: flex; align-items: center; gap: 14px; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--sunken); }
+
+/* Grille : menus déroulants */
+.grille-cell.liste { padding-right: 24px; }
+.grille-choix { display: inline-block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; line-height: 20px; padding: 0 8px; border-radius: 999px; background: color-mix(in srgb, var(--vert) 16%, transparent); color: var(--ink); font-size: 13px; }
+.grille-choix.vide { background: transparent; color: var(--muted); padding: 0; }
+.grille-liste-btn { position: absolute; right: 3px; top: 4px; width: 20px; height: 20px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-size: 12px; line-height: 20px; cursor: pointer; }
+.grille-liste-btn:hover, .grille-cell.choisie .grille-liste-btn { background: var(--soft); color: var(--vt); }
+.grille-menu { position: absolute; z-index: 6; display: flex; flex-direction: column; padding: 4px; background: var(--raised); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); max-height: 260px; overflow-y: auto; }
+.grille-menu button { border: 0; background: transparent; color: var(--ink); text-align: left; padding: 7px 10px; border-radius: 7px; font: inherit; font-size: 14px; white-space: nowrap; }
+.grille-menu button:hover { background: var(--soft); }
+.grille-menu button.actif { color: var(--vt); font-weight: 600; }
+.grille-menu button.vider { color: var(--muted); border-top: 1px solid var(--line); border-radius: 0 0 7px 7px; margin-top: 2px; }
+.grille-choix { background: color-mix(in srgb, var(--pastille, var(--line-strong)) 24%, transparent); padding-left: 7px; }
+.grille-choix::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 99px; background: var(--pastille, var(--muted)); vertical-align: 1px; }
+.grille-choix.vide::before { display: none; }
+.grille-menu button.actif .grille-choix { box-shadow: 0 0 0 1.5px var(--pastille, var(--vt)); }
+
+/* Grille reliée à des projets */
+.grilles-projet { max-width: 240px; }
+.grilles-projet .ellipsis { min-width: 0; }
+.grilles-tete .picker { top: calc(100% + 8px); width: 320px; z-index: 30; }
+.grilles-coche {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid var(--line-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.grilles-coche.on { background: var(--vert); border-color: var(--vert); color: var(--on-vert, #0b0b0b); }
+.relier-grille { display: grid; gap: 10px; padding-bottom: 4px; }
+.relier-ou { text-align: center; text-transform: uppercase; letter-spacing: 0.08em; }

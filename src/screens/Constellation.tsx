@@ -16,6 +16,8 @@ import { Gauge, Menu, MenuItem, PageHead } from '../ui/kit';
 import { AjoutEcheance } from './Orbite';
 import { AjoutDocument, AjoutPersonne, ModifierProjet, NouveauProjet, RelierElement } from './projets/modales';
 import { BadgePartage, PartagerConstellation, RejoindreConstellation } from './projets/partage';
+import { grilleDuLien } from '../core/grille';
+import { useOuvrirGrille } from './grille/ouvrir';
 
 export const ICONE_LIEN: Record<LienType, string> = {
   page: 'notes',
@@ -38,6 +40,7 @@ export function Constellation() {
   const [modale, setModale] = useState<null | 'nouveau' | 'modifier' | 'relier' | 'document' | 'personne' | 'echeance' | 'partager' | 'rejoindre'>(null);
   const [filtreFil, setFiltreFil] = useState<string | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
+  const ouvrirGrille = useOuvrirGrille();
 
   const visibles = projets.filter((p) => p.statut !== 'archive');
   const projet: Projet | undefined =
@@ -114,6 +117,8 @@ export function Constellation() {
   const astres = [...groupes.values()].slice(0, 7);
 
   function ouvrirLien(l: Lien) {
+    const gid = grilleDuLien(l.url);
+    if (gid) return void ouvrirGrille(gid);
     const a = appDe(l.app_id);
     if (a && l.url) ouvrirApp(a.id, l.url);
     else if (a) ouvrirApp(a.id);
@@ -153,7 +158,7 @@ export function Constellation() {
   async function retirerLien(l: Lien) {
     await remove('liens', l.id);
     await recharger();
-    toast({ message: `« ${l.titre} » n’est plus relié. Rien n’est effacé dans ${l.app_source}.` });
+    toast({ message: `« ${l.titre} » n’est plus relié. Rien n’est effacé dans ${l.app_source}.`, action: { label: 'Annuler', run: () => void restore('liens', l.id).then(recharger) } });
   }
 
   const items = [...astres.map((a) => ({ kind: 'lien' as const, a })), ...(objs.length ? [{ kind: 'obj' as const, a: null }] : [])];

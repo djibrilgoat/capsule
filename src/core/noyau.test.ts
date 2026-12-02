@@ -14,6 +14,7 @@ import { chargerExemple, retirerExemple } from './demo';
 import { creerEspaces } from './onboarding';
 import { progression } from './objectifs';
 import { rechercher } from './recherche';
+import { creerGrille, delierGrille, grilleDuLien, relierGrille, renommerGrille, supprimerGrille } from './grille';
 import { get, insert, list, remove, resetColumnsCache, setRepoUser, update } from './repo';
 
 const require = createRequire(import.meta.url);
@@ -188,5 +189,24 @@ describe('Chiffrement local', () => {
     expect([...(await decryptBytes(k, e.iv, e.data))]).toEqual([1, 2, 3, 4]);
     const autre = await deriveKeyHex('mauvais', '00112233445566778899aabbccddeeff', 1000);
     await expect(decryptBytes(autre, e.iv, e.data)).rejects.toThrow();
+  });
+});
+
+describe('Grille reliée à un projet', () => {
+  it('relie, renomme, supprime puis remet la grille et son lien', async () => {
+    const p = await insert('projets', { nom: 'Site Léa', type: 'client', statut: 'actif', espace_id: null, description: null, echeance: null, etapes: ['A', 'B'], etape_courante: 0, couleur: null } as never);
+    const g = await creerGrille('Devis');
+    const l = await relierGrille(g, p.id);
+    expect(grilleDuLien(l.url)).toBe(g.id);
+    expect((await relierGrille(g, p.id)).id).toBe(l.id); // pas de doublon
+    await renommerGrille(g.id, 'Devis 2027');
+    expect((await get('liens', l.id))?.titre).toBe('Devis 2027');
+    const annuler = await supprimerGrille(g.id);
+    expect(await list('liens', 'projet_id = ?', [p.id])).toHaveLength(0);
+    await annuler();
+    expect(await list('liens', 'projet_id = ?', [p.id])).toHaveLength(1);
+    await delierGrille(g.id, p.id);
+    expect(await list('liens', 'projet_id = ?', [p.id])).toHaveLength(0);
+    expect(grilleDuLien('https://exemple.fr')).toBeNull();
   });
 });

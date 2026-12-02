@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Icon } from '../brand/icons';
-import { chargerGrilles, creerGrille, dupliquerGrille, enregistrerGrille, nomLibre, renommerGrille, supprimerGrille } from '../core/grille';
+import { chargerGrilles, creerGrille, delierGrille, dupliquerGrille, enregistrerGrille, grilleDuLien, nomLibre, prendreGrilleDemandee, relierGrille, renommerGrille, supprimerGrille } from '../core/grille';
 import { ecrireCsv, ecrireXlsx, lireCsv, lireXlsx } from '../core/grille/fichiers';
 import type { DonneesGrille, Grille } from '../core/models';
-import { restore } from '../core/repo';
+import { useNoyau } from '../state/noyau';
 import { useUi } from '../state/ui';
 import { Menu, MenuItem } from '../ui/kit';
 import { Editeur } from './grille/Editeur';
@@ -22,8 +22,11 @@ const nomFichier = (n: string) => n.normalize('NFD').replace(/[̀-ͯ]/g, '').rep
 /** Grille : tes feuilles de calcul. La liste à gauche, la feuille ouverte à droite. */
 export function Grilles() {
   const { toast } = useUi();
+  const noyau = useNoyau();
   const [grilles, setGrilles] = useState<Grille[] | null>(null);
   const [ouverte, setOuverte] = useState<string | null>(() => {
+    const d = prendreGrilleDemandee();
+    if (d) return d;
     try {
       return localStorage.getItem('capsule.grille.ouverte');
     } catch {
@@ -114,10 +117,11 @@ export function Grilles() {
 
   async function supprimer(x: Grille) {
     await vider();
-    await supprimerGrille(x.id);
+    const annuler = await supprimerGrille(x.id);
     const l = await recharger();
+    void noyau.recharger();
     setOuverte(l[0]?.id ?? null);
-    toast({ message: `« ${x.nom} » supprimée.`, duree: 10, action: { label: 'Annuler', run: () => void restore('grilles', x.id).then(recharger) } });
+    toast({ message: `« ${x.nom} » supprimée.`, duree: 10, action: { label: 'Annuler', run: () => void annuler().then(async () => { await recharger(); await noyau.recharger(); }) } });
   }
 
   if (!grilles) return null;
@@ -170,11 +174,12 @@ export function Grilles() {
                 className="grilles-nom"
                 value={nom}
                 onChange={(e) => setNom(e.target.value)}
-                onBlur={() => nom.trim() !== g.nom && void renommerGrille(g.id, nom).then(recharger)}
+                onBlur={() => nom.trim() !== g.nom && void renommerGrille(g.id, nom).then(async () => { await recharger(); await noyau.recharger(); })}
                 onKeyDown={(e) => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
                 aria-label="Nom de la grille"
               />
               <span className="grow" />
+              <ProjetsDeGrille grille={g} />
               <button className="btn btn-sm" onClick={() => void exporter('xlsx')}>
                 <Icon name="telecharger" size={15} /> Exporter en Excel
               </button>
@@ -215,6 +220,62 @@ export function Grilles() {
           </div>
         )}
       </section>
+    </div>
+  );
+}
+
+/** « Projet » : relie la grille ouverte à un ou plusieurs projets. Elle apparaît alors dans leur Constellation. */
+function ProjetsDeGrille({ grille }: { grille: Grille }) {
+  const { projets, liens, recharger } = useNoyau();
+  const { aller, toast } = useUi();
+  const [ouvert, setOuvert] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!ouvert) return;
+    const fermer = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOuvert(false);
+    document.addEventListener('mousedown', fermer);
+    return () => document.removeEventListener('mousedown', fermer);
+  }, [ouvert]);
+
+  const relies = new Set(liens.filter((l) => grilleDuLien(l.url) === grille.id && l.projet_id).map((l) => l.projet_id!));
+  const choix = projets.filter((p) => p.statut !== 'archive' || relies.has(p.id));
+  const noms = choix.filter((p) => relies.has(p.id)).map((p) => p.nom);
+
+  async function basculer(id: string, nom: string) {
+    if (relies.has(id)) {
+      await delierGrille(grille.id, id);
+      toast({ message: `« ${grille.nom} » n’est plus reliée à ${nom}.` });
+    } else {
+      await relierGrille(grille, id);
+      toast({ message: `« ${grille.nom} » est reliée à ${nom}.`, son: 'succes', action: { label: 'Voir', run: () => aller('constellation', { projetId: id }) } });
+    }
+    await recharger();
+  }
+
+  return (
+    <div ref={ref} style={{ position: 'relative' }}>
+      <button className="btn btn-sm grilles-projet" aria-haspopup="listbox" aria-expanded={ouvert} onClick={() => setOuvert((o) => !o)} title="Relier cette grille à un projet">
+        <Icon name="lien" size={15} />
+        <span className="ellipsis">{noms.length === 0 ? 'Relier à un projet' : noms.length === 1 ? noms[0] : `${noms.length} projets`}</span>
+        <Icon name="chevron" size={14} />
+      </button>
+      {ouvert && (
+        <div className="picker" role="listbox" aria-label="Projets reliés" aria-multiselectable="true" style={{ right: 0, left: 'auto' }}>
+          <p className="tiny muted" style={{ padding: '4px 8px 6px' }}>
+            La grille apparaît dans la Constellation des projets cochés.
+          </p>
+          {choix.map((p) => {
+            const sel = relies.has(p.id);
+            return (
+              <button key={p.id} role="option" aria-selected={sel} className="picker-item" onClick={() => void basculer(p.id, p.nom)}>
+                <span className={`grilles-coche${sel ? ' on' : ''}`}>{sel && <Icon name="check" size={12} stroke={2.4} />}</span>
+                <span className="grow strong ellipsis">{p.nom}</span>
+              </button>
+            );
+          })}
+          {choix.length === 0 && <p className="small muted" style={{ padding: 8 }}>Aucun projet. Crée-en un dans Constellation.</p>}
+        </div>
+      )}
     </div>
   );
 }
