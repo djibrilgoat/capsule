@@ -1,3 +1,4 @@
+import { activerSons, sonsActifs } from '../lib/sons';
 import { useEffect, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { deleteAccount, getCurrentUser } from '../core/auth';
@@ -9,6 +10,7 @@ import { aExemple, chargerExemple, retirerExemple } from '../core/demo';
 import type { App, EspaceType } from '../core/models';
 import { deleteAppSecrets } from '../core/secrets';
 import { exporterDonnees } from '../core/export';
+import { telechargerCapture } from '../core/capture';
 import { insert, remove, update } from '../core/repo';
 import { fmtRelatif } from '../lib/dates';
 import { MOD, isTauri } from '../platform';
@@ -91,9 +93,29 @@ function Profil() {
         </button>
       </div>
       <Ambiance />
+      <SonsInterface />
       <DemarrageAuto />
       <p className="small muted">Profils : {user.profils.map((p) => PROFILS.find((x) => x.id === p)?.label).join(', ')}{user.profil_autre ? ` (${user.profil_autre})` : ''}</p>
     </section>
+  );
+}
+
+function SonsInterface() {
+  const [actifs, setActifs] = useState(sonsActifs);
+  return (
+    <label className="check">
+      <input
+        type="checkbox"
+        checked={actifs}
+        onChange={(e) => {
+          activerSons(e.target.checked);
+          setActifs(e.target.checked);
+        }}
+      />
+      <span>
+        Petits sons de l’interface <span className="small muted">· discrets : une notification, une étape franchie, de l’argent reçu.</span>
+      </span>
+    </label>
   );
 }
 
@@ -382,6 +404,47 @@ function ControleReglages() {
   );
 }
 
+/** Le mot de passe est redemandé : c'est lui qui chiffre la capture. */
+function ExporterCapture({ onClose }: { onClose: () => void }) {
+  const { toast } = useUi();
+  const [mdp, setMdp] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [occupe, setOccupe] = useState(false);
+  async function ok() {
+    setErreur(null);
+    setOccupe(true);
+    try {
+      const n = await telechargerCapture(mdp);
+      toast({ message: `Capture prête : ${n} éléments dans un fichier .capsule, rangé dans tes Téléchargements.`, son: 'succes' });
+      onClose();
+    } catch (e) {
+      setErreur((e as Error).message);
+      setOccupe(false);
+    }
+  }
+  return (
+    <Modal
+      titre="Exporter une capture"
+      kicker="Pour un autre ordinateur"
+      onClose={onClose}
+      actions={
+        <>
+          <button className="btn" onClick={onClose}>
+            Annuler
+          </button>
+          <button className="btn btn-primary" disabled={occupe || !mdp} onClick={() => void ok()}>
+            {occupe ? 'Préparation…' : 'Exporter'}
+          </button>
+        </>
+      }
+    >
+      <Field label="Ton mot de passe" hint="Il chiffre le fichier. Sur l’autre ordinateur, c’est le même qui l’ouvrira." error={erreur}>
+        <input className="input" type="password" autoComplete="current-password" value={mdp} onChange={(e) => setMdp(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && mdp && void ok()} />
+      </Field>
+    </Modal>
+  );
+}
+
 function Donnees() {
   const { recharger, apps } = useNoyau();
   const { toast } = useUi();
@@ -389,6 +452,7 @@ function Donnees() {
   const [exemple, setExemple] = useState<boolean | null>(null);
   const [suppr, setSuppr] = useState(false);
   const [politique, setPolitique] = useState(false);
+  const [capture, setCapture] = useState(false);
   useEffect(() => {
     void aExemple().then(setExemple);
   }, []);
@@ -415,6 +479,18 @@ function Donnees() {
           </button>
         </div>
       </section>
+      <section className="card card-col">
+        <h2 className="kicker">Changer d’ordinateur</h2>
+        <p className="small muted">
+          Une capture, c’est toute ta Capsule dans un seul fichier chiffré par ton mot de passe. Sur l’autre ordinateur, installe Capsule, puis « Charger une capture » sur
+          l’écran de connexion. Les apps connectées (agenda, Notion, GitHub) seront à reconnecter, et les projets partagés à rejoindre de nouveau.
+        </p>
+        <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => setCapture(true)}>
+          <Icon name="telecharger" size={16} />
+          Exporter une capture
+        </button>
+      </section>
+      {capture && <ExporterCapture onClose={() => setCapture(false)} />}
       <section className="card card-col">
         <h2 className="kicker">Exemple</h2>
         <p className="small muted">Un profil hybride (études, freelance, job) pour découvrir Capsule. Il se retire d’un clic, sans toucher à tes données.</p>

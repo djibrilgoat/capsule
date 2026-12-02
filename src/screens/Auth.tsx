@@ -1,7 +1,10 @@
+import { jouer } from '../lib/sons';
 import { useEffect, useState, type FormEvent } from 'react';
+import { Icon } from '../brand/icons';
 import { Symbole } from '../brand/Logo';
 import { BarreFenetre } from '../ui/kit';
 import { AuthError, dernierEmail, listProfils, signIn, signUp } from '../core/auth';
+import { chargerCapture, lireCapture } from '../core/capture';
 import { PROFILS } from '../core/catalogue';
 import type { ProfilId, User } from '../core/models';
 import { creerEspaces } from '../core/onboarding';
@@ -33,6 +36,97 @@ function Coins() {
   );
 }
 
+/** « Charger une capture » : la Capsule d'un autre ordinateur, avec son mot de passe. */
+function ChargerCapture({ onDone, onClose }: { onDone: (u: User) => void; onClose: () => void }) {
+  const [texte, setTexte] = useState<string | null>(null);
+  const [entete, setEntete] = useState<{ prenom: string; email: string; cree_le: string } | null>(null);
+  const [mdp, setMdp] = useState('');
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [occupe, setOccupe] = useState(false);
+
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, [onClose]);
+
+  async function choisir(f: File | undefined) {
+    if (!f) return;
+    setErreur(null);
+    const t = await f.text();
+    try {
+      setEntete(lireCapture(t));
+      setTexte(t);
+    } catch (e) {
+      setErreur((e as Error).message);
+      setTexte(null);
+      setEntete(null);
+    }
+  }
+
+  async function ouvrir(e: FormEvent) {
+    e.preventDefault();
+    if (!texte) return;
+    setErreur(null);
+    setOccupe(true);
+    try {
+      const u = await chargerCapture(texte, mdp);
+      jouer('ouverture');
+      onDone(u);
+    } catch (err) {
+      setErreur((err as Error).message);
+      setOccupe(false);
+    }
+  }
+
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <form className="modal" role="dialog" aria-modal="true" aria-labelledby="t-capture" onSubmit={ouvrir}>
+        <div className="modal-head">
+          <div>
+            <p className="kicker">Depuis un autre ordinateur</p>
+            <h2 id="t-capture" className="display display-md" style={{ marginTop: 6 }}>
+              Charger une capture
+            </h2>
+          </div>
+          <button type="button" className="icon-btn sm" aria-label="Fermer" onClick={onClose}>
+            <Icon name="fermer" size={16} />
+          </button>
+        </div>
+        <p className="small muted">Sur l’ancien ordinateur : Réglages, puis Changer d’ordinateur, puis Exporter une capture. Choisis ici le fichier .capsule.</p>
+        <label className="btn" style={{ alignSelf: 'flex-start', cursor: 'pointer' }}>
+          <Icon name="dossier" size={16} /> {entete ? 'Choisir un autre fichier' : 'Choisir le fichier'}
+          <input type="file" accept=".capsule,application/json,application/octet-stream" hidden onChange={(e) => void choisir(e.target.files?.[0])} />
+        </label>
+        {entete && (
+          <>
+            <p className="small">
+              Capsule de <b>{entete.prenom}</b> ({entete.email}), capturée le {new Date(entete.cree_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.
+            </p>
+            <label className="field">
+              Mot de passe de cette capsule
+              <input className="input" type="password" autoFocus value={mdp} onChange={(e) => setMdp(e.target.value)} required />
+            </label>
+          </>
+        )}
+        {erreur && (
+          <p className="field-error" role="alert">
+            {erreur}
+          </p>
+        )}
+        <div className="modal-actions">
+          <button type="button" className="btn" onClick={onClose}>
+            Annuler
+          </button>
+          <button className="btn btn-primary" disabled={!entete || !mdp || occupe}>
+            {occupe ? 'Ouverture…' : 'Ouvrir ma capsule'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}
+
 export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignup: () => void }) {
   const profils = listProfils();
   const [email, setEmail] = useState(dernierEmail() || profils[0]?.email || '');
@@ -40,6 +134,7 @@ export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignu
   const [erreur, setErreur] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [ouvert, setOuvert] = useState(false);
+  const [capture, setCapture] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -47,6 +142,7 @@ export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignu
     setBusy(true);
     try {
       const u = await signIn(email, password);
+      jouer('ouverture');
       // La gélule s'ouvre (400 ms) avant d'entrer.
       setOuvert(true);
       setTimeout(() => onDone(u), 420);
@@ -96,6 +192,10 @@ export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignu
           Pas encore de compte ? <span className="vt strong">Créer ma capsule</span>
         </button>
       </form>
+      <button type="button" className="btn btn-ghost auth-capture" onClick={() => setCapture(true)}>
+        <Icon name="telecharger" size={15} /> Charger une capture
+      </button>
+      {capture && <ChargerCapture onDone={onDone} onClose={() => setCapture(false)} />}
     </div>
   );
 }
@@ -103,9 +203,11 @@ export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignu
 export function Signup({
   onDone,
   toLogin,
+  onCapture,
 }: {
   onDone: (u: User, profils: ProfilId[]) => void;
   toLogin: (() => void) | null;
+  onCapture?: (u: User) => void;
 }) {
   const [prenom, setPrenom] = useState('');
   const [email, setEmail] = useState('');
@@ -117,6 +219,7 @@ export function Signup({
   const [erreur, setErreur] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [politique, setPolitique] = useState(false);
+  const [capture, setCapture] = useState(false);
 
   const toggle = (p: ProfilId) => setProfils((ps) => (ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p]));
 
@@ -128,6 +231,7 @@ export function Signup({
     setBusy(true);
     try {
       const u = await signUp({ prenom, email, password, profils, autre });
+      jouer('ouverture');
       await creerEspaces(profils);
       onDone(u, profils);
     } catch (err) {
@@ -236,6 +340,10 @@ export function Signup({
         )}
       </form>
       {politique && <Confidentialite onClose={() => setPolitique(false)} />}
+      <button type="button" className="btn btn-ghost auth-capture" onClick={() => setCapture(true)}>
+        <Icon name="telecharger" size={15} /> Déjà une capsule sur un autre ordinateur ? Charger une capture
+      </button>
+      {capture && onCapture && <ChargerCapture onDone={onCapture} onClose={() => setCapture(false)} />}
     </div>
   );
 }

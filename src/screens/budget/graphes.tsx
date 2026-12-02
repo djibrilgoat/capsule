@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { Fuite, Mois, PointCourbe } from '../../core/budget/calcul';
 import { FAMILLES, nomMarchand, type Famille } from '../../core/budget/categories';
 import { fmtEuros } from '../../lib/format';
@@ -85,7 +85,7 @@ export function CourbeSolde({ points, decouvert, aujourdhui }: { points: PointCo
           </>
         )}
         <path d={`${trace(passe, 0)} L${X(passe.length - 1)},${Y(y0)} L${X(0)},${Y(y0)} Z`} className="bviz-aire" />
-        <path d={trace(passe, 0)} className="bviz-ligne" />
+        <path d={trace(passe, 0)} className="bviz-ligne bviz-trace" pathLength={1} />
         {futur.length > 1 && <path d={trace(futur, passe.length - 1)} className="bviz-ligne bviz-prevision" />}
         {iAuj >= 0 && <circle cx={X(iAuj)} cy={Y(points[iAuj].centimes)} r={4.5} className="bviz-point" />}
         {futur.length > 1 && <circle cx={X(points.length - 1)} cy={Y(fin.centimes)} r={4} className="bviz-point bviz-point-creux" />}
@@ -264,4 +264,29 @@ function barreArrondie(x: number, base: number, l: number, h: number): string {
   const r = Math.min(4, h, l / 2);
   const y = base - h;
   return `M${x},${base} V${y + r} Q${x},${y} ${x + r},${y} H${x + l - r} Q${x + l},${y} ${x + l},${y + r} V${base} Z`;
+}
+
+/** Un montant qui compte jusqu'à sa valeur (une demi-seconde), sauf si le système demande moins de mouvement. */
+export function NombreAnime({ centimes, format = eur }: { centimes: number; format?: (c: number) => string }) {
+  const [affiche, setAffiche] = useState(0);
+  const depart = useRef(0);
+  useEffect(() => {
+    const de = depart.current;
+    depart.current = centimes;
+    if (de === centimes || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      setAffiche(centimes);
+      return;
+    }
+    const t0 = performance.now();
+    let id = 0;
+    const pas = (t: number) => {
+      const k = Math.min(1, (t - t0) / 550);
+      const e = 1 - (1 - k) ** 3;
+      setAffiche(Math.round(de + (centimes - de) * e));
+      if (k < 1) id = requestAnimationFrame(pas);
+    };
+    id = requestAnimationFrame(pas);
+    return () => cancelAnimationFrame(id);
+  }, [centimes]);
+  return <>{format(affiche)}</>;
 }

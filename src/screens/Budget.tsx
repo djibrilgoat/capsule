@@ -8,7 +8,7 @@ import { insert, update } from '../core/repo';
 import { useNoyau } from '../state/noyau';
 import { useUi } from '../state/ui';
 import { Gauge, Menu, MenuItem, PageHead } from '../ui/kit';
-import { BarreFamilles, CourbeSolde, eur, eurRond, ListeFuites, MoisBarres } from './budget/graphes';
+import { BarreFamilles, CourbeSolde, eur, eurRond, ListeFuites, MoisBarres, NombreAnime } from './budget/graphes';
 import { Assistant, Comptes, Importer, ModifierOperation, PointerSolde, Recurrences, Ticket } from './budget/modales';
 
 type ModaleBudget = null | 'solde' | 'ticket' | 'rentree' | 'import' | 'assistant' | 'recurrences' | 'comptes';
@@ -225,7 +225,7 @@ export function Budget() {
               <p id="t-jour" className="kicker">
                 Aujourd’hui, tu peux dépenser
               </p>
-              <p className="chiffre-jour num">{eur(Math.max(0, r.resteAujourdhui))}</p>
+              <p className="chiffre-jour num"><NombreAnime centimes={Math.max(0, r.resteAujourdhui)} /></p>
               {r.depenseAujourdhui > 0 && (
                 <>
                   <Gauge pct={Math.min(100, Math.round((r.depenseAujourdhui / Math.max(1, r.parJour)) * 100))} size="sm" label="Dépensé aujourd’hui" />
@@ -247,7 +247,7 @@ export function Budget() {
               </p>
               {r.parJourSecurite > 0 ? (
                 <>
-                  <p className="chiffre-jour num">{eur(r.parJourSecurite)}</p>
+                  <p className="chiffre-jour num"><NombreAnime centimes={r.parJourSecurite} /></p>
                   <p>
                     par jour maximum jusqu’à la paie : c’est la limite pour rester dans ton découvert autorisé, sans frais d’incident. Pour finir à {eurRond(r.vise)}, il
                     manquerait <b className="num">{eurRond(r.manque)}</b>.
@@ -282,7 +282,7 @@ export function Budget() {
         <section className="card budget-faits" aria-label="Où tu en es">
           <div>
             <p className="kicker">Tes comptes aujourd’hui</p>
-            <p className="budget-fait num">{r.soldeTotal === null ? '—' : eur(r.soldeTotal)}</p>
+            <p className="budget-fait num">{r.soldeTotal === null ? '—' : <NombreAnime centimes={r.soldeTotal} />}</p>
             <p className="tiny muted">
               {budget.comptes
                 .map((c) => {

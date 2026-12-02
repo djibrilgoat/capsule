@@ -1,3 +1,4 @@
+import { jouer, type Son } from '../lib/sons';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { Theme } from '../core/models';
 import { insert, update } from '../core/repo';
@@ -16,6 +17,8 @@ export interface Toast {
   /** Compte à rebours affiché (secondes), pour l'annulation. */
   duree?: number;
   onExpire?: () => void;
+  /** Son joué à l'apparition (pop par défaut, null = silence). */
+  son?: Son | null;
 }
 
 interface Minuteur {
@@ -186,6 +189,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
     (t: Omit<Toast, 'id'>) => {
       const id = idRef.current++;
       setToasts((ts) => [...ts, { ...t, id }]);
+      if (t.son !== null) jouer(t.son ?? 'pop');
       const ms = (t.duree ?? 4) * 1000;
       setTimeout(() => fermerToast(id, true), ms);
       return id;

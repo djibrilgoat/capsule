@@ -1,3 +1,4 @@
+import { jouer } from '../lib/sons';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../brand/icons';
 import { initiales } from '../lib/format';
@@ -23,6 +24,7 @@ export function Modal({
   wide?: boolean;
 }) {
   useOverlay(true);
+  useEffect(() => jouer('ouvrir'), []);
   const ref = useRef<HTMLDivElement>(null);
   const id = useId();
   useEffect(() => {
@@ -287,6 +289,9 @@ export function PageHead({ kicker, titre, children }: { kicker: string; titre: s
 }
 
 export function Field({ label, children, hint, error }: { label: string; children: ReactNode; hint?: string; error?: string | null }) {
+  useEffect(() => {
+    if (error) jouer('erreur');
+  }, [error]);
   return (
     <label className="field">
       {label}

@@ -108,6 +108,34 @@ export async function signIn(email: string, password: string): Promise<User> {
   return user;
 }
 
+/**
+ * Installe sur cet ordinateur un profil venu d'ailleurs (une capture) : même identifiant,
+ * même mot de passe. « remplir » recopie ses données dans la base neuve.
+ */
+export async function installerProfil(profil: Omit<ProfilLocal, 'dbName' | 'created_at'>, key: string, remplir: () => Promise<void>): Promise<User> {
+  const profils = readProfils();
+  if (profils.some((p) => p.email === profil.email || p.id === profil.id)) {
+    throw new AuthError('Cette capsule est déjà sur cet ordinateur : connecte-toi avec ton e-mail et ton mot de passe.');
+  }
+  const complet: ProfilLocal = { ...profil, dbName: `capsule-${profil.id.slice(0, 8)}`, created_at: nowIso() };
+  resetColumnsCache();
+  await openDb(complet.dbName, key);
+  setRepoUser(complet.id);
+  try {
+    await remplir();
+    const user = await get('users', complet.id);
+    if (!user) throw new AuthError('Cette capture ne contient pas de profil.');
+    writeProfils([...profils, complet]);
+    localStorage.setItem('capsule.dernierEmail', complet.email);
+    currentUser = user;
+    return user;
+  } catch (e) {
+    setRepoUser(null);
+    await deleteDb(complet.dbName).catch(() => undefined);
+    throw e;
+  }
+}
+
 /** Verrouille Capsule : la base est refermée, la clé oubliée. */
 export async function signOut(): Promise<void> {
   currentUser = null;

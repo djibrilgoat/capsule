@@ -1,3 +1,4 @@
+import { jouer } from './lib/sons';
 import { useCallback, useEffect, useState } from 'react';
 import { listProfils, signOut } from './core/auth';
 import type { ProfilId, User } from './core/models';
@@ -28,6 +29,7 @@ export function App() {
 
   const verrouiller = useCallback(() => {
     void closeAllAppViews();
+    jouer('fermer');
     void signOut().then(() => setPhase(listProfils().length ? { k: 'login' } : { k: 'signup' }));
   }, []);
 
@@ -37,6 +39,7 @@ export function App() {
       <Signup
         onDone={(user, profils) => setPhase({ k: 'onboarding', user, profils })}
         toLogin={listProfils().length ? () => setPhase({ k: 'login' }) : null}
+        onCapture={(user) => setPhase({ k: 'pret', user })}
       />
     );
   if (phase.k === 'onboarding') return <Onboarding user={phase.user} profils={phase.profils} onDone={() => setPhase({ k: 'pret', user: phase.user })} />;

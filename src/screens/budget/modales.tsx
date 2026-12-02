@@ -163,7 +163,7 @@ export function Ticket({ onClose, sensInitial = 'depense' }: { onClose: () => vo
     const categorie: Categorie = estPaie ? 'salaire' : autre;
     await ajouterRentree(Math.abs(v), categorie, estPaie && paie?.compte_id ? paie.compte_id : compteId);
     await recharger();
-    toast({ message: estPaie ? `Paie de ${eur(Math.abs(v))} notée. Ton mois est lancé.` : `${eur(Math.abs(v))} reçus, c’est noté.` });
+    toast({ message: estPaie ? `Paie de ${eur(Math.abs(v))} notée. Ton mois est lancé.` : `${eur(Math.abs(v))} reçus, c’est noté.`, son: 'piece' });
     onClose();
   }
 

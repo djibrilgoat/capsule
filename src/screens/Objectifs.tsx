@@ -1,3 +1,4 @@
+import { jouer } from '../lib/sons';
 import { useState } from 'react';
 import { Icon } from '../brand/icons';
 import type { Jalon, Objectif, ObjectifMode, RegleSource } from '../core/models';
@@ -168,6 +169,7 @@ function Manuel({ o }: { o: Objectif }) {
 function Jalons({ o }: { o: Objectif }) {
   const { recharger } = useNoyau();
   const toggle = async (j: Jalon) => {
+    if (!j.fait) jouer(o.jalons.filter((x) => x.fait).length + 1 === o.jalons.length ? 'succes' : 'tick');
     await update('objectifs', o.id, { jalons: o.jalons.map((x) => (x.id === j.id ? { ...x, fait: !x.fait } : x)) });
     await recharger();
   };

@@ -1,3 +1,4 @@
+import { jouer } from '../lib/sons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { synchroniserProjet } from '../core/connecteurs';
@@ -142,6 +143,7 @@ export function Constellation() {
 
   async function changerEtape(i: number) {
     if (!projet) return;
+    if (i > projet.etape_courante) jouer('succes');
     await update('projets', projet.id, { etape_courante: i });
     await insert('activites', { date: new Date().toISOString(), type: 'etape', texte: `Étape « ${projet.etapes[i]} »`, source: 'manuel', projet_id: projet.id });
     await recharger();
