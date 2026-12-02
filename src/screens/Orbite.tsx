@@ -1,3 +1,4 @@
+import { PlanDuJour } from './taches/PlanDuJour';
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { estVisio } from '../core/catalogue';
@@ -55,6 +56,8 @@ export function Orbite() {
         </h1>
       </div>
 
+      <PlanDuJour />
+
       <BriefingCard briefings={briefings} />
 
       {projets.length === 0 && <Exemple />}
@@ -63,7 +66,7 @@ export function Orbite() {
         <section className="card card-col" aria-labelledby="t-agenda" style={{ gap: 4 }}>
           <div className="card-head">
             <h2 id="t-agenda" className="kicker">
-              {periode === 'jour' ? 'Aujourd’hui' : '7 prochains jours'}
+              {periode === 'jour' ? 'Agenda du jour' : 'Agenda des 7 jours'}
             </h2>
             <div className="inline" style={{ gap: 6 }}>
               <div className="segmented" role="group" aria-label="Période">

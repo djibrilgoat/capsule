@@ -22,11 +22,11 @@ export const SERVEUR_PARTAGE = 'https://capsule-desktop.pages.dev';
 export const INTERVALLE_PARTAGE = 30_000;
 
 /** Ordre d'écriture : les éléments référencés passent avant ceux qui les citent. */
-export const TABLES_PARTAGEES = ['projets', 'personnes', 'liens', 'projet_personnes', 'echeances', 'documents', 'activites'] as const;
+export const TABLES_PARTAGEES = ['projets', 'personnes', 'liens', 'projet_personnes', 'echeances', 'documents', 'activites', 'taches'] as const;
 export type TablePartagee = (typeof TABLES_PARTAGEES)[number];
 /** Ce qu'on peut garder privé dans une Constellation partagée (le projet lui-même est toujours partagé). */
-export const TABLES_EXCLUABLES: readonly TablePartagee[] = ['liens', 'projet_personnes', 'echeances', 'documents', 'activites'];
-const ENFANTS: readonly TablePartagee[] = ['liens', 'projet_personnes', 'echeances', 'documents', 'activites'];
+export const TABLES_EXCLUABLES: readonly TablePartagee[] = ['liens', 'projet_personnes', 'echeances', 'documents', 'activites', 'taches'];
+const ENFANTS: readonly TablePartagee[] = ['liens', 'projet_personnes', 'echeances', 'documents', 'activites', 'taches'];
 
 /** Colonnes propres à chaque ordinateur : jamais envoyées, jamais écrasées. */
 const TOUJOURS_LOCAUX = ['user_id', 'partage_de', 'partage_exclu'];

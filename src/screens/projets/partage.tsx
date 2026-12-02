@@ -26,9 +26,15 @@ interface Element {
 
 /** Tout ce qui est relié au projet, tel que le partage l'enverra. */
 function useElements(projet: Projet) {
-  const { echeances, liens, documents, personnes, projetPersonnes, activites } = useNoyau();
+  const { echeances, liens, documents, personnes, projetPersonnes, activites, taches } = useNoyau();
   return useMemo(() => {
     const groupes: { titre: string; elements: Element[] }[] = [
+      {
+        titre: 'Tâches',
+        elements: taches
+          .filter((t) => t.projet_id === projet.id)
+          .map((t) => ({ table: 'taches', id: t.id, titre: t.titre, detail: t.fait ? 'faite' : 'à faire', ligne: t })),
+      },
       {
         titre: 'Échéances',
         elements: echeances
@@ -70,7 +76,7 @@ function useElements(projet: Projet) {
       },
     ];
     return groupes.filter((g) => g.elements.length);
-  }, [echeances, liens, documents, personnes, projetPersonnes, activites, projet.id]);
+  }, [echeances, liens, documents, personnes, projetPersonnes, activites, taches, projet.id]);
 }
 
 function ListeElements({ projet, partage }: { projet: Projet; partage: Partage | undefined }) {

@@ -1,3 +1,4 @@
+import { CarteTaches } from './taches/Taches';
 import { jouer } from '../lib/sons';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../brand/icons';
@@ -364,6 +365,8 @@ export function Constellation() {
           </button>
         </div>
       )}
+
+      <CarteTaches projetId={projet.id} />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))', gap: 20 }}>
         <section className="card" aria-labelledby="t-const">

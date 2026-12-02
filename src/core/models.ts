@@ -272,6 +272,18 @@ export interface BudgetRecurrence extends Commun {
   actif: number;
 }
 
+/** Une tâche : une case à cocher, dans un projet ou toute seule. Dates en AAAA-MM-JJ, durée en minutes. */
+export interface Tache extends Commun, Partageable {
+  titre: string;
+  projet_id: string | null;
+  fait: number;
+  fait_le: string | null;
+  echeance: string | null;
+  duree: number;
+  ordre: number;
+  reporte_au: string | null;
+}
+
 /** Tables du Noyau et leurs colonnes JSON / booléennes. */
 export const TABLES = {
   users: { json: ['profils'] },
@@ -294,6 +306,7 @@ export const TABLES = {
   budget_operations: { json: [] },
   budget_soldes: { json: [] },
   budget_recurrences: { json: [] },
+  taches: { json: [] },
 } as const;
 
 export type Table = keyof typeof TABLES;
@@ -319,6 +332,7 @@ export interface TableMap {
   budget_operations: BudgetOperation;
   budget_soldes: BudgetSolde;
   budget_recurrences: BudgetRecurrence;
+  taches: Tache;
 }
 
 /** Champs saisissables : tout sauf les champs communs. */

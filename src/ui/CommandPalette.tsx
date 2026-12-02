@@ -2,6 +2,7 @@ import { vueInterne } from '../core/catalogue';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { GROUPES, rechercher, type Resultat } from '../core/recherche';
+import { ajouterTache } from '../core/taches';
 import { useNoyau } from '../state/noyau';
 import { useOverlay, useUi, type Vue } from '../state/ui';
 
@@ -15,7 +16,7 @@ export function CommandPalette() {
 function Palette({ onClose }: { onClose: () => void }) {
   useOverlay(true);
   const n = useNoyau();
-  const { aller, accueil, ouvrirApp } = useUi();
+  const { aller, accueil, ouvrirApp, toast } = useUi();
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const input = useRef<HTMLInputElement>(null);
@@ -43,6 +44,16 @@ function Palette({ onClose }: { onClose: () => void }) {
   useEffect(() => {
     liste.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   }, [sel]);
+
+  // « tâche : appeler la CAF » ajoute une tâche hors projet, sans quitter ce qu'on fait.
+  const tacheRapide = q.match(/^\s*t[âa]che\s*:\s*(.+)$/i)?.[1]?.trim() ?? null;
+  async function ajouterTacheRapide() {
+    if (!tacheRapide) return;
+    await ajouterTache(tacheRapide, null);
+    await n.recharger();
+    toast({ message: `Tâche ajoutée : « ${tacheRapide} ». Elle arrive dans ton plan du jour.` });
+    onClose();
+  }
 
   function choisir(r: Resultat) {
     onClose();
@@ -99,7 +110,7 @@ function Palette({ onClose }: { onClose: () => void }) {
             ref={input}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Rechercher une app, un projet, une personne, une échéance…"
+            placeholder="Rechercher… ou « tâche : appeler la CAF » pour en ajouter une"
             role="combobox"
             aria-expanded="true"
             aria-controls="palette-liste"
@@ -111,6 +122,9 @@ function Palette({ onClose }: { onClose: () => void }) {
               } else if (e.key === 'ArrowUp') {
                 e.preventDefault();
                 setSel((s) => Math.max(0, s - 1));
+              } else if (e.key === 'Enter' && tacheRapide) {
+                e.preventDefault();
+                void ajouterTacheRapide();
               } else if (e.key === 'Enter' && res[sel]) {
                 e.preventDefault();
                 choisir(res[sel]);
@@ -123,6 +137,13 @@ function Palette({ onClose }: { onClose: () => void }) {
           <kbd className="kbd-key">Échap</kbd>
         </div>
         <div className="palette-list" id="palette-liste" role="listbox" ref={liste}>
+          {tacheRapide && (
+            <button className="palette-item" onClick={() => void ajouterTacheRapide()}>
+              <Icon name="plus" size={18} />
+              <span className="grow">Ajouter la tâche « {tacheRapide} »</span>
+              <kbd className="kbd-key">Entrée</kbd>
+            </button>
+          )}
           {res.map((r, i) => {
             const groupe = GROUPES[r.genre];
             const titre = groupe !== dernierGroupe ? groupe : null;

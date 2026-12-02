@@ -5,7 +5,7 @@ export default {
   siteUrl: (process.env.SITE_URL || 'https://capsule-desktop.pages.dev').replace(/\/+$/, ''),
 
   // Version affichée à côté du bouton. À mettre à jour à chaque Release.
-  version: '0.8.0',
+  version: '0.9.0',
 
   // Liens stables : le workflow release.yml publie toujours ces deux noms de fichiers.
   telechargements: {

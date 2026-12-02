@@ -19,6 +19,7 @@ import type {
   MinuteurSession,
   Objectif,
   Partage,
+  Tache,
   ObjectifProjet,
   Personne,
   Projet,
@@ -46,6 +47,7 @@ export interface Donnees {
   briefings: Briefing[];
   partages: Partage[];
   budget: DonneesBudget;
+  taches: Tache[];
   budgetReglages: ReglagesBudget;
 }
 
@@ -60,7 +62,7 @@ interface NoyauValue extends Donnees {
 const Ctx = createContext<NoyauValue | null>(null);
 
 async function charger(userId: string): Promise<Donnees> {
-  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages] =
+  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches] =
     await Promise.all([
       get('users', userId),
       list('espaces', '', [], 'ordre ASC, created_at ASC'),
@@ -79,9 +81,10 @@ async function charger(userId: string): Promise<Donnees> {
       list('partages'),
       chargerBudget(),
       lireReglages().catch(() => REGLAGES_DEFAUT),
+      list('taches', '', [], 'fait ASC, ordre ASC, created_at ASC'),
     ]);
   if (!user) throw new Error('Profil introuvable.');
-  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages };
+  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches };
 }
 
 export function NoyauProvider({ user, children }: { user: User; children: ReactNode }) {

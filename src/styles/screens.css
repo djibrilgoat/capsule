@@ -1244,7 +1244,7 @@ html.mac .topbar {
 @keyframes rebond { 0% { transform: scale(1); } 40% { transform: scale(1.06); } 100% { transform: scale(1); } }
 
 /* Les cartes d'une page arrivent l'une après l'autre. */
-.vue-entree .page > * { animation: apparait 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.vue-entree .page > * { animation: apparait 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .vue-entree .page > :nth-child(2) { animation-delay: 40ms; }
 .vue-entree .page > :nth-child(3) { animation-delay: 80ms; }
 .vue-entree .page > :nth-child(4) { animation-delay: 120ms; }
@@ -1252,7 +1252,7 @@ html.mac .topbar {
 .vue-entree .page > :nth-child(n + 6) { animation-delay: 200ms; }
 
 /* Les tuiles de l'accueil aussi, et elles se soulèvent au survol. */
-.tiles > * { animation: apparait 300ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.tiles > * { animation: apparait 300ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 .tiles > :nth-child(2) { animation-delay: 20ms; }
 .tiles > :nth-child(3) { animation-delay: 40ms; }
 .tiles > :nth-child(4) { animation-delay: 60ms; }
@@ -1264,8 +1264,8 @@ html.mac .topbar {
 .tile:active .tile-icon { transform: translateY(0) scale(0.96); }
 
 /* Les jauges se remplissent à l'arrivée. */
-.gauge > span { transform-origin: left center; animation: remplit 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.bviz-barre span { transform-origin: left center; animation: remplit 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.gauge > span { transform-origin: left center; animation: remplit 700ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.bviz-barre span { transform-origin: left center; animation: remplit 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 
 /* La courbe du solde se dessine. */
 .bviz-trace { stroke-dasharray: 1; animation: dessine 900ms cubic-bezier(0.4, 0, 0.2, 1) both; }
@@ -1277,3 +1277,48 @@ html.mac .topbar {
 /* Le chiffre du jour respire quand il change. */
 .chiffre-jour.change { animation: rebond 420ms ease; }
 .auth-capture { position: absolute; bottom: 22px; left: 50%; transform: translateX(-50%); color: #9ba19d; z-index: 2; }
+
+/* ——— Tâches et plan du jour ——— */
+.taches, .blocs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tache { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); min-height: 40px; }
+.taches .tache:first-child { border-top: 0; }
+.tache input[type='checkbox'], .bloc input[type='checkbox'] { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; accent-color: var(--vert); cursor: pointer; }
+.tache-titre { min-width: 0; overflow-wrap: anywhere; transition: color 200ms ease; }
+.tache.faite .tache-titre { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+.tache.faite input { animation: coche 280ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.tache-chip {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.tache-chip:hover { border-color: var(--line-strong); color: var(--ink); }
+.tache-chip.date { color: var(--ink); }
+.tache-suppr { opacity: 0; transition: opacity 120ms ease; }
+.tache:hover .tache-suppr, .tache-suppr:focus-visible { opacity: 1; }
+.tache-edition, .tache-date { height: 32px; padding: 0 10px; font-size: 14px; }
+.tache-date { width: 150px; }
+.tache-ajout { display: flex; align-items: center; gap: 10px; color: var(--muted); padding: 8px 0 2px; }
+.tache-ajout input { border: 0; background: transparent; color: var(--ink); font: inherit; outline: none; padding: 4px 0; border-bottom: 1px dashed var(--line); }
+.tache-ajout input:focus { border-bottom-color: var(--vt); }
+
+.plan-jour { border-color: color-mix(in srgb, var(--vt) 45%, var(--line)); gap: 10px; }
+.plan-alertes { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--alerte) 10%, transparent); color: var(--ink); }
+.plan-alertes svg { color: var(--alerte); vertical-align: -2px; }
+.bloc { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.blocs .bloc:first-child { border-top: 0; }
+.bloc-heure { width: 92px; flex: 0 0 92px; font-weight: 600; display: flex; flex-direction: column; line-height: 1.25; }
+.bloc-titre { display: flex; flex-direction: column; gap: 2px; min-width: 160px; }
+.bloc-projet { align-self: flex-start; padding: 0; color: var(--muted); }
+.bloc-actions { display: flex; align-items: center; gap: 6px; }
+.semaine { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.semaine-jour { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+.semaine-jour .bloc { gap: 8px; }
+.semaine-jour .bloc-heure { width: auto; flex: 0 0 auto; font-size: 13px; }
+.select-petit { height: 32px; padding: 0 28px 0 12px; width: auto; min-width: 72px; }
