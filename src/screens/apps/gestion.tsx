@@ -240,7 +240,8 @@ export function ConnecterApp({ app, connecteurId, onClose }: { app: App; connect
 
   async function connecter() {
     setErreur(null);
-    for (const ch of c.champs) if (ch.requis && !vals[ch.id]?.trim()) return setErreur(`Renseigne « ${ch.label} ».`);
+    // Déjà connectée : un secret laissé vide garde sa valeur actuelle.
+    for (const ch of c.champs) if (ch.requis && !vals[ch.id]?.trim() && !(ch.type === 'secret' && app.type === 'connectee')) return setErreur(`Renseigne « ${ch.label} ».`);
     setBusy(true);
     const config: Record<string, string> = {};
     for (const ch of c.champs) {
@@ -302,7 +303,7 @@ export function ConnecterApp({ app, connecteurId, onClose }: { app: App; connect
           )}
         </Field>
       ))}
-      <p className="small muted">Les jetons et adresses secrètes sont rangés dans le {lieuSecrets()}, jamais en clair.</p>
+      <p className="small muted">Les jetons et adresses secrètes sont rangés dans {lieuSecrets()}, jamais en clair.</p>
       {erreur && (
         <p className="field-error" role="alert">
           {erreur}

@@ -37,4 +37,4 @@ export async function deleteAppSecrets(appId: string, champs: string[]): Promise
 }
 
 export const lieuSecrets = () =>
-  isTauri ? 'trousseau du système' : 'base locale chiffrée (mode navigateur)';
+  isTauri ? 'le trousseau du système' : 'la base locale chiffrée (mode navigateur)';

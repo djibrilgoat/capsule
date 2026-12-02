@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { parseCsv, parseDateFr, parseMontant, statutDepuis } from './csvFactures';
 import { repoDepuis } from './github';
-import { deviner, expand, parseIcal } from './ical';
+import { adressesIcal, deviner, expand, ical, parseIcal } from './ical';
+import type { ContexteSynchro } from './types';
 import { pageDepuis } from './notion';
 import { trouverProjet } from './types';
 import type { Projet } from '../models';
@@ -84,5 +85,40 @@ describe('Identifiants externes', () => {
     expect(trouverProjet('Appel client — Boulangerie Martin', projets)?.id).toBe('Site Boulangerie Martin');
     expect(trouverProjet('RDV directeur de mémoire', projets)?.id).toBe('Mémoire');
     expect(trouverProjet('Dentiste', projets)).toBeNull();
+  });
+});
+
+describe('Agenda iCal : plusieurs agendas', () => {
+  const agenda = (uid: string, titre: string) =>
+    ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', `UID:${uid}`, `SUMMARY:${titre}`, 'DTSTART;TZID=Europe/Paris:20261204T080000', 'DTEND;TZID=Europe/Paris:20261204T100000', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+
+  it('lit les adresses, sans doublon ni texte parasite', () => {
+    expect(adressesIcal('webcal://a.fr/x.ics', ' https://b.fr/cours.ics, https://a.fr/x.ics\nrien')).toEqual(['https://a.fr/x.ics', 'https://b.fr/cours.ics']);
+  });
+
+  it('réunit l’agenda principal et l’agenda de cours', async () => {
+    const pages: Record<string, string> = { 'https://a.fr/perso.ics': agenda('p1', 'Dentiste'), 'https://b.fr/cours.ics': agenda('c1', 'TD de droit') };
+    const ctx = {
+      config: {},
+      secret: async (c: string) => (c === 'url' ? 'https://a.fr/perso.ics' : c === 'autres' ? 'https://b.fr/cours.ics' : null),
+      projets: [],
+      fetch: async (u: string) => (pages[u] ? new Response(pages[u]) : new Response('', { status: 404 })),
+      now: new Date(2026, 11, 3, 12),
+    } as unknown as ContexteSynchro;
+    const r = await ical.synchroniser(ctx);
+    expect(r.echeances?.map((e) => e.titre).sort()).toEqual(['Dentiste', 'TD de droit']);
+    expect(r.echeances?.find((e) => e.titre === 'TD de droit')?.type).toBe('cours');
+    expect(r.message).toContain('2 agendas');
+  });
+
+  it('dit quel agenda ne répond pas', async () => {
+    const ctx = {
+      config: {},
+      secret: async (c: string) => (c === 'url' ? 'https://a.fr/perso.ics' : 'https://b.fr/perdu.ics'),
+      projets: [],
+      fetch: async (u: string) => (u.includes('perso') ? new Response(agenda('p1', 'Dentiste')) : new Response('', { status: 404 })),
+      now: new Date(2026, 11, 3, 12),
+    } as unknown as ContexteSynchro;
+    await expect(ical.synchroniser(ctx)).rejects.toThrow('L’agenda n°2 a répondu 404');
   });
 });

@@ -184,6 +184,13 @@ export const ical: Connecteur = {
       requis: true,
     },
     {
+      id: 'autres',
+      label: 'Autres agendas (facultatif)',
+      type: 'secret',
+      placeholder: 'https://…/cours.ics  https://…/job.ics',
+      aide: 'Un agenda ajouté dans Google Agenda « à partir d’une URL » (cours, planning du job) n’est pas dans ton adresse iCal secrète : colle ici son adresse d’origine. Plusieurs adresses : sépare-les par un espace.',
+    },
+    {
       id: 'espace',
       label: 'Espace de cet agenda',
       type: 'espace',
@@ -191,27 +198,24 @@ export const ical: Connecteur = {
     },
   ],
   async synchroniser(ctx) {
-    const raw = (await ctx.secret('url'))?.trim();
-    if (!raw) throw new ConnecteurError('Adresse iCal manquante.');
-    const url = raw.replace(/^webcal:\/\//i, 'https://');
-    let res: Response;
-    try {
-      res = await ctx.fetch(url, { method: 'GET' });
-    } catch {
-      throw new ConnecteurError('Agenda injoignable. Vérifie la connexion ou l’adresse.');
-    }
-    if (!res.ok) throw new ConnecteurError(`L’agenda a répondu ${res.status}. L’adresse est peut-être expirée.`);
-    const text = await res.text();
-    if (!text.includes('BEGIN:VCALENDAR')) throw new ConnecteurError('Cette adresse ne renvoie pas un agenda iCal.');
+    const principale = (await ctx.secret('url'))?.trim();
+    if (!principale) throw new ConnecteurError('Adresse iCal manquante.');
+    const adresses = adressesIcal(principale, (await ctx.secret('autres')) ?? '');
+    const textes: string[] = [];
+    for (const [i, url] of adresses.entries()) textes.push(await lireAgenda(ctx, url, adresses.length > 1 ? i + 1 : 0));
     const from = addDays(ctx.now, -14);
     const to = addDays(ctx.now, 90);
     const echeances: EcheanceExterne[] = [];
-    for (const ev of parseIcal(text)) {
+    const vus = new Set<string>();
+    for (const ev of textes.flatMap(parseIcal)) {
       if (ev.status === 'CANCELLED') continue;
       const projet = trouverProjet(`${ev.summary} ${ev.description ?? ''}`, ctx.projets);
       for (const occ of expand(ev, from, to)) {
+        const externe_id = `${ev.uid}@${occ.start.getTime()}`;
+        if (vus.has(externe_id)) continue; // le même événement dans deux agendas
+        vus.add(externe_id);
         echeances.push({
-          externe_id: `${ev.uid}@${occ.start.getTime()}`,
+          externe_id,
           titre: ev.summary,
           debut: occ.start.toISOString(),
           fin: occ.end?.toISOString() ?? null,
@@ -227,7 +231,29 @@ export const ical: Connecteur = {
     return {
       fenetre: { debut: from.toISOString(), fin: to.toISOString() },
       echeances,
-      message: `${echeances.length} événement${echeances.length > 1 ? 's' : ''} sur 3 mois`,
+      message: `${echeances.length} événement${echeances.length > 1 ? 's' : ''} sur 3 mois${adresses.length > 1 ? `, ${adresses.length} agendas` : ''}`,
     };
   },
 };
+
+/** L'adresse principale puis les autres (séparées par des espaces, virgules ou retours à la ligne), sans doublon. */
+export function adressesIcal(principale: string, autres: string): string[] {
+  const toutes = [principale, ...autres.split(/[\s,;]+/)]
+    .map((u) => u.trim().replace(/^webcal:\/\//i, 'https://'))
+    .filter((u) => /^https?:\/\//i.test(u));
+  return [...new Set(toutes)];
+}
+
+async function lireAgenda(ctx: { fetch: (url: string, init?: RequestInit) => Promise<Response> }, url: string, n: number): Promise<string> {
+  const qui = n ? `L’agenda n°${n}` : 'L’agenda';
+  let res: Response;
+  try {
+    res = await ctx.fetch(url, { method: 'GET' });
+  } catch {
+    throw new ConnecteurError(`${qui} est injoignable. Vérifie la connexion ou l’adresse.`);
+  }
+  if (!res.ok) throw new ConnecteurError(`${qui} a répondu ${res.status}. L’adresse est peut-être expirée.`);
+  const text = await res.text();
+  if (!text.includes('BEGIN:VCALENDAR')) throw new ConnecteurError(`${qui} : cette adresse ne renvoie pas un agenda iCal.`);
+  return text;
+}
