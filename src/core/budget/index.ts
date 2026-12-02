@@ -153,10 +153,20 @@ export async function importerReleve(r: ReleveLu, compteId?: string): Promise<Re
       `DELETE FROM budget_operations WHERE user_id = ? AND compte_id = ? AND source = 'ecart' AND date >= ? AND date <= ?`,
       [userId(), compte.id, r.debut, r.fin],
     );
-    const tickets = await list('budget_operations', "source = 'ticket' AND date >= ? AND date <= ?", [jourPlus(r.debut, -3), jourPlus(r.fin, 3)]);
-    const lues = r.operations;
+    const tickets = await list('budget_operations', "source = 'ticket' AND date >= ? AND date <= ?", [jourPlus(r.debut, -7), jourPlus(r.fin, 7)]);
+    const lues = r.operations.map((o) => {
+      const marchand = cleMarchand(nettoyerLibelle(o.libelle));
+      return { ...o, marchand, categorie: categoriser(o.libelle, o.centimes, reglages.regles, marchand) };
+    });
+    const ecartJours = (a: string, b: string) => Math.abs(new Date(a).getTime() - new Date(b).getTime()) / 86_400_000;
     for (const t of tickets) {
-      if (lues.some((o) => o.centimes === t.centimes && Math.abs(new Date(o.date).getTime() - new Date(t.date).getTime()) <= 3 * 86_400_000)) {
+      // Même montant à 3 jours près ; ou, pour une paie notée à la main, la vraie paie du même employeur à 7 jours près.
+      const meme = lues.some(
+        (o) =>
+          (o.centimes === t.centimes && ecartJours(o.date, t.date) <= 3) ||
+          (t.centimes > 0 && o.centimes > 0 && (o.marchand === t.marchand || o.categorie === t.categorie) && ecartJours(o.date, t.date) <= 7),
+      );
+      if (meme) {
         await db().execute('DELETE FROM budget_operations WHERE id = ?', [t.id]);
       }
     }
@@ -238,6 +248,30 @@ export async function ajouterTicket(centimes: number, categorie: Categorie, comp
     centimes: -Math.abs(centimes),
     libelle,
     marchand: note?.trim() ? cleMarchand(note) : `TICKET ${categorie.toUpperCase()}`,
+    categorie,
+    categorie_fixee: 1,
+    source: 'ticket',
+    externe_id: null,
+    interne: 0,
+  });
+}
+
+/**
+ * Une rentrée notée à la main (paie, aide, argent reçu). Si elle correspond à une rentrée attendue,
+ * elle prend son commerçant : Capsule sait alors que la paie est arrivée, et le relevé la remplacera.
+ */
+export async function ajouterRentree(centimes: number, categorie: Categorie, compteId: string): Promise<BudgetOperation> {
+  const attendue = (await list('budget_recurrences', 'actif = 1 AND centimes > 0 AND categorie = ?', [categorie])).sort((a, b) => b.paie - a.paie)[0];
+  // Première paie notée : Capsule la retient pour les mois suivants (le 1er, modifiable dans « Rentrées et charges »).
+  if (categorie === 'salaire' && !attendue && !(await list('budget_recurrences', 'actif = 1 AND paie = 1')).length) {
+    await enregistrerRecurrence({ nom: 'Paie', centimes: Math.abs(centimes), jour: 1, categorie: 'salaire', compte_id: compteId, marchand: null, paie: 1 });
+  }
+  return insert('budget_operations', {
+    compte_id: compteId,
+    date: aujourdhui(),
+    centimes: Math.abs(centimes),
+    libelle: attendue?.nom ?? labelCategorie(categorie),
+    marchand: attendue?.marchand ?? `TICKET ${categorie.toUpperCase()}`,
     categorie,
     categorie_fixee: 1,
     source: 'ticket',

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { toutEffacer, ecrireReglages } from '../core/budget';
-import { courbe, estEnveloppe, fuites, jourDe, jourPlus, parFamille, parMois, resumer, soldeCompte } from '../core/budget/calcul';
+import { courbe, estEnveloppe, fuites, jourDe, jourPlus, paieADemander, parFamille, parMois, resumer, soldeCompte } from '../core/budget/calcul';
 import { CATEGORIES, labelCategorie, nomMarchand, type Categorie } from '../core/budget/categories';
 import type { BudgetOperation } from '../core/models';
 import { insert, update } from '../core/repo';
@@ -11,9 +11,11 @@ import { Gauge, Menu, MenuItem, PageHead } from '../ui/kit';
 import { BarreFamilles, CourbeSolde, eur, eurRond, ListeFuites, MoisBarres } from './budget/graphes';
 import { Assistant, Comptes, Importer, ModifierOperation, PointerSolde, Recurrences, Ticket } from './budget/modales';
 
-type ModaleBudget = null | 'solde' | 'ticket' | 'import' | 'assistant' | 'recurrences' | 'comptes';
+type ModaleBudget = null | 'solde' | 'ticket' | 'rentree' | 'import' | 'assistant' | 'recurrences' | 'comptes';
 
 const dateLongue = (j: string) => new Date(`${j}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+/** « 1er décembre », « 7 décembre ». */
+const jourMois = (j: string) => { const d = new Date(`${j}T12:00:00`); return `${d.getDate() === 1 ? '1er' : d.getDate()} ${d.toLocaleDateString('fr-FR', { month: 'long' })}`; };
 const dateCourte = (j: string) => new Date(`${j}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '');
 
 /** Budget : un seul chiffre à retenir, ce que tu peux dépenser aujourd'hui. Le reste explique ce chiffre. */
@@ -31,6 +33,14 @@ export function Budget() {
   const lesFuites = useMemo(() => fuites(budget, jour), [budget, jour]);
   const mois = useMemo(() => parMois(budget), [budget]);
   const objectif = objectifs.find((o) => o.id === budgetReglages.objectifId);
+  const paieAttendue = useMemo(() => paieADemander(budget, jour), [budget, jour]);
+  const [pasEncore, setPasEncore] = useState(() => {
+    try {
+      return localStorage.getItem('capsule.budget.pasEncore') === jour;
+    } catch {
+      return false;
+    }
+  });
 
   // L'objectif « Sortir du découvert » avance tout seul avec le solde.
   useEffect(() => {
@@ -45,6 +55,7 @@ export function Budget() {
     <>
       {modale === 'solde' && <PointerSolde onClose={fermer} />}
       {modale === 'ticket' && <Ticket onClose={fermer} />}
+      {modale === 'rentree' && <Ticket onClose={fermer} sensInitial="rentree" />}
       {modale === 'import' && <Importer onClose={fermer} onFini={() => !budgetReglages.pret && setModale('assistant')} />}
       {modale === 'assistant' && <Assistant onClose={fermer} />}
       {modale === 'recurrences' && <Recurrences onClose={fermer} />}
@@ -68,7 +79,7 @@ export function Budget() {
           <ol className="budget-etapes">
             <li>Glisse tes derniers relevés (PDF ou CSV), deux mois suffisent.</li>
             <li>Vérifie ce que Capsule a trouvé : paie, loyer, abonnements.</li>
-            <li>Ensuite, un geste de temps en temps : ton solde, ou un ticket.</li>
+            <li>Ensuite, un geste de temps en temps : ton solde, une dépense ou ta paie.</li>
           </ol>
           <div className="inline">
             <button className="btn btn-primary btn-lg" onClick={() => setModale('import')}>
@@ -125,7 +136,7 @@ export function Budget() {
           Mon solde
         </button>
         <button className="btn" onClick={() => setModale('ticket')}>
-          <Icon name="plus" size={16} /> Un ticket
+          <Icon name="plus" size={16} /> Dépense ou paie
         </button>
         <button className="btn btn-primary" onClick={() => setModale('import')}>
           <Icon name="telecharger" size={16} /> Importer
@@ -150,6 +161,39 @@ export function Budget() {
           )}
         </Menu>
       </PageHead>
+
+      {paieAttendue && !pasEncore && (
+        <section className="card nouveau-mois" aria-labelledby="t-nouveau-mois">
+          <div className="grow">
+            <p id="t-nouveau-mois" className="strong">
+              Nouveau mois depuis le {jourMois(paieAttendue.date)}. As-tu reçu de l’argent ?
+            </p>
+            <p className="small muted">
+              {paieAttendue.paie
+                ? `Ta paie (environ ${eurRond(paieAttendue.paie.centimes)}) n’est pas encore notée : tant qu’elle ne l’est pas, le chiffre du jour reste bas.`
+                : 'Note ta paie : elle lance le mois, et le chiffre du jour se calcule jusqu’au 1er suivant.'}
+            </p>
+          </div>
+          <div className="inline" style={{ flexWrap: 'nowrap' }}>
+            <button className="btn btn-primary" onClick={() => setModale('rentree')}>
+              Oui, ajouter une entrée
+            </button>
+            <button
+              className="btn btn-ghost"
+              onClick={() => {
+                setPasEncore(true);
+                try {
+                  localStorage.setItem('capsule.budget.pasEncore', jour);
+                } catch {
+                  /* sans stockage : la question reviendra */
+                }
+              }}
+            >
+              Pas encore
+            </button>
+          </div>
+        </section>
+      )}
 
       {!budgetReglages.pret && aDesOps && (
         <button className="card budget-bandeau" onClick={() => setModale('assistant')}>

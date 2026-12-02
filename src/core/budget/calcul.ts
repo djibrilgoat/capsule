@@ -102,10 +102,12 @@ export function recurrencePaie(d: DonneesBudget): BudgetRecurrence | null {
 
 /** Cette occurrence est-elle déjà tombée sur un compte ? */
 export function dejaPassee(r: BudgetRecurrence, date: string, d: DonneesBudget, aujourdhui: string): boolean {
-  if (!r.marchand) return false;
+  // Sans commerçant, seule une rentrée se reconnaît : par sa catégorie (paie, aides…).
+  if (!r.marchand && r.centimes <= 0) return false;
   const de = jourPlus(date, -7);
   const a = jourPlus(date, 7) < aujourdhui ? jourPlus(date, 7) : aujourdhui;
-  return d.operations.some((o) => o.marchand === r.marchand && Math.sign(o.centimes) === Math.sign(r.centimes) && o.date >= de && o.date <= a);
+  const pareille = (o: BudgetOperation) => (r.marchand ? o.marchand === r.marchand : o.categorie === r.categorie && !o.interne);
+  return d.operations.some((o) => pareille(o) && Math.sign(o.centimes) === Math.sign(r.centimes) && o.date >= de && o.date <= a);
 }
 
 /** Dates de paie : la dernière tombée et la prochaine attendue. Sans paie connue, le mois calendaire. */
@@ -114,18 +116,29 @@ export function cyclePaie(d: DonneesBudget, aujourdhui: string): { derniere: str
   const [a, m] = aujourdhui.split('-').map(Number);
   const suivant = (an: number, mo: number) => (mo === 12 ? [an + 1, 1] : [an, mo + 1]);
   const precedent = (an: number, mo: number) => (mo === 1 ? [an - 1, 12] : [an, mo - 1]);
-  if (!r) {
+  // Le mois commence le jour de paie (le 1er par défaut), que la paie soit déjà notée ou non.
+  const jour = r?.jour ?? 1;
+  const ceMois = occurrence(a, m, jour);
+  if (aujourdhui >= ceMois) {
     const [as, ms] = suivant(a, m);
-    return { derniere: `${a}-${pad(m)}-01`, prochaine: `${as}-${pad(ms)}-01`, paie: null };
+    return { derniere: ceMois, prochaine: occurrence(as, ms, jour), paie: r };
   }
-  const ceMois = occurrence(a, m, r.jour);
-  // Paie de ce mois pas encore arrivée (même en retard de quelques jours) : c'est la prochaine.
-  if (ceMois >= aujourdhui || (!dejaPassee(r, ceMois, d, aujourdhui) && joursEntre(ceMois, aujourdhui) <= 5)) {
-    const [ap, mp] = precedent(a, m);
-    return { derniere: occurrence(ap, mp, r.jour), prochaine: ceMois < aujourdhui ? jourPlus(aujourdhui, 1) : ceMois, paie: r };
-  }
-  const [as, ms] = suivant(a, m);
-  return { derniere: ceMois, prochaine: occurrence(as, ms, r.jour), paie: r };
+  const [ap, mp] = precedent(a, m);
+  return { derniere: occurrence(ap, mp, jour), prochaine: ceMois, paie: r };
+}
+
+/**
+ * Le mois a commencé mais aucune paie n'est encore notée : Capsule demande si l'argent est arrivé.
+ * Renvoie la paie attendue (ou null sans paie connue) et sa date, ou null s'il n'y a rien à demander.
+ */
+export function paieADemander(d: DonneesBudget, aujourdhui: string): { paie: BudgetRecurrence | null; date: string } | null {
+  if (!d.comptes.length) return null;
+  const { derniere, paie } = cyclePaie(d, aujourdhui);
+  if (joursEntre(derniere, aujourdhui) > 10) return null;
+  const recue = paie
+    ? dejaPassee(paie, derniere, d, aujourdhui)
+    : d.operations.some((o) => o.centimes > 0 && !o.interne && (o.categorie === 'salaire' || o.categorie === 'aides') && o.date >= jourPlus(derniere, -7));
+  return recue ? null : { paie, date: derniere };
 }
 
 export interface AVenir {

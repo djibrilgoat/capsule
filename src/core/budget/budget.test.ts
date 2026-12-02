@@ -5,10 +5,10 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { setDb } from '../../db';
 import { migrate } from '../../db/migrate';
 import { SqlJsDb } from '../../db/sqljs';
-import { insert, list, resetColumnsCache, setRepoUser } from '../repo';
-import { alertesPrelevements, aRanger, courbe, detecterRecurrences, fuites, parMois, resumer, soldeCompte, type DonneesBudget } from './calcul';
+import { insert, list, resetColumnsCache, setRepoUser, update } from '../repo';
+import { alertesPrelevements, aRanger, courbe, cyclePaie, detecterRecurrences, fuites, paieADemander, parMois, resumer, soldeCompte, type DonneesBudget } from './calcul';
 import { categoriser, cleMarchand, nettoyerLibelle, nomMarchand } from './categories';
-import { ajouterTicket, chargerBudget, enregistrerPropositions, importerReleve, pointerSolde, rangerOperation } from './index';
+import { ajouterRentree, ajouterTicket, chargerBudget, enregistrerPropositions, enregistrerRecurrence, importerReleve, pointerSolde, rangerOperation } from './index';
 import { lireCsv, lireReleve, type LignePdf, type Morceau } from './releves';
 
 const require = createRequire(import.meta.url);
@@ -158,6 +158,27 @@ describe('Budget dans la base', () => {
     expect(b.compte.id).toBe(a.compte.id);
     expect(b.nouvelles).toBe(1);
     expect(await list('budget_comptes')).toHaveLength(1);
+  });
+
+  it('une paie notée à la main ouvre le mois, puis le relevé la remplace', async () => {
+    const { compte } = await importerReleve(lireReleve(releveBnp()));
+    await enregistrerRecurrence({ nom: 'Paie', centimes: 152916, jour: 1, categorie: 'salaire', compte_id: compte.id, marchand: null, paie: 1 });
+    // Le 3 novembre : on est en novembre (le mois commence le 1er), et Capsule demande la paie.
+    let d = await chargerBudget();
+    expect(cyclePaie(d, '2026-11-03')).toMatchObject({ derniere: '2026-11-01', prochaine: '2026-12-01' });
+    expect(paieADemander(d, '2026-11-03')?.date).toBe('2026-11-01');
+    // Le 3 novembre : « Rentrée », case « C'est ma paie » (datée à la main ici).
+    const t = await ajouterRentree(150000, 'salaire', compte.id);
+    await update('budget_operations', t.id, { date: '2026-11-03' });
+    d = await chargerBudget();
+    expect(cyclePaie(d, '2026-11-03')).toMatchObject({ derniere: '2026-11-01', prochaine: '2026-12-01' });
+    expect(paieADemander(d, '2026-11-03')).toBeNull();
+    // Le 31 octobre, on est encore dans le mois d'octobre.
+    expect(cyclePaie(d, '2026-10-31')).toMatchObject({ derniere: '2026-10-01', prochaine: '2026-11-01' });
+    // Le relevé de novembre arrive avec la vraie paie : la rentrée notée à la main disparaît.
+    const novembre = releveBnp().map((p) => p.map((l) => ({ ...l, m: l.m.map((x) => ({ ...x, s: x.s.replace('01.10', '01.11').replace('octobre', 'novembre').replace('septembre', 'octobre') })) })));
+    await importerReleve(lireReleve(novembre));
+    expect((await list('budget_operations')).some((o) => o.id === t.id)).toBe(false);
   });
 
   it('pointe le solde : l’écart devient une dépense non détaillée', async () => {

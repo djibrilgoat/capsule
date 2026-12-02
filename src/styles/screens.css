@@ -1209,3 +1209,29 @@ html.mac .topbar {
 .recurrence > .input:first-of-type { flex: 1 1 160px; }
 .recurrence.inactive { opacity: 0.5; }
 .ranger-ligne { display: flex; flex-direction: column; gap: 8px; padding: 10px 0; border-top: 1px solid var(--line); }
+
+/* Rentrées et charges : une ligne propre par élément */
+.rec-section { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.rec-titre { display: flex; align-items: center; justify-content: space-between; }
+.rec-ligne {
+  display: grid;
+  grid-template-columns: 20px minmax(120px, 1fr) 110px 90px 170px 34px;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-top: 1px solid var(--line);
+}
+.rec-ligne .input, .rec-ligne .select { width: 100%; min-width: 0; height: 38px; padding: 0 12px; font-size: 14px; }
+.rec-ligne.inactive { opacity: 0.5; }
+.rec-montant { display: flex; align-items: center; gap: 4px; }
+.rec-montant .input { text-align: right; }
+.rec-paie { grid-column: 2 / -1; }
+.ticket-grille.deux { grid-template-columns: repeat(2, 1fr); }
+.paie-question { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--vt); border-radius: 12px; background: var(--soft); }
+.paie-question .input-petit { height: 34px; }
+@media (max-width: 720px) {
+  .rec-ligne { grid-template-columns: 20px 1fr 1fr 34px; }
+  .rec-ligne > :nth-child(2) { grid-column: 2 / 4; }
+}
+.paie-case { padding: 12px; border: 1px solid var(--vt); border-radius: 12px; background: var(--soft); align-items: flex-start; }
+.nouveau-mois { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; border-color: var(--vt); box-shadow: var(--glow); }

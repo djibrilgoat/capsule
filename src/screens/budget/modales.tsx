@@ -1,7 +1,9 @@
 import { useMemo, useRef, useState, type DragEvent } from 'react';
 import { Icon } from '../../brand/icons';
 import {
+  ajouterRentree,
   ajouterTicket,
+  aujourdhui,
   compteQuotidien,
   creerCompte,
   ecrireReglages,
@@ -16,7 +18,7 @@ import {
   supprimerRecurrence,
   type ResultatImport,
 } from '../../core/budget';
-import { aRanger, detecterRecurrences, type Proposition } from '../../core/budget/calcul';
+import { aRanger, detecterRecurrences, paieADemander, recurrencePaie, type Proposition } from '../../core/budget/calcul';
 import { CATEGORIES, DEPENSES, RENTREES, TICKET, labelCategorie, nomMarchand, type Categorie } from '../../core/budget/categories';
 import { lignesDuPdf } from '../../core/budget/pdf';
 import { lireCsv, lireReleve } from '../../core/budget/releves';
@@ -42,12 +44,16 @@ function nomDeFichier(f: string): string {
 
 /* ——— Mon solde ——— */
 
+
 export function PointerSolde({ onClose }: { onClose: () => void }) {
   const { budget, recharger } = useNoyau();
   const { toast } = useUi();
-  const [compteId, setCompteId] = useState(budget.comptes[0]?.id ?? '');
+  const attente = useMemo(() => paieADemander(budget, aujourdhui()), [budget]);
+  const [compteId, setCompteId] = useState(attente?.paie?.compte_id ?? budget.comptes[0]?.id ?? '');
   const [nom, setNom] = useState('');
   const [valeur, setValeur] = useState('');
+  const [paieRecue, setPaieRecue] = useState(true);
+  const [montantPaie, setMontantPaie] = useState(attente?.paie ? (attente.paie.centimes / 100).toFixed(2).replace('.', ',') : '');
   const [erreur, setErreur] = useState<string | null>(null);
 
   async function ok() {
@@ -55,9 +61,16 @@ export function PointerSolde({ onClose }: { onClose: () => void }) {
     if (c === null) return setErreur('Tape un montant, par exemple -299,71 ou 45.');
     let id = compteId;
     if (!id) id = (await creerCompte(nom.trim() || 'Mon compte')).id;
+    if (attente && paieRecue) {
+      const p = lireMontant(montantPaie);
+      if (p) await ajouterRentree(p, 'salaire', attente.paie?.compte_id ?? id);
+    }
     const ecart = await pointerSolde(id, c);
     await recharger();
-    toast({ message: Math.abs(ecart) >= 100 ? `Solde noté. ${eur(-ecart)} dépensés depuis la dernière fois, sans détail : c'est compté.` : 'Solde noté.' });
+    const debut = attente && paieRecue ? 'Paie et solde notés.' : 'Solde noté.';
+    toast({
+      message: Math.abs(ecart) >= 100 ? `${debut} ${eur(Math.abs(ecart))} ${ecart < 0 ? 'dépensés' : 'reçus'} sans détail depuis la dernière fois : c’est compté.` : debut,
+    });
     onClose();
   }
 
@@ -102,45 +115,127 @@ export function PointerSolde({ onClose }: { onClose: () => void }) {
           placeholder="0,00"
         />
       </Field>
+      {attente && (
+        <div className="paie-question">
+          <label className="check">
+            <input type="checkbox" checked={paieRecue} onChange={(e) => setPaieRecue(e.target.checked)} />
+            <span>J’ai reçu ma paie (c’est ma paie du mois)</span>
+          </label>
+          {paieRecue && (
+            <label className="tiny muted">
+              montant reçu{' '}
+              <input className="input input-petit num" inputMode="decimal" value={montantPaie} onChange={(e) => setMontantPaie(e.target.value)} aria-label="Montant de la paie" /> €
+            </label>
+          )}
+        </div>
+      )}
       <p className="tiny muted">Pas besoin de détailler : Capsule compte la différence avec la dernière fois comme « dépenses non détaillées ».</p>
     </Modal>
   );
 }
 
-/* ——— Ticket : un montant, un bouton ——— */
+/* ——— Une dépense ou une rentrée : un montant, un bouton ——— */
 
-export function Ticket({ onClose }: { onClose: () => void }) {
+export function Ticket({ onClose, sensInitial = 'depense' }: { onClose: () => void; sensInitial?: 'depense' | 'rentree' }) {
   const { budget, recharger } = useNoyau();
   const { toast } = useUi();
+  const paie = recurrencePaie(budget);
+  const attente = useMemo(() => paieADemander(budget, aujourdhui()), [budget]);
+  const [sens, setSens] = useState<'depense' | 'rentree'>(sensInitial);
   const [compteId, setCompteId] = useState(compteQuotidien(budget.comptes)?.id ?? '');
   const [valeur, setValeur] = useState('');
+  const [estPaie, setEstPaie] = useState(!!attente);
+  const [autre, setAutre] = useState<Categorie>('aides');
   const [erreur, setErreur] = useState<string | null>(null);
 
-  async function choisir(c: Categorie) {
+  async function depense(c: Categorie) {
     const v = lireMontant(valeur);
     if (v === null || v === 0) return setErreur('Tape d’abord le total du ticket.');
     await ajouterTicket(Math.abs(v), c, compteId);
     await recharger();
-    toast({ message: `${eur(Math.abs(v))} en ${labelCategorie(c).toLowerCase()}, c'est noté.` });
+    toast({ message: `${eur(Math.abs(v))} en ${labelCategorie(c).toLowerCase()}, c’est noté.` });
+    onClose();
+  }
+
+  async function rentree() {
+    const v = lireMontant(valeur);
+    if (v === null || v === 0) return setErreur('Tape d’abord le montant reçu.');
+    const categorie: Categorie = estPaie ? 'salaire' : autre;
+    await ajouterRentree(Math.abs(v), categorie, estPaie && paie?.compte_id ? paie.compte_id : compteId);
+    await recharger();
+    toast({ message: estPaie ? `Paie de ${eur(Math.abs(v))} notée. Ton mois est lancé.` : `${eur(Math.abs(v))} reçus, c’est noté.` });
     onClose();
   }
 
   return (
-    <Modal titre="Un ticket" kicker="Le total, puis un bouton" onClose={onClose}>
-      <Field label="Total" error={erreur}>
-        <input className="input input-montant" inputMode="decimal" autoFocus value={valeur} onChange={(e) => setValeur(e.target.value)} placeholder="0,00" />
-      </Field>
-      <div className="ticket-grille">
-        {TICKET.map((c) => (
-          <button key={c} className="ticket-btn" onClick={() => void choisir(c)}>
-            <Icon name={CATEGORIES[c].icone} size={20} />
-            {CATEGORIES[c].label}
-          </button>
-        ))}
+    <Modal
+      titre={sens === 'depense' ? 'Une dépense' : 'Une rentrée'}
+      kicker={sens === 'depense' ? 'Le total, puis un bouton' : 'Le montant reçu'}
+      onClose={onClose}
+      actions={
+        sens === 'rentree' ? (
+          <>
+            <button className="btn" onClick={onClose}>
+              Annuler
+            </button>
+            <button className="btn btn-primary" onClick={() => void rentree()}>
+              Ajouter
+            </button>
+          </>
+        ) : undefined
+      }
+    >
+      <div className="choix-ligne" role="radiogroup" aria-label="Dépense ou rentrée">
+        <button role="radio" aria-checked={sens === 'depense'} className={`chip${sens === 'depense' ? ' actif' : ''}`} onClick={() => setSens('depense')}>
+          Dépense
+        </button>
+        <button role="radio" aria-checked={sens === 'rentree'} className={`chip${sens === 'rentree' ? ' actif' : ''}`} onClick={() => setSens('rentree')}>
+          Rentrée (paie, aide…)
+        </button>
       </div>
-      {budget.comptes.length > 1 && (
+      <Field label={sens === 'depense' ? 'Total' : 'Montant reçu'} error={erreur}>
+        <input
+          className="input input-montant"
+          inputMode="decimal"
+          autoFocus
+          value={valeur}
+          onChange={(e) => setValeur(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && sens === 'rentree' && void rentree()}
+          placeholder={sens === 'rentree' && paie ? (paie.centimes / 100).toFixed(2).replace('.', ',') : '0,00'}
+        />
+      </Field>
+      {sens === 'depense' ? (
+        <div className="ticket-grille">
+          {TICKET.map((c) => (
+            <button key={c} className="ticket-btn" onClick={() => void depense(c)}>
+              <Icon name={CATEGORIES[c].icone} size={20} />
+              {CATEGORIES[c].label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <>
+          <label className="check paie-case">
+            <input type="checkbox" checked={estPaie} onChange={(e) => setEstPaie(e.target.checked)} />
+            <span>
+              <b>C’est ma paie</b>
+              <span className="tiny muted"> · elle lance le mois : Capsule la compte pour tout le mois, jusqu’au 1er suivant.</span>
+            </span>
+          </label>
+          {!estPaie && (
+            <div className="choix-ligne" role="radiogroup" aria-label="Type de rentrée">
+              {(['aides', 'recu', 'revenu'] as Categorie[]).map((c) => (
+                <button key={c} role="radio" aria-checked={autre === c} className={`chip${autre === c ? ' actif' : ''}`} onClick={() => setAutre(c)}>
+                  {CATEGORIES[c].label}
+                </button>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+      {budget.comptes.length > 1 && !(sens === 'rentree' && estPaie && paie?.compte_id) && (
         <label className="field">
-          Payé avec
+          {sens === 'depense' ? 'Payé avec' : 'Reçu sur'}
           <select className="select" value={compteId} onChange={(e) => setCompteId(e.target.value)}>
             {budget.comptes.map((c) => (
               <option key={c.id} value={c.id}>
@@ -443,30 +538,114 @@ export function ModifierOperation({ op, onClose }: { op: BudgetOperation; onClos
 
 /* ——— Rentrées et charges qui reviennent ——— */
 
+interface LigneRec {
+  cle: string;
+  id?: string;
+  nom: string;
+  montant: string;
+  jour: number;
+  categorie: string;
+  compte_id: string | null;
+  marchand: string | null;
+  paie: number;
+  actif: number;
+}
+
+const JOURS = Array.from({ length: 31 }, (_, i) => i + 1);
+
 export function Recurrences({ onClose }: { onClose: () => void }) {
   const { budget, recharger } = useNoyau();
-  const [lignes, setLignes] = useState(() => budget.recurrences.map((r) => ({ ...r, montant: (Math.abs(r.centimes) / 100).toFixed(2).replace('.', ',') })));
-  const maj = (i: number, p: Partial<(typeof lignes)[number]>) => setLignes((l) => l.map((x, j) => (j === i ? { ...x, ...p } : x)));
+  const versLigne = (r: BudgetRecurrence): LigneRec => ({ ...r, cle: r.id, montant: (Math.abs(r.centimes) / 100).toFixed(2).replace('.', ',') });
+  const [lignes, setLignes] = useState<LigneRec[]>(() => budget.recurrences.map(versLigne));
+  const [supprimees, setSupprimees] = useState<string[]>([]);
+  const maj = (cle: string, p: Partial<LigneRec>) => setLignes((l) => l.map((x) => (x.cle === cle ? { ...x, ...p } : x)));
+  const estRentree = (l: LigneRec) => RENTREES.includes(l.categorie as Categorie);
+
+  function ajouter(rentree: boolean) {
+    const premiere = !lignes.some((l) => estRentree(l));
+    setLignes((l) => [
+      ...l,
+      {
+        cle: `nouvelle-${Date.now()}`,
+        nom: rentree ? (premiere ? 'Paie' : 'Aide') : 'Nouvelle charge',
+        montant: '',
+        jour: 1,
+        categorie: rentree ? (premiere ? 'salaire' : 'aides') : 'abonnements',
+        compte_id: budget.comptes[0]?.id ?? null,
+        marchand: null,
+        paie: rentree && premiere ? 1 : 0,
+        actif: 1,
+      },
+    ]);
+  }
 
   async function ok() {
+    for (const id of supprimees) await supprimerRecurrence(id);
     for (const l of lignes) {
       const c = lireMontant(l.montant);
-      const signe = RENTREES.includes(l.categorie as Categorie) ? 1 : -1;
-      await enregistrerRecurrence({ ...l, centimes: signe * Math.abs(c ?? Math.abs(l.centimes)) });
+      if (c === null || c === 0) continue;
+      await enregistrerRecurrence({ ...l, centimes: (estRentree(l) ? 1 : -1) * Math.abs(c) });
     }
     await recharger();
     onClose();
   }
-  async function supprimer(r: BudgetRecurrence) {
-    await supprimerRecurrence(r.id);
-    setLignes((l) => l.filter((x) => x.id !== r.id));
-    await recharger();
-  }
-  async function ajouter() {
-    await enregistrerRecurrence({ nom: 'Nouvelle charge', centimes: -1000, jour: 1, categorie: 'abonnements', compte_id: budget.comptes[0]?.id ?? null });
-    await recharger();
-    onClose();
-  }
+
+  const section = (rentree: boolean) => {
+    const liste = lignes.filter((l) => estRentree(l) === rentree);
+    const categories = rentree ? RENTREES : DEPENSES;
+    return (
+      <section className="rec-section" aria-label={rentree ? 'Ce qui rentre' : 'Ce qui sort'}>
+        <div className="rec-titre">
+          <h3 className="kicker">{rentree ? 'Ce qui rentre chaque mois' : 'Ce qui sort chaque mois'}</h3>
+          <button className="btn btn-ghost btn-sm" onClick={() => ajouter(rentree)}>
+            <Icon name="plus" size={15} /> {rentree ? 'Une rentrée' : 'Une charge'}
+          </button>
+        </div>
+        {!liste.length && <p className="tiny muted">{rentree ? 'Ajoute ta paie : c’est elle qui ouvre ton mois.' : 'Loyer, téléphone, abonnements…'}</p>}
+        {liste.map((l) => (
+          <div key={l.cle} className={`rec-ligne${l.actif ? '' : ' inactive'}`}>
+            <input type="checkbox" checked={!!l.actif} onChange={(e) => maj(l.cle, { actif: e.target.checked ? 1 : 0 })} aria-label={`Active : ${l.nom}`} title="Décoche si ça ne revient plus" />
+            <input className="input" value={l.nom} onChange={(e) => maj(l.cle, { nom: e.target.value })} aria-label="Nom" />
+            <span className="rec-montant">
+              <input className="input num" inputMode="decimal" value={l.montant} placeholder="0,00" onChange={(e) => maj(l.cle, { montant: e.target.value })} aria-label="Montant en euros" />
+              <span className="tiny muted">€</span>
+            </span>
+            <select className="select" value={l.jour} onChange={(e) => maj(l.cle, { jour: Number(e.target.value) })} aria-label="Jour du mois">
+              {JOURS.map((j) => (
+                <option key={j} value={j}>
+                  le {j}
+                </option>
+              ))}
+            </select>
+            <select className="select" value={l.categorie} onChange={(e) => maj(l.cle, { categorie: e.target.value })} aria-label="Catégorie">
+              {categories.map((c) => (
+                <option key={c} value={c}>
+                  {CATEGORIES[c].label}
+                </option>
+              ))}
+            </select>
+            <button
+              className="icon-btn sm"
+              aria-label={`Supprimer ${l.nom}`}
+              onClick={() => {
+                if (l.id) setSupprimees((s) => [...s, l.id!]);
+                setLignes((x) => x.filter((y) => y.cle !== l.cle));
+              }}
+            >
+              <Icon name="poubelle" size={15} />
+            </button>
+            {rentree && (
+              <label className="tiny muted rec-paie" title="La rentrée qui ouvre un nouveau mois">
+                <input type="radio" name="paie" checked={!!l.paie} onChange={() => setLignes((ls) => ls.map((x) => ({ ...x, paie: x.cle === l.cle ? 1 : 0 })))} /> c’est ma paie
+                (elle ouvre le mois)
+              </label>
+            )}
+            {!rentree && !l.marchand && <span className="tiny muted rec-paie">Enveloppe : un montant réservé chaque mois pour cette catégorie.</span>}
+          </div>
+        ))}
+      </section>
+    );
+  };
 
   return (
     <Modal
@@ -476,10 +655,6 @@ export function Recurrences({ onClose }: { onClose: () => void }) {
       wide
       actions={
         <>
-          <button className="btn btn-ghost" onClick={() => void ajouter()}>
-            <Icon name="plus" size={16} /> Ajouter
-          </button>
-          <span className="grow" />
           <button className="btn" onClick={onClose}>
             Annuler
           </button>
@@ -489,33 +664,11 @@ export function Recurrences({ onClose }: { onClose: () => void }) {
         </>
       }
     >
-      <p className="tiny muted">Une ligne sans commerçant (comme « Envois à la famille ») est une enveloppe : un montant réservé par mois pour cette catégorie.</p>
-      <div className="recurrences">
-        {lignes.map((l, i) => (
-          <div key={l.id} className={`recurrence${l.actif ? '' : ' inactive'}`}>
-            <input type="checkbox" checked={!!l.actif} onChange={(e) => maj(i, { actif: e.target.checked ? 1 : 0 })} aria-label={`Active : ${l.nom}`} />
-            <input className="input" value={l.nom} onChange={(e) => maj(i, { nom: e.target.value })} aria-label="Nom" />
-            <input className="input input-petit num" value={l.montant} onChange={(e) => maj(i, { montant: e.target.value })} aria-label="Montant" />
-            <label className="tiny muted">
-              le{' '}
-              <input className="input input-mini num" type="number" min={1} max={31} value={l.jour} onChange={(e) => maj(i, { jour: Number(e.target.value) })} aria-label="Jour du mois" />
-            </label>
-            <select className="select" value={l.categorie} onChange={(e) => maj(i, { categorie: e.target.value })} aria-label="Catégorie">
-              {[...RENTREES, ...DEPENSES].map((c) => (
-                <option key={c} value={c}>
-                  {CATEGORIES[c].label}
-                </option>
-              ))}
-            </select>
-            <label className="tiny muted" title="La rentrée qui ouvre un nouveau mois">
-              <input type="radio" name="paie" checked={!!l.paie} onChange={() => setLignes((ls) => ls.map((x, j) => ({ ...x, paie: j === i ? 1 : 0 })))} /> paie
-            </label>
-            <button className="icon-btn sm" aria-label={`Supprimer ${l.nom}`} onClick={() => void supprimer(l)}>
-              <Icon name="poubelle" size={15} />
-            </button>
-          </div>
-        ))}
-      </div>
+      <p className="tiny muted">
+        Ici, tu décris ce qui revient tous les mois, pour que Capsule le prévoie. Pour dire qu’une paie est arrivée, utilise plutôt le bouton « Dépense ou paie », puis « Rentrée ».
+      </p>
+      {section(true)}
+      {section(false)}
     </Modal>
   );
 }
