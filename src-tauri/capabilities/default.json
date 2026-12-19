@@ -19,6 +19,7 @@
     "core:window:allow-is-maximized",
     "notification:default",
     "autostart:default",
+    "dialog:allow-open",
     {
       "identifier": "http:default",
       "allow": [

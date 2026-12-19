@@ -204,7 +204,7 @@ export function Hublots() {
           <Icon name="hublots" size={14} />
         </span>
         <b className="ellipsis" style={{ fontSize: 14 }}>
-          {etat.nom ?? 'Hublots'}
+          {etat.nom ?? 'Côte à côte'}
         </b>
         <span className="small muted ellipsis">{modele(etat.modele).label}</span>
         <span className="spacer" data-tauri-drag-region />
@@ -421,9 +421,9 @@ function Choix({
         <CapsulesDroite minuteur={<MinuteurChip />} />
       </div>
       <div>
-        <p className="kicker">Plusieurs apps côte à côte</p>
+        <p className="kicker">Deux à quatre apps, l’ancien Hublots</p>
         <h1 className="display display-xl" style={{ marginTop: 6 }}>
-          Hublots
+          Côte à côte
         </h1>
       </div>
       <section className="stack-sm">
@@ -485,7 +485,7 @@ function Enregistrer({ etat, onClose, onFait }: { etat: Etat; onClose: () => voi
   return (
     <Modal
       titre="Enregistrer la disposition"
-      kicker="Hublots"
+      kicker="Côte à côte"
       onClose={onClose}
       actions={
         <>

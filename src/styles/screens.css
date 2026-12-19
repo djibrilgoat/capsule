@@ -1446,3 +1446,244 @@ html.mac .topbar {
 .grilles-coche.on { background: var(--vert); border-color: var(--vert); color: var(--on-vert, #0b0b0b); }
 .relier-grille { display: grid; gap: 10px; padding-bottom: 4px; }
 .relier-ou { text-align: center; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* ——— Dock (Cycle 1) : entrées identiques, icône + un mot, aucune bordure ——— */
+.dock { flex-basis: 84px; gap: 4px; padding: 16px 0 14px; }
+.dock-logo { margin-bottom: 4px; }
+.dock-sep { width: 32px; margin: 8px 0; }
+.dock-item {
+  width: 68px;
+  height: 58px;
+  flex: 0 0 58px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 2px;
+  transition: background var(--hover), color var(--hover);
+}
+.dock-item:hover { background: var(--sunken); color: var(--ink); }
+.dock-item[aria-current='page'] { background: var(--sunken); color: var(--ink); }
+.dock-item[aria-current='page'] svg { color: var(--vt); }
+.dock-item:focus-visible { outline: 2px solid var(--vert); outline-offset: 2px; }
+.dock-legende {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  max-width: 64px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ——— Le panneau du Menu ——— */
+.menu-panneau { width: 720px; }
+.menu-corps { padding: 18px 22px 22px; display: flex; flex-direction: column; gap: 20px; max-height: 64vh; overflow: auto; }
+.menu-titre { display: flex; align-items: center; gap: 14px; margin-bottom: 10px; }
+.menu-apps { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; }
+.menu-app {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 4px;
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 0;
+}
+.menu-app > .ellipsis { max-width: 100%; }
+.menu-app:hover { background: var(--sunken); }
+.menu-app-ico {
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.menu-app:hover .menu-app-ico { border-color: var(--vert); color: var(--ink); }
+.menu-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.menu-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 14px;
+}
+.menu-pill:hover { border-color: var(--vert); background: var(--soft); }
+.menu-pill svg { color: var(--muted); flex: 0 0 auto; }
+.menu-reponse { padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 10px; max-height: 60vh; overflow: auto; }
+.menu-reponse ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 8px; }
+
+/* ——— Filtre des projets en haut de Constellations ——— */
+.filtre-projets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+/* ——— Visite guidée : une gélule éclaire, une bulle explique ——— */
+.visite { position: fixed; inset: 0; z-index: 80; }
+.visite-voile { position: absolute; inset: 0; background: rgba(7, 8, 7, 0.72); animation: fade 200ms ease; }
+.visite-eclairage {
+  position: absolute;
+  border-radius: 999px;
+  border: 2px solid var(--vert);
+  box-shadow: 0 0 0 9999px rgba(7, 8, 7, 0.72), 0 0 24px rgba(184, 255, 60, 0.25);
+  pointer-events: none;
+  transition: top 400ms cubic-bezier(0.2, 0.8, 0.2, 1), left 400ms cubic-bezier(0.2, 0.8, 0.2, 1), width 400ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    height 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.visite-bulle {
+  position: absolute;
+  width: 440px;
+  max-width: calc(100vw - 32px);
+  padding: 22px 24px 18px;
+  border-radius: 28px;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  animation: rise 220ms ease;
+  transition: top 400ms cubic-bezier(0.2, 0.8, 0.2, 1), left 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.visite-bulle.centre { top: 50%; left: 50%; transform: translate(-50%, -50%); animation: fade 220ms ease; }
+.visite-titre { font-family: var(--font-display); text-transform: uppercase; font-size: 28px; line-height: 1.05; font-weight: 400; letter-spacing: 0.01em; }
+.visite-boutons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.visite-points { display: flex; gap: 6px; justify-content: center; margin-top: 4px; }
+.visite-points span { width: 6px; height: 6px; border-radius: 999px; background: var(--line-strong); transition: width 400ms ease, background 400ms ease; }
+.visite-points span.actif { width: 22px; background: var(--vert); }
+@media (prefers-reduced-motion: reduce) {
+  .visite-eclairage, .visite-bulle, .visite-points span { transition: none; animation: none; }
+}
+@media (forced-colors: active) {
+  .visite-eclairage { border-color: Highlight; }
+}
+
+/* Rappels laissés par « Plus tard » */
+.rappels-visite { display: flex; flex-direction: column; gap: 8px; }
+.rappel {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 18px;
+  border-radius: 999px;
+  border: 1px dashed var(--line-strong);
+}
+
+/* Le Menu (grille) s’affiche dans la zone principale, à côté du dock. */
+.main-body .home { height: auto; min-height: 0; overflow: visible; background: transparent; }
+.main-body .home-body { padding-top: 48px; }
+.tile-sens { font-size: 11px; color: var(--muted); margin-top: -4px; text-align: center; line-height: 1.2; }
+
+/* ——— Cycle 2 · le projet autonome ——— */
+
+/* Onglets du projet : tout ce qui vit dans le projet. */
+.onglets-projet { display: flex; gap: 4px; flex-wrap: wrap; padding: 4px; border-radius: var(--radius-pill); background: var(--sunken); align-self: flex-start; max-width: 100%; }
+.onglet-projet { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.onglet-projet:hover { color: var(--ink); }
+.onglet-projet[aria-selected='true'] { background: var(--raised); color: var(--ink); box-shadow: var(--shadow); }
+.onglet-projet[aria-selected='true'] svg { color: var(--vt); }
+.onglet-n { font-size: 11px; color: var(--muted); background: var(--sunken); border-radius: 999px; padding: 0 7px; line-height: 18px; }
+.onglet-projet[aria-selected='true'] .onglet-n { background: var(--soft); color: var(--vt); }
+
+/* Fiche projet : quatre questions. */
+.fiche-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0; }
+.fiche-case { margin: 0; padding: 12px 14px; border-radius: var(--radius-md); background: var(--sunken); display: flex; flex-direction: column; gap: 4px; }
+.fiche-case dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.fiche-case.vide dd { color: var(--muted); }
+.fiche-objectif { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+
+/* Markdown des notes. */
+.markdown { display: flex; flex-direction: column; gap: 10px; line-height: 1.55; overflow-wrap: anywhere; }
+.markdown h3 { font-size: 22px; margin: 6px 0 0; }
+.markdown h4 { font-size: 18px; margin: 4px 0 0; }
+.markdown h5 { font-size: 15px; margin: 2px 0 0; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.markdown p, .markdown ul, .markdown ol { margin: 0; }
+.markdown ul, .markdown ol { padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
+.markdown .md-case { list-style: none; margin-left: -22px; display: flex; gap: 8px; align-items: baseline; }
+.markdown .md-case input { accent-color: var(--vert); }
+.markdown blockquote { margin: 0; padding: 8px 14px; border-left: 3px solid var(--vt); background: var(--sunken); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.markdown pre, .markdown code { font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 13px; background: var(--sunken); border-radius: 6px; }
+.markdown code { padding: 1px 5px; }
+.markdown pre { padding: 12px 14px; margin: 0; overflow-x: auto; white-space: pre-wrap; }
+.markdown hr { border: 0; border-top: 1px solid var(--line); width: 100%; margin: 4px 0; }
+.markdown a { color: var(--vt); text-underline-offset: 3px; }
+.note-titre { flex: 1 1 200px; font-weight: 700; font-size: 17px; background: transparent; border-color: transparent; }
+.note-titre:hover, .note-titre:focus { border-color: var(--line); }
+.note-texte { min-height: 320px; font-family: ui-monospace, 'Cascadia Code', Consolas, monospace; font-size: 14px; line-height: 1.6; resize: vertical; }
+
+/* Journal. */
+.journal-saisie { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.journal-saisie .input.grow { flex: 2 1 240px; }
+.journal { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.journal-entree { display: flex; gap: 12px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--line); }
+.journal-entree .tag { flex: 0 0 auto; margin-top: 2px; min-width: 74px; justify-content: center; }
+
+/* Fichiers joints. */
+.fichiers { display: flex; flex-direction: column; gap: 6px; border-radius: var(--radius-md); transition: background 150ms ease, outline-color 150ms ease; outline: 2px dashed transparent; outline-offset: 4px; }
+.fichiers.survol { outline-color: var(--vt); background: var(--soft); }
+
+/* Budget du projet. */
+.budget-projet-chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.texte-alerte { color: var(--alerte); }
+
+/* Tâches : statut, responsable, cases. */
+.tache-titre { border: 0; background: transparent; text-align: left; padding: 0; color: inherit; font: inherit; cursor: pointer; display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.tache-titre:hover { color: var(--vt); }
+.tache-statut { font-size: 11px; padding: 1px 8px; }
+.tache-cases { font-size: 11px; }
+.avatar { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 26px; padding: 0 6px; border-radius: 999px; background: var(--soft); color: var(--vt); font-size: 11px; font-weight: 700; letter-spacing: 0.02em; }
+.avatar.moi { background: var(--sunken); color: var(--muted); }
+.chip.statut-bloquee.actif { border-color: var(--alerte); color: var(--alerte); background: transparent; }
+.cases-tache { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.cases-tache legend { padding: 0; margin-bottom: 6px; }
+.case-ligne { display: flex; gap: 8px; align-items: center; }
+.case-ligne input[type='checkbox'] { width: 18px; height: 18px; accent-color: var(--vert); }
+.case-ligne .input { height: 34px; }
+
+/* Vue Tableau : quatre colonnes fixes. */
+.tableau { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 12px; overflow-x: auto; padding-bottom: 4px; }
+.tableau-col { display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--radius-md); background: var(--sunken); min-height: 160px; transition: outline-color 150ms ease; outline: 2px dashed transparent; outline-offset: -2px; }
+.tableau-col.cible { outline-color: var(--vt); }
+.tableau-tete { display: flex; align-items: center; gap: 8px; padding: 2px 4px 4px; }
+.tableau-tete .num { margin-left: auto; }
+.dot.statut-a_faire { background: var(--line-strong); }
+.dot.statut-en_cours { background: var(--vert); }
+.dot.statut-bloquee { background: var(--alerte); }
+.dot.statut-faite { background: var(--vt); }
+.carte-tache { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px 12px; border-radius: var(--radius-sm); background: var(--raised); border: 1px solid var(--line); cursor: grab; text-align: left; }
+.carte-tache:hover { border-color: var(--line-strong); }
+.carte-tache:focus-visible { outline: 2px solid var(--vt); outline-offset: 2px; }
+.carte-tache.tenue { opacity: 0.45; cursor: grabbing; }
+.carte-tache.avant::before { content: ''; position: absolute; left: 6px; right: 6px; top: -6px; height: 3px; border-radius: 3px; background: var(--vt); }
+.col-faite .carte-titre { color: var(--muted); text-decoration: line-through; text-decoration-color: var(--line-strong); }
+.carte-titre { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.carte-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tableau-vide { text-align: center; padding: 16px 0; }
+
+/* Aujourd'hui : prochaine action. */
+.prochaine-moi { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--soft); }
+.prochaine-moi input[type='checkbox'] { width: 20px; height: 20px; accent-color: var(--vert); flex: 0 0 20px; }
+.prochaine-titre { border: 0; background: transparent; text-align: left; padding: 0; color: inherit; display: flex; flex-direction: column; gap: 2px; min-width: 0; cursor: pointer; }
+.prochaine-titre .strong { font-size: 17px; }
+
+/* Import. */
+.import-apercu { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--sunken); }
+
+@media (max-width: 760px) {
+  .budget-projet-chiffres, .fiche-grille { grid-template-columns: 1fr; }
+}

@@ -45,7 +45,7 @@ const fr = article({
       'Quand tu partages un projet',
       `<ul>
 <li><strong>Rien ne part sans ton geste.</strong> Seule la Constellation d’un projet sur lequel tu cliques sur Partager est envoyée, moins les éléments que tu gardes privés.</li>
-<li><strong>Chiffrée de bout en bout.</strong> L’app chiffre la Constellation avant l’envoi. La clé n’existe que dans ta Capsule et dans le lien que tu envoies : le serveur, hébergé chez Cloudflare, ne garde qu’un bloc illisible, sans nom, sans e-mail, sans contenu lisible. Je ne peux pas le lire.</li>
+<li><strong>Chiffrée de bout en bout.</strong> L’app chiffre la Constellation avant l’envoi. La clé n’existe que dans ta Capsule et dans le lien que tu envoies : le serveur, hébergé chez Cloudflare, ne garde qu’un bloc illisible, sans nom, sans e-mail, sans contenu lisible. Je ne peux pas le lire. En clair : le serveur transporte ton projet chiffré sans pouvoir le lire. Sans le lien, personne ne peut l’ouvrir. Si tu perds le lien, on ne peut pas le retrouver pour toi.</li>
 <li><strong>Base légale :</strong> l’exécution du service que tu demandes (article 6.1.b du RGPD). Si la Constellation contient des informations sur d’autres personnes (un client, un professeur), c’est toi qui choisis de les partager avec ton binôme.</li>
 <li><strong>Durée :</strong> le bloc chiffré est effacé dès que tu arrêtes le partage, et automatiquement après 12 mois sans aucune synchronisation. Ce que ton binôme a déjà reçu reste dans sa Capsule.</li>
 </ul>`,
@@ -106,7 +106,7 @@ const en = article({
       'When you share a project',
       `<ul>
 <li><strong>Nothing leaves without your action.</strong> Only the Constellation of a project where you click Share is sent, minus the items you keep private.</li>
-<li><strong>End-to-end encrypted.</strong> The app encrypts the Constellation before sending it. The key only exists in your Capsule and in the link you send: the server, hosted by Cloudflare, only keeps an unreadable block, with no name, no email and no readable content. I cannot read it.</li>
+<li><strong>End-to-end encrypted.</strong> The app encrypts the Constellation before sending it. The key only exists in your Capsule and in the link you send: the server, hosted by Cloudflare, only keeps an unreadable block, with no name, no email and no readable content. I cannot read it. Put simply: the server carries your encrypted project without being able to read it. Without the link, nobody can open it. If you lose the link, we can’t recover it for you.</li>
 <li><strong>Legal basis:</strong> performance of the service you ask for (Article 6(1)(b) GDPR). If the Constellation contains information about other people (a client, a teacher), you are the one choosing to share it with your teammate.</li>
 <li><strong>Retention:</strong> the encrypted block is deleted as soon as you stop sharing, and automatically after 12 months without any sync. What your teammate already received stays in their Capsule.</li>
 </ul>`,

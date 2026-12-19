@@ -1,29 +1,56 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '../brand/icons';
-import { Lockup } from '../brand/Logo';
 import type { App } from '../core/models';
-import { daysBetween, fmtJourLong, sameDay, upper } from '../lib/dates';
+import { fmtJourLong, sameDay, upper } from '../lib/dates';
 import { MOD } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useUi, type Vue } from '../state/ui';
-import { AmbianceSwitch, AppGlyph, ControlesFenetre, Menu, MenuItem, ThemeSwitch } from '../ui/kit';
+import { AppGlyph, Menu, MenuItem } from '../ui/kit';
 import { ConnecterApp, ModifierApp, SupprimerApp, deplacer, useAppActions } from './apps/gestion';
-import { MenuProfil, MinuteurChip } from './Shell';
 import { connecteur } from '../core/connecteurs';
 import { outil, vueInterne } from '../core/catalogue';
 
-export const VUES_CAPSULE: { vue: Vue; nom: string; icone: string; label: string }[] = [
-  { vue: 'orbite', nom: 'Orbite', icone: 'orbite', label: 'Orbite, vue d’ensemble' },
-  { vue: 'constellation', nom: 'Constellation', icone: 'constellation', label: 'Constellation, fiche projet' },
-  { vue: 'objectifs', nom: 'Objectifs', icone: 'objectifs', label: 'Objectifs' },
-  { vue: 'controle', nom: 'Contrôle', icone: 'controle', label: 'Contrôle, briefings' },
-  { vue: 'hublots', nom: 'Hublots', icone: 'hublots', label: 'Hublots, plusieurs apps côte à côte' },
+/** Les deux entrées du dock. Un nom de l'univers spatial s'affiche toujours avec son sens. */
+export const VUES_CAPSULE: { vue: Vue; nom: string; sens: string; icone: string; label: string }[] = [
+  { vue: 'orbite', nom: 'Aujourd’hui', sens: 'ta journée', icone: 'orbite', label: 'Aujourd’hui, ta journée' },
+  { vue: 'constellation', nom: 'Constellations', sens: 'tes projets', icone: 'constellation', label: 'Constellations, tes projets' },
 ];
 
-/** Accueil : grille d'apps façon Odoo, sans barre latérale. */
+/** Les outils sortis du premier plan : on les ouvre depuis le Menu ou les Réglages. */
+export const OUTILS_CAPSULE: { vue: Vue; nom: string; sens: string; icone: string }[] = [
+  { vue: 'objectifs', nom: 'Objectifs', sens: 'ce que tu vises', icone: 'objectifs' },
+  { vue: 'budget', nom: 'Budget', sens: 'ce que tu peux dépenser', icone: 'budget' },
+  { vue: 'grilles', nom: 'Grille', sens: 'tes tableaux', icone: 'tableur' },
+  { vue: 'hublots', nom: 'Côte à côte', sens: 'deux à quatre apps', icone: 'hublots' },
+  { vue: 'minuteur', nom: 'Minuteur', sens: '25 ou 50 minutes', icone: 'minuteur' },
+];
+
+/** Le nom affiché d'une vue, pour le dock flottant et les titres. */
+export function nomVue(v: Vue, avecSens = false): string {
+  const entree = VUES_CAPSULE.find((x) => x.vue === v);
+  if (entree) return avecSens ? `${entree.nom} · ${entree.sens}` : entree.nom;
+  return (
+    OUTILS_CAPSULE.find((x) => x.vue === v)?.nom ??
+    ({ reglages: 'Réglages', catalogue: 'Ajouter une app', controle: 'Contrôle' } as Partial<Record<Vue, string>>)[v] ??
+    ''
+  );
+}
+
+/**
+ * Le Menu : la grille de tout ce qui n'est pas dans le dock (vues, outils, apps), façon Odoo.
+ * Il s'affiche à côté du dock ; la barre de recherche ouvre la recherche (⌘K).
+ */
 export function Home() {
-  const { user, apps, echeances, alertes } = useNoyau();
-  const { aller, ouvrirApp, setPalette } = useUi();
+  const { apps, echeances, alertes } = useNoyau();
+  const { aller, ouvrirApp, ouvrirMenu } = useUi();
+  // Les outils faits maison déjà installés comme apps n'ont pas besoin d'une deuxième tuile.
+  const vuesApps = new Set<string>(apps.filter((a) => a.etat !== 'masquee').map((a) => vueInterne(a.url) ?? ''));
+  const tuilesCapsule: { vue: Vue | 'controle'; nom: string; sens: string; icone: string; label: string }[] = [
+    ...VUES_CAPSULE,
+    { vue: 'objectifs', nom: 'Objectifs', sens: 'ce que tu vises', icone: 'objectifs', label: 'Objectifs, ce que tu vises' },
+    { vue: 'controle', nom: 'Contrôle', sens: 'ton assistant', icone: 'controle', label: 'Contrôle, pose une question à ton assistant' },
+    ...OUTILS_CAPSULE.filter((o) => o.vue !== 'objectifs' && !vuesApps.has(o.vue)).map((o) => ({ vue: o.vue, nom: o.nom, sens: o.sens, icone: o.icone, label: `${o.nom}, ${o.sens}` })),
+  ];
   const { reordonner } = useAppActions();
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
@@ -32,7 +59,6 @@ export function Home() {
 
   const now = new Date();
   const nbAujourdhui = echeances.filter((e) => sameDay(e.debut, now)).length;
-  const nouveau = daysBetween(user.created_at, now) === 0;
   const visibles = useMemo(() => apps.filter((a) => a.etat !== 'masquee'), [apps]);
 
   function ouvrir(a: App) {
@@ -43,34 +69,25 @@ export function Home() {
 
   return (
     <div className="home">
-      <header className="topbar" data-tauri-drag-region>
-        <Lockup size={32} />
-        <span className="spacer" />
-        <MinuteurChip />
-        <AmbianceSwitch />
-        <ThemeSwitch />
-        <MenuProfil />
-        <ControlesFenetre />
-      </header>
-      <main className="home-body vue-entree">
+      <div className="home-body vue-entree">
         <div style={{ textAlign: 'center' }}>
           <p className="kicker">
             {upper(fmtJourLong(now))} · {nbAujourdhui === 0 ? 'RIEN À L’AGENDA AUJOURD’HUI' : `${nbAujourdhui} ÉVÉNEMENT${nbAujourdhui > 1 ? 'S' : ''} AUJOURD’HUI`}
           </p>
           <h1 className="display display-xl" style={{ marginTop: 8 }}>
-            {nouveau ? 'Bienvenue' : 'Bon retour'}, {user.prenom}.
+            Menu
           </h1>
         </div>
 
-        <button className="search home-search" onClick={() => setPalette(true)} aria-label="Rechercher une app, un projet, un fichier">
+        <button className="search home-search" onClick={() => ouvrirMenu()} aria-label="Rechercher une app, un projet, un fichier, ou poser une question à Contrôle">
           <Icon name="recherche" size={18} />
           <span className="grow">Rechercher une app, un projet, un fichier…</span>
           <span className="kbd">{MOD} K</span>
         </button>
 
         <nav aria-label="Apps" className="tiles">
-          {VUES_CAPSULE.map((v) => (
-            <button key={v.vue} className="tile" onClick={() => aller(v.vue)} aria-label={v.label}>
+          {tuilesCapsule.map((v) => (
+            <button key={v.vue} className="tile" title={`${v.nom} · ${v.sens}`} onClick={() => (v.vue === 'controle' ? ouvrirMenu('') : aller(v.vue))} aria-label={v.label}>
               <span className="tile-icon">
                 <Icon name={v.icone} size={38} stroke={1.6} />
               </span>
@@ -80,6 +97,7 @@ export function Home() {
                 </span>
               )}
               <span className="tile-name">{v.nom}</span>
+              <span className="tile-sens">{v.sens}</span>
             </button>
           ))}
           {visibles.map((a) => (
@@ -160,7 +178,7 @@ export function Home() {
         <p className="small muted" style={{ textAlign: 'center' }}>
           Glisse les apps pour les réordonner. Clic droit pour les gérer.
         </p>
-      </main>
+      </div>
       {edition?.quoi === 'modifier' && <ModifierApp app={edition.app} onClose={() => setEdition(null)} />}
       {edition?.quoi === 'supprimer' && <SupprimerApp app={edition.app} onClose={() => setEdition(null)} />}
       {edition?.quoi === 'connecter' && (

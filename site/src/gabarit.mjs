@@ -27,7 +27,7 @@ const textes = {
     accueil: 'Capsule, accueil',
     autreLangue: { code: 'en', libelle: 'English' },
     navSections: 'Sections',
-    sections: [['Orbite', 'orbite'], ['Constellation', 'constellation'], ['Contrôle', 'controle'], ['Pour qui', 'pour-qui'], ['Comparer', 'comparatif'], ['FAQ', 'faq']],
+    sections: [['Aujourd’hui', 'orbite'], ['Constellations', 'constellation'], ['Contrôle', 'controle'], ['Pour qui', 'pour-qui'], ['Comparer', 'comparatif'], ['FAQ', 'faq']],
     telecharger: 'Télécharger',
     navPied: 'Liens utiles',
     pied: [
@@ -45,7 +45,7 @@ const textes = {
     accueil: 'Capsule, home',
     autreLangue: { code: 'fr', libelle: 'Français' },
     navSections: 'Sections',
-    sections: [['Orbite', 'orbite'], ['Constellation', 'constellation'], ['Contrôle', 'controle'], ['Who it is for', 'pour-qui'], ['Compare', 'comparatif'], ['FAQ', 'faq']],
+    sections: [['Aujourd’hui', 'orbite'], ['Constellations', 'constellation'], ['Contrôle', 'controle'], ['Who it is for', 'pour-qui'], ['Compare', 'comparatif'], ['FAQ', 'faq']],
     telecharger: 'Download',
     navPied: 'Useful links',
     pied: [

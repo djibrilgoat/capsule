@@ -5,12 +5,24 @@ export const ETAPES: Record<ProjetType, string[]> = {
   client: ['Prospect', 'Devis signé', 'En cours', 'Livré', 'Payé'],
   cours: ['Sujet', 'Recherches', 'Production', 'Soutenance', 'Note'],
   perso: ['Idée', 'En cours', 'En ligne', 'Terminé'],
+  entrepreneurial: ['Idée', 'Problème vérifié', 'Prototype', 'Premiers utilisateurs', 'Lancement'],
+};
+
+/** Questions de passage proposées : facultatives, on peut les changer ou les effacer. Clé = indice de l'étape à atteindre. */
+export const PASSAGES: Partial<Record<ProjetType, Record<string, string>>> = {
+  entrepreneurial: {
+    '1': 'As-tu parlé à au moins cinq personnes concernées par le problème ?',
+    '2': 'Peux-tu montrer une première version, même à la main, en moins de cinq minutes ?',
+    '3': 'Au moins trois personnes s’en servent-elles sans que tu sois à côté ?',
+    '4': 'Sais-tu qui paie, combien, et comment le prochain utilisateur te trouve ?',
+  },
 };
 
 export const TYPES_PROJET: { id: ProjetType; label: string }[] = [
   { id: 'client', label: 'Client' },
   { id: 'cours', label: 'Cours ou projet scolaire' },
   { id: 'perso', label: 'Perso' },
+  { id: 'entrepreneurial', label: 'Projet entrepreneurial' },
 ];
 
 export function avancement(p: Projet): number {

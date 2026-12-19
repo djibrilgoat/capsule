@@ -158,7 +158,7 @@ export function deviner(titre: string): EcheanceType {
   return 'rdv';
 }
 
-function trouverVisio(ev: VEvent): string | null {
+export function trouverVisio(ev: VEvent): string | null {
   for (const s of [ev.url, ev.location, ev.description]) {
     if (!s) continue;
     const m = s.match(/https?:\/\/[^\s<>"]+/g);

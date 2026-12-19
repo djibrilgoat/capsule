@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Icon } from '../brand/icons';
-import { APPS_CAPSULE, CATEGORIES, DESCRIPTIONS_CAPSULE, OUTILS, nomDepuisUrl, normaliserUrl, vueInterne, type Categorie, type Outil } from '../core/catalogue';
+import { APPS_CAPSULE, CATEGORIES, DESCRIPTIONS_CAPSULE, OUTILS, nomDepuisUrl, normaliserUrl, vueInterne, type Categorie, type Outil, INTEGRATIONS, integration } from '../core/catalogue';
 import { CONNECTEURS, synchroniserApp } from '../core/connecteurs';
 import type { App } from '../core/models';
 import { insert } from '../core/repo';
@@ -79,8 +79,11 @@ export function Catalogue() {
       </form>
 
       <h2 className="kicker" style={{ marginTop: 8 }}>
-        Apps connectées · Capsule lit et relie leurs données
+        {INTEGRATIONS.relie.label} · iCal, Notion, GitHub, factures CSV
       </h2>
+      <p className="small muted" style={{ marginTop: -8 }}>
+        {INTEGRATIONS.relie.detail} Toutes les autres apps s’ouvrent dans Capsule, sans que Capsule lise leurs données.
+      </p>
       <div className="grid-fill">
         {CONNECTEURS.map((c) => {
           const outilsC = OUTILS.filter((o) => o.connecteur === c.id);
@@ -170,8 +173,11 @@ export function Catalogue() {
       </div>
 
       <h2 className="kicker" style={{ marginTop: 8 }}>
-        Par catégorie
+        {INTEGRATIONS.ouvre.label} · par catégorie
       </h2>
+      <p className="small muted" style={{ marginTop: -8 }}>
+        {INTEGRATIONS.ouvre.detail} La pastille « relié » signale celles qu’on peut aussi relier à un projet.
+      </p>
       <div className="stack-sm">
         {(Object.keys(CATEGORIES) as Categorie[])
           .filter((cat) => cat !== 'web' && OUTILS.some((o) => o.categorie === cat && !o.url.startsWith('capsule://')))
@@ -207,6 +213,7 @@ export function Catalogue() {
                       }}
                     >
                       {installee ? `${o.nom} · installée` : `+ ${o.nom}`}
+                      {integration(o) === 'relie' && <span className="tiny" style={{ marginLeft: 6, color: 'var(--vt)' }}>relié</span>}
                     </button>
                   );
                 })}

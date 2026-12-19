@@ -1,27 +1,33 @@
 import { CarteProjets } from './projets/CarteProjets';
 import { PlanDuJour } from './taches/PlanDuJour';
-import { useEffect, useMemo, useState } from 'react';
+import { ProchainesActions } from './taches/ProchainesActions';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { importerIcs } from '../core/importIcs';
+import { RappelsVisite } from '../ui/Visite';
 import { Icon } from '../brand/icons';
 import { estVisio } from '../core/catalogue';
 import { aExemple, chargerExemple } from '../core/demo';
 import type { Briefing, Echeance, Ref } from '../core/models';
 import { progression } from '../core/objectifs';
 import { avancement, etapeLabel } from '../core/projets';
-import { insert } from '../core/repo';
+import { insert, setReglage } from '../core/repo';
 import { addDays, dayKey, fmtHeure, fmtJourCourt, fmtJourLong, fromInputs, sameDay, startOfDay, startOfWeek, toInputDate, upper } from '../lib/dates';
 import { useNoyau } from '../state/noyau';
-import { useFiltreEspace, useUi } from '../state/ui';
+import { ouvrirSectionReglages, useUi } from '../state/ui';
 import { Field, Gauge, Modal } from '../ui/kit';
 
-/** Orbite répond à « Où j'en suis aujourd'hui ? ». */
+/** Aujourd'hui (l'ancien Orbite) répond à « Où j'en suis aujourd'hui ? ». Il montre tous les projets, sans filtre. */
 export function Orbite() {
   const { user, echeances, objectifs, projets, alertes, espaces, briefings, contexte, apps } = useNoyau();
-  const { espace, aller, ouvrirApp } = useUi();
-  const filtre = useFiltreEspace();
+  const { aller, ouvrirApp } = useUi();
+  const allerReglages = (section: string) => {
+    ouvrirSectionReglages(section);
+    aller('reglages');
+  };
+  const filtre = useCallback((_x: unknown) => true, []);
   const [periode, setPeriode] = useState<'jour' | 'semaine'>('jour');
   const [ajout, setAjout] = useState(false);
   const now = new Date();
-  const espaceLabel = espace === 'tout' ? 'Tous les espaces' : espaces.find((e) => e.id === espace)?.nom ?? '';
   const nomEspace = (id: string | null) => espaces.find((e) => e.id === id)?.nom ?? '';
 
   const agenda = useMemo(() => {
@@ -38,7 +44,7 @@ export function Orbite() {
   }, [objectifs, filtre]);
 
   const enCours = projets.filter((p) => p.statut === 'actif' && filtre(p));
-  const alertesF = alertes.filter((a) => espace === 'tout' || a.espaceIds.length === 0 || a.espaceIds.includes(espace));
+  const alertesF = alertes;
 
   function rejoindre(e: Echeance) {
     const visio = apps.find((a) => a.categorie === 'visio' && e.url && a.url && new URL(e.url).hostname === new URL(a.url).hostname) ?? apps.find((a) => a.categorie === 'visio');
@@ -50,16 +56,19 @@ export function Orbite() {
     <div className="page stack">
       <div>
         <p className="kicker">
-          {upper(fmtJourLong(now))} · {upper(espaceLabel)}
+          AUJOURD’HUI · {upper(fmtJourLong(now))}
         </p>
         <h1 className="display display-xl" style={{ marginTop: 6 }}>
           Bon retour, {user.prenom}.
         </h1>
       </div>
 
-      <PlanDuJour />
+      <RappelsVisite />
 
       <BriefingCard briefings={briefings} />
+
+      <ProchainesActions />
+      <PlanDuJour />
 
       {projets.length === 0 && <Exemple />}
 
@@ -78,6 +87,7 @@ export function Orbite() {
                   7 jours
                 </button>
               </div>
+              <BoutonImportIcs />
               <button className="icon-btn sm" aria-label="Ajouter une échéance" onClick={() => setAjout(true)}>
                 <Icon name="plus" size={16} />
               </button>
@@ -167,6 +177,11 @@ export function Orbite() {
                   Voir le budget
                 </button>
               )}
+              {a.type === 'sauvegarde' && (
+                <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => allerReglages('donnees')}>
+                  Régler la sauvegarde
+                </button>
+              )}
             </div>
           ))}
           {alertesF.slice(1, 4).map((a) => (
@@ -186,6 +201,11 @@ export function Orbite() {
               {a.type === 'budget' && (
                 <button className="btn-link" onClick={() => aller('budget')}>
                   Voir
+                </button>
+              )}
+              {a.type === 'sauvegarde' && (
+                <button className="btn-link" onClick={() => allerReglages('donnees')}>
+                  Régler
                 </button>
               )}
             </div>
@@ -218,7 +238,7 @@ export function Orbite() {
             </span>
           </button>
         ))}
-        {enCours.length === 0 && <p className="muted">Aucun projet en cours {espace === 'tout' ? '' : 'dans cet Espace'}.</p>}
+        {enCours.length === 0 && <p className="muted">Aucun projet en cours.</p>}
       </section>
       {ajout && <AjoutEcheance onClose={() => setAjout(false)} />}
     </div>
@@ -226,18 +246,18 @@ export function Orbite() {
 }
 
 function BriefingCard({ briefings }: { briefings: Briefing[] }) {
-  const { aller } = useUi();
+  const { ouvrirMenu } = useUi();
   const [type, setType] = useState<'jour' | 'semaine'>('jour');
   const now = new Date();
   const cle = type === 'jour' ? dayKey(now) : dayKey(startOfWeek(now));
   const b = briefings.find((x) => x.type === type && x.date === cle);
   return (
-    <section className="card brief" aria-label="Contrôle, briefing">
+    <section className="card brief" aria-label="Contrôle, l’assistant : briefing" data-visite="briefing">
       <div className="inline" style={{ gap: 12 }}>
         <span className="ctrl-badge">
           <Icon name="controle" size={20} stroke={1.9} />
         </span>
-        <h2 className="kicker">Contrôle · {type === 'jour' ? 'briefing du jour' : 'briefing de la semaine'}</h2>
+        <h2 className="kicker">Contrôle · l’assistant · {type === 'jour' ? 'briefing du jour' : 'briefing de la semaine'}</h2>
         <div className="segmented" role="group" aria-label="Type de briefing">
           <button aria-pressed={type === 'jour'} onClick={() => setType('jour')}>
             Jour
@@ -267,11 +287,12 @@ function BriefingCard({ briefings }: { briefings: Briefing[] }) {
         <p className="muted">Contrôle prépare ton briefing…</p>
       )}
       <div className="inline">
-        <button className="btn" onClick={() => aller('controle')}>
-          Tous les briefings
-        </button>
-        <button className="btn btn-soft" onClick={() => aller('controle', { question: 'Sur quoi devrais-je me concentrer ?' })}>
+        <button className="btn btn-soft" onClick={() => ouvrirMenu('Sur quoi devrais-je me concentrer ?')}>
           Sur quoi me concentrer ?
+        </button>
+        <button className="btn" onClick={() => ouvrirMenu('')}>
+          <Icon name="controle" size={16} />
+          Poser une question
         </button>
       </div>
     </section>
@@ -331,6 +352,57 @@ function Exemple() {
         {busy ? 'Chargement…' : 'Charger l’exemple'}
       </button>
     </div>
+  );
+}
+
+/**
+ * Importer un fichier .ics (emploi du temps de l'ENT) : les échéances sont créées une fois.
+ * Le champ de fichier caché est cliqué par ce bouton, et par la visite guidée (data-visite="import").
+ */
+export function BoutonImportIcs({ libelle = false }: { libelle?: boolean }) {
+  const { echeances, projets, recharger } = useNoyau();
+  const { toast } = useUi();
+  const ref = useRef<HTMLInputElement>(null);
+  async function lire(f: File) {
+    try {
+      const r = await importerIcs(await f.text(), echeances, projets);
+      await recharger();
+      await setReglage('rappel_import', false);
+      toast({
+        message: r.ajoutees
+          ? `${r.ajoutees} échéance${r.ajoutees > 1 ? 's' : ''} ajoutée${r.ajoutees > 1 ? 's' : ''} depuis ${f.name}${r.dejaLa ? `, ${r.dejaLa} déjà là` : ''}.`
+          : `Rien de nouveau dans ${f.name} : tout était déjà importé.`,
+        son: r.ajoutees ? 'succes' : undefined,
+      });
+    } catch (e) {
+      toast({ message: e instanceof Error ? e.message : 'Import impossible.' });
+    }
+  }
+  return (
+    <>
+      <input
+        ref={ref}
+        id="import-ics"
+        type="file"
+        accept=".ics,text/calendar"
+        hidden
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (f) void lire(f);
+        }}
+      />
+      {libelle ? (
+        <button className="btn btn-sm" data-visite="import" onClick={() => ref.current?.click()}>
+          <Icon name="agenda" size={16} />
+          Importer un fichier .ics
+        </button>
+      ) : (
+        <button className="icon-btn sm" data-visite="import" aria-label="Importer un fichier .ics" title="Importer un fichier .ics (emploi du temps)" onClick={() => ref.current?.click()}>
+          <Icon name="telecharger" size={16} />
+        </button>
+      )}
+    </>
   );
 }
 

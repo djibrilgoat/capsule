@@ -273,7 +273,7 @@ function ProjetsDeGrille({ grille }: { grille: Grille }) {
               </button>
             );
           })}
-          {choix.length === 0 && <p className="small muted" style={{ padding: 8 }}>Aucun projet. Crée-en un dans Constellation.</p>}
+          {choix.length === 0 && <p className="small muted" style={{ padding: 8 }}>Aucun projet. Crée-en un dans Constellations.</p>}
         </div>
       )}
     </div>

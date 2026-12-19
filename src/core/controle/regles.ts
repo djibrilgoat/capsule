@@ -111,7 +111,7 @@ export function briefingJour(r: Resume): Redaction {
     if (points.length >= 4) break;
     const t = e.type ?? 'autre';
     const heure = e.date ? fmtHeure(e.date) : '';
-    const conseil = e.extra?.visio ? 'le lien de visio est prêt dans Orbite.' : CONSEILS[t] ?? '';
+    const conseil = e.extra?.visio ? 'le lien de visio est prêt dans Aujourd’hui.' : CONSEILS[t] ?? '';
     const titre = new RegExp(TYPE_LABEL[t] ?? '^$', 'i').test(e.ref.label) ? e.ref.label : `${TYPE_LABEL[t] ?? 'Événement'} « ${e.ref.label} »`;
     points.push(point(`${heure} · ${titre} : ${conseil}`.trim(), e.ref));
   }

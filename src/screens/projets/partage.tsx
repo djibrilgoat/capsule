@@ -26,7 +26,7 @@ interface Element {
 
 /** Tout ce qui est relié au projet, tel que le partage l'enverra. */
 function useElements(projet: Projet) {
-  const { echeances, liens, documents, personnes, projetPersonnes, activites, taches } = useNoyau();
+  const { echeances, liens, documents, personnes, projetPersonnes, activites, taches, notes, journal, fichiers } = useNoyau();
   return useMemo(() => {
     const groupes: { titre: string; elements: Element[] }[] = [
       {
@@ -34,6 +34,18 @@ function useElements(projet: Projet) {
         elements: taches
           .filter((t) => t.projet_id === projet.id)
           .map((t) => ({ table: 'taches', id: t.id, titre: t.titre, detail: t.fait ? 'faite' : 'à faire', ligne: t })),
+      },
+      {
+        titre: 'Notes',
+        elements: notes.filter((x) => x.projet_id === projet.id).map((x) => ({ table: 'notes', id: x.id, titre: x.titre, detail: 'page de notes', ligne: x })),
+      },
+      {
+        titre: 'Journal',
+        elements: journal.filter((x) => x.projet_id === projet.id).map((x) => ({ table: 'journal', id: x.id, titre: x.texte, detail: x.type === 'appris' ? 'appris' : 'décision', ligne: x })),
+      },
+      {
+        titre: 'Fichiers joints',
+        elements: fichiers.filter((x) => x.projet_id === projet.id).map((x) => ({ table: 'fichiers', id: x.id, titre: x.nom, detail: x.contenu ? 'copié' : 'référencé', ligne: x })),
       },
       {
         titre: 'Échéances',
@@ -76,7 +88,7 @@ function useElements(projet: Projet) {
       },
     ];
     return groupes.filter((g) => g.elements.length);
-  }, [echeances, liens, documents, personnes, projetPersonnes, activites, taches, projet.id]);
+  }, [echeances, liens, documents, personnes, projetPersonnes, activites, taches, notes, journal, fichiers, projet.id]);
 }
 
 function ListeElements({ projet, partage }: { projet: Projet; partage: Partage | undefined }) {
@@ -186,7 +198,7 @@ export function PartagerConstellation({ projet, onClose }: { projet: Projet; onC
     return (
       <Modal
         titre="Partager la Constellation"
-        kicker={projet.nom}
+        kicker={`${projet.nom} · ton projet et tout ce qui y est relié`}
         onClose={onClose}
         wide
         actions={
@@ -204,9 +216,10 @@ export function PartagerConstellation({ projet, onClose }: { projet: Projet; onC
           Ton binôme recevra ce projet et tout ce qui y est relié, dans sa propre Capsule. Chacun voit les modifications de l’autre en moins d’une minute.
           Clique sur l’œil pour garder un élément privé.
         </p>
+        <p className="small muted">Si vous modifiez la même tâche ou la même page de notes en même temps, la version la plus récente gagne.</p>
         <p className="small muted" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
           <Icon name="cadenas" size={16} />
-          <span>Chiffré de bout en bout : le serveur ne garde qu’un bloc illisible. La clé est dans le lien, ne l’envoie qu’à qui tu veux.</span>
+          <span>Le serveur transporte ton projet chiffré sans pouvoir le lire. Sans le lien, personne ne peut l’ouvrir. Si tu perds le lien, on ne peut pas le retrouver pour toi.</span>
         </p>
         <Field label="Ton prénom, vu par ton binôme">
           <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} />
@@ -221,7 +234,7 @@ export function PartagerConstellation({ projet, onClose }: { projet: Projet; onC
   return (
     <Modal
       titre="Constellation partagée"
-      kicker={projet.nom}
+      kicker={`${projet.nom} · ton projet, à plusieurs`}
       onClose={onClose}
       wide
       actions={
@@ -265,7 +278,7 @@ export function PartagerConstellation({ projet, onClose }: { projet: Projet; onC
       }
     >
       {proprio && (
-        <Field label="Lien à envoyer" hint="Il suffit de le coller dans Capsule : Constellation, Choisir le projet, Rejoindre un projet partagé.">
+        <Field label="Lien à envoyer" hint="Il suffit de le coller dans Capsule : Constellations, Choisir le projet, Rejoindre un projet partagé.">
           <div className="inline" style={{ flexWrap: 'nowrap' }}>
             <input id="lien-partage" className="input grow" readOnly value={lien} onFocus={(e) => e.currentTarget.select()} />
             <button className="btn btn-primary" onClick={() => void copier()}>

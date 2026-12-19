@@ -43,8 +43,19 @@ interface UiValue {
   aller: (v: Vue, opts?: { projetId?: string | null; question?: string | null }) => void;
   accueil: () => void;
   ouvrirApp: (appId: string, url?: string | null) => void;
+  /** Le Menu, au centre du dock : apps, recherche, outils, actions. */
   palette: boolean;
   setPalette: (o: boolean) => void;
+  /** Ouvre le Menu, avec une question pour Contrôle si besoin. */
+  ouvrirMenu: (question?: string) => void;
+  menuQuestion: string | null;
+  /** Saisie rapide : une tâche, une décision, un appris ou une idée, sans ouvrir le projet. */
+  saisie: boolean;
+  setSaisie: (o: boolean) => void;
+  /** Visite guidée : null = fermée, sinon le parcours affiché. */
+  visite: 'ancien' | 'nouveau' | null;
+  lancerVisite: (qui?: 'ancien' | 'nouveau') => void;
+  fermerVisite: () => void;
   toasts: Toast[];
   toast: (t: Omit<Toast, 'id'>) => number;
   fermerToast: (id: number, expire?: boolean) => void;
@@ -74,7 +85,8 @@ const Ctx = createContext<UiValue | null>(null);
 
 export function UiProvider({ children }: { children: ReactNode }) {
   const { user, recharger } = useNoyau();
-  const [screen, setScreen] = useState<'home' | 'app'>('home');
+  // Capsule s'ouvre sur Aujourd'hui ; la grille de toutes les apps reste dans le Menu.
+  const [screen, setScreen] = useState<'home' | 'app'>('app');
   const [vue, setVue] = useState<Vue>('orbite');
   const [appId, setAppId] = useState<string | null>(null);
   const [appUrl, setAppUrl] = useState<string | null>(null);
@@ -82,7 +94,23 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [question, setQuestion] = useState<string | null>(null);
   const [espace, setEspace] = useState('tout');
   const [theme, setThemeState] = useState<Theme>(user.theme ?? 'nuit');
-  const [palette, setPalette] = useState(false);
+  const [palette, setPaletteState] = useState(false);
+  const [menuQuestion, setMenuQuestion] = useState<string | null>(null);
+  const [visite, setVisite] = useState<'ancien' | 'nouveau' | null>(null);
+  const [saisie, setSaisie] = useState(false);
+  const setPalette = useCallback((o: boolean) => {
+    setPaletteState(o);
+    if (!o) setMenuQuestion(null);
+  }, []);
+  const ouvrirMenu = useCallback((q?: string) => {
+    setMenuQuestion(q ?? null);
+    setPaletteState(true);
+  }, []);
+  const lancerVisite = useCallback((qui: 'ancien' | 'nouveau' = 'ancien') => {
+    setPaletteState(false);
+    setVisite(qui);
+  }, []);
+  const fermerVisite = useCallback(() => setVisite(null), []);
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [overlays, setOverlays] = useState(0);
   const [minuteur, setMinuteur] = useState<Minuteur>(() => {
@@ -160,6 +188,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
   );
 
   const aller = useCallback((v: Vue, opts?: { projetId?: string | null; question?: string | null }) => {
+    // Contrôle n'a plus de page : ses questions passent par le Menu.
+    if (v === 'controle') {
+      setMenuQuestion(opts?.question ?? '');
+      setPaletteState(true);
+      return;
+    }
     setScreen('app');
     setVue(v);
     if (opts?.projetId !== undefined) setProjetId(opts.projetId);
@@ -239,6 +273,13 @@ export function UiProvider({ children }: { children: ReactNode }) {
         ouvrirApp,
         palette,
         setPalette,
+        ouvrirMenu,
+        menuQuestion,
+        saisie,
+        setSaisie,
+        visite,
+        lancerVisite,
+        fermerVisite,
         toasts,
         toast,
         fermerToast,
@@ -258,6 +299,16 @@ export function UiProvider({ children }: { children: ReactNode }) {
       {children}
     </Ctx.Provider>
   );
+}
+
+/** Ouvre Réglages directement sur une section (« donnees », « outils »…). */
+/** Ouvre un projet sur un onglet précis (tâches, notes, journal, fichiers, budget). */
+export function demanderOngletProjet(onglet: string) {
+  sessionStorage.setItem('capsule.projet.onglet', onglet);
+}
+
+export function ouvrirSectionReglages(section: string) {
+  sessionStorage.setItem('capsule.reglages.section', section);
 }
 
 export function useUi(): UiValue {

@@ -4,7 +4,8 @@ import { connecteur, contexte, synchroniserApp } from '../../core/connecteurs';
 import { chercherPages } from '../../core/connecteurs/notion';
 import { chargerGrilles, grilleDuLien, relierGrille } from '../../core/grille';
 import type { App, Document, Grille, LienType, PersonneRole, Projet, ProjetType } from '../../core/models';
-import { ETAPES, TYPES_PROJET } from '../../core/projets';
+import { ETAPES, PASSAGES, TYPES_PROJET } from '../../core/projets';
+import { ajouterTache } from '../../core/taches';
 import { insert, update } from '../../core/repo';
 import { fromInputs, toInputDate } from '../../lib/dates';
 import { slug } from '../../lib/format';
@@ -54,12 +55,37 @@ function propositions(apps: App[]) {
   return out;
 }
 
+/** Les quatre questions de la fiche projet. Aucune n'est obligatoire. */
+export const QUESTIONS_FICHE = [
+  { cle: 'probleme', label: 'Quel problème ?', aide: 'Ce qui ne va pas aujourd’hui, en une phrase.', exemple: 'Les étudiants perdent leurs rendus entre cinq outils.' },
+  { cle: 'pour_qui', label: 'Pour qui ?', aide: 'Les personnes qui ont ce problème.', exemple: 'Les étudiants de BUT en projet tutoré.' },
+  { cle: 'resultat_vise', label: 'Quel résultat visé ?', aide: 'Ce qui sera vrai quand le projet aura réussi.', exemple: '20 étudiants l’utilisent chaque semaine en juin.' },
+  { cle: 'prochaine_etape', label: 'Quelle prochaine étape ?', aide: 'La toute prochaine chose à faire. Elle devient ta première tâche.', exemple: 'Interroger cinq étudiants avant vendredi.' },
+] as const;
+type CleFiche = (typeof QUESTIONS_FICHE)[number]['cle'];
+
 export function NouveauProjet({ onClose }: { onClose: () => void }) {
-  const { espaces, apps, objectifs, recharger } = useNoyau();
+  const { espaces, apps, objectifs, recharger, user } = useNoyau();
   const { espace, aller, ouvrirApp, toast } = useUi();
   const [nom, setNom] = useState('');
-  const [type, setType] = useState<ProjetType>('client');
-  const [esp, setEsp] = useState(espace !== 'tout' ? espace : espaces.find((e) => e.type === 'freelance')?.id ?? espaces[0]?.id ?? '');
+  const [fiche, setFiche] = useState<Record<CleFiche, string>>({ probleme: '', pour_qui: '', resultat_vise: '', prochaine_etape: '' });
+  const [type, setType] = useState<ProjetType>(user.profils.includes('etudiant') ? 'cours' : 'client');
+  const [plus, setPlus] = useState(false);
+  // Le filtre suit le type de projet, tant qu'on ne l'a pas choisi à la main.
+  const espaceDuType = (t: ProjetType) => {
+    const voulu = t === 'client' ? 'freelance' : t === 'cours' ? 'etudes' : user.profils.includes('etudiant') && t === 'entrepreneurial' ? 'etudes' : 'perso';
+    return espaces.find((e) => e.type === voulu)?.id ?? espaces[0]?.id ?? '';
+  };
+  const [esp, setEspState] = useState(espace !== 'tout' ? espace : espaceDuType(type));
+  const [espChoisi, setEspChoisi] = useState(espace !== 'tout');
+  const setEsp = (id: string) => {
+    setEspState(id);
+    setEspChoisi(true);
+  };
+  const choisirType = (t: ProjetType) => {
+    setType(t);
+    if (!espChoisi) setEspState(espaceDuType(t));
+  };
   const [echeance, setEcheance] = useState('');
   const [motsCles, setMotsCles] = useState('');
   const [objectif, setObjectif] = useState('');
@@ -72,6 +98,7 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
   async function creer() {
     if (!nom.trim()) return setErreur('Donne un nom au projet.');
     setBusy(true);
+    const f = (k: CleFiche) => fiche[k].trim() || null;
     const p = await insert('projets', {
       nom: nom.trim(),
       type,
@@ -82,14 +109,24 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
       statut: 'actif',
       mots_cles: motsCles.split(',').map((s) => s.trim()).filter(Boolean),
       description: null,
+      probleme: f('probleme'),
+      pour_qui: f('pour_qui'),
+      resultat_vise: f('resultat_vise'),
+      prochaine_etape: f('prochaine_etape'),
+      passages: PASSAGES[type] ?? {},
     });
+    // La prochaine étape devient la première tâche du projet : c'est ta prochaine action.
+    if (f('prochaine_etape')) await ajouterTache(f('prochaine_etape')!, p.id, { priorite: 3 });
     if (personne.trim()) {
       const pe = await insert('personnes', { nom: personne.trim(), role: type === 'client' ? 'client' : type === 'cours' ? 'prof' : 'autre', contact: null });
       await insert('projet_personnes', { projet_id: p.id, personne_id: pe.id });
     }
-    if (objectif) await insert('objectif_projets', { objectif_id: objectif, projet_id: p.id });
+    if (objectif) {
+      await insert('objectif_projets', { objectif_id: objectif, projet_id: p.id });
+      await update('objectifs', objectif, { projet_id: p.id });
+    }
     let aOuvrir: { app: App; url: string } | null = null;
-    for (const prop of props) {
+    for (const prop of plus ? props : []) {
       if (!choix[prop.app.id]) continue;
       if (prop.api) {
         try {
@@ -114,7 +151,7 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       titre="Nouveau projet"
-      kicker="Constellation"
+      kicker="Constellations · tes projets"
       onClose={onClose}
       wide
       actions={
@@ -129,63 +166,76 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
       }
     >
       <Field label="Nom du projet" error={erreur}>
-        <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. : Site Boulangerie Martin" />
+        <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. : Appli de covoiturage du campus" autoFocus />
       </Field>
-      <div className="form-grid">
-        <Field label="Type">
-          <select className="select" value={type} onChange={(e) => setType(e.target.value as ProjetType)}>
-            {TYPES_PROJET.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Espace">
-          <select className="select" value={esp} onChange={(e) => setEsp(e.target.value)}>
-            {espaces.map((e) => (
-              <option key={e.id} value={e.id}>
-                {e.nom}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field label="Échéance">
-          <input className="input" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
-        </Field>
+      <div className="pills" role="radiogroup" aria-label="Type de projet" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+        {TYPES_PROJET.map((t) => (
+          <button key={t.id} type="button" role="radio" className="pill sm" aria-checked={type === t.id} aria-pressed={type === t.id} onClick={() => choisirType(t.id)}>
+            {t.label}
+          </button>
+        ))}
       </div>
       <p className="small muted">Étapes : {ETAPES[type].join(' → ')}</p>
-      <div className="form-grid">
-        <Field label={type === 'client' ? 'Client' : type === 'cours' ? 'Prof ou tuteur' : 'Personne'}>
-          <input className="input" value={personne} onChange={(e) => setPersonne(e.target.value)} placeholder="Facultatif" />
+      <p className="kicker" style={{ marginTop: 4 }}>
+        Quatre questions · aucune n’est obligatoire
+      </p>
+      {QUESTIONS_FICHE.map((q) => (
+        <Field key={q.cle} label={q.label} hint={q.aide}>
+          <input className="input" value={fiche[q.cle]} onChange={(e) => setFiche((f) => ({ ...f, [q.cle]: e.target.value }))} placeholder={q.exemple} />
         </Field>
-        <Field label="Contribue à l’objectif">
-          <select className="select" value={objectif} onChange={(e) => setObjectif(e.target.value)}>
-            <option value="">Aucun</option>
-            {objectifs.map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.nom}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-      <Field label="Mots-clés" hint="Séparés par des virgules. Capsule rattache automatiquement les événements et factures qui les contiennent.">
-        <input className="input" value={motsCles} onChange={(e) => setMotsCles(e.target.value)} placeholder="boulangerie, martin" />
-      </Field>
-      {props.length > 0 && (
-        <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-          <legend className="kicker" style={{ padding: 0, marginBottom: 8 }}>
-            Créer et relier
-          </legend>
-          {props.map((p) => (
-            <label key={p.app.id} className="check">
-              <input type="checkbox" checked={!!choix[p.app.id]} onChange={(e) => setChoix((c) => ({ ...c, [p.app.id]: e.target.checked }))} />
-              {p.label}
-              {!p.api && <span className="tiny muted">· tu le crées, Capsule le relie</span>}
-            </label>
-          ))}
-        </fieldset>
+      ))}
+      <button type="button" className="btn-link" style={{ alignSelf: 'flex-start' }} aria-expanded={plus} onClick={() => setPlus((x) => !x)}>
+        {plus ? 'Moins d’options' : 'Plus d’options : échéance, personne, filtre, apps à relier'}
+      </button>
+      {plus && (
+        <>
+          <div className="form-grid">
+            <Field label="Filtre (Espace)">
+              <select className="select" value={esp} onChange={(e) => setEsp(e.target.value)}>
+                {espaces.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nom}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Échéance">
+              <input className="input" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
+            </Field>
+            <Field label={type === 'client' ? 'Client' : type === 'cours' ? 'Prof ou tuteur' : 'Personne'}>
+              <input className="input" value={personne} onChange={(e) => setPersonne(e.target.value)} placeholder="Facultatif" />
+            </Field>
+          </div>
+          <div className="form-grid">
+            <Field label="Mesurer le résultat avec un objectif">
+              <select className="select" value={objectif} onChange={(e) => setObjectif(e.target.value)}>
+                <option value="">Aucun</option>
+                {objectifs.map((o) => (
+                  <option key={o.id} value={o.id}>
+                    {o.nom}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Mots-clés" hint="Séparés par des virgules. Capsule rattache les événements et factures qui les contiennent.">
+              <input className="input" value={motsCles} onChange={(e) => setMotsCles(e.target.value)} placeholder="covoiturage, campus" />
+            </Field>
+          </div>
+          {props.length > 0 && (
+            <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <legend className="kicker" style={{ padding: 0, marginBottom: 8 }}>
+                Créer et relier
+              </legend>
+              {props.map((p) => (
+                <label key={p.app.id} className="check">
+                  <input type="checkbox" checked={!!choix[p.app.id]} onChange={(e) => setChoix((c) => ({ ...c, [p.app.id]: e.target.checked }))} />
+                  {p.label}
+                  {!p.api && <span className="tiny muted">· tu le crées, Capsule le relie</span>}
+                </label>
+              ))}
+            </fieldset>
+          )}
+        </>
       )}
     </Modal>
   );
@@ -199,8 +249,18 @@ export function ModifierProjet({ projet, onClose }: { projet: Projet; onClose: (
   const [description, setDescription] = useState(projet.description ?? '');
   const [motsCles, setMotsCles] = useState(projet.mots_cles.join(', '));
   const [etapes, setEtapes] = useState(projet.etapes.join(', '));
+  const [fiche, setFiche] = useState<Record<CleFiche, string>>({
+    probleme: projet.probleme ?? '',
+    pour_qui: projet.pour_qui ?? '',
+    resultat_vise: projet.resultat_vise ?? '',
+    prochaine_etape: projet.prochaine_etape ?? '',
+  });
+  const [budget, setBudget] = useState(projet.budget_prevu ? String(projet.budget_prevu / 100) : '');
+  const [passages, setPassages] = useState<Record<string, string>>(projet.passages ?? {});
+  const listeEtapes = etapes.split(',').map((s) => s.trim()).filter(Boolean);
   async function ok() {
-    const e = etapes.split(',').map((s) => s.trim()).filter(Boolean);
+    const e = listeEtapes;
+    const euros = parseFloat(budget.replace(',', '.'));
     await update('projets', projet.id, {
       nom: nom.trim() || projet.nom,
       espace_id: esp || null,
@@ -209,6 +269,12 @@ export function ModifierProjet({ projet, onClose }: { projet: Projet; onClose: (
       mots_cles: motsCles.split(',').map((s) => s.trim()).filter(Boolean),
       etapes: e.length ? e : projet.etapes,
       etape_courante: Math.min(projet.etape_courante, Math.max(0, (e.length || projet.etapes.length) - 1)),
+      probleme: fiche.probleme.trim() || null,
+      pour_qui: fiche.pour_qui.trim() || null,
+      resultat_vise: fiche.resultat_vise.trim() || null,
+      prochaine_etape: fiche.prochaine_etape.trim() || null,
+      budget_prevu: Number.isFinite(euros) && euros > 0 ? Math.round(euros * 100) : null,
+      passages: Object.fromEntries(Object.entries(passages).filter(([, v]) => v.trim())),
     });
     await recharger();
     onClose();
@@ -234,7 +300,7 @@ export function ModifierProjet({ projet, onClose }: { projet: Projet; onClose: (
         <Field label="Nom">
           <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} />
         </Field>
-        <Field label="Espace">
+        <Field label="Filtre (Espace)">
           <select className="select" value={esp} onChange={(e) => setEsp(e.target.value)}>
             <option value="">Aucun</option>
             {espaces.map((e) => (
@@ -247,13 +313,33 @@ export function ModifierProjet({ projet, onClose }: { projet: Projet; onClose: (
         <Field label="Échéance">
           <input className="input" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
         </Field>
+        <Field label="Budget prévu (€)" hint="L’enveloppe du projet. Les dépenses rattachées s’y comparent.">
+          <input className="input" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Ex. : 300" />
+        </Field>
       </div>
+      {QUESTIONS_FICHE.map((q) => (
+        <Field key={q.cle} label={q.label}>
+          <input className="input" value={fiche[q.cle]} onChange={(e) => setFiche((f) => ({ ...f, [q.cle]: e.target.value }))} placeholder={q.exemple} />
+        </Field>
+      ))}
       <Field label="Description">
         <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Client, lieu, contexte…" />
       </Field>
       <Field label="Étapes" hint="Séparées par des virgules.">
         <input className="input" value={etapes} onChange={(e) => setEtapes(e.target.value)} />
       </Field>
+      {listeEtapes.length > 1 && (
+        <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <legend className="kicker" style={{ padding: 0, marginBottom: 8 }}>
+            Questions de passage · facultatives
+          </legend>
+          {listeEtapes.slice(1).map((et, k) => (
+            <Field key={k + 1} label={`Avant « ${et} »`}>
+              <input className="input" value={passages[String(k + 1)] ?? ''} onChange={(e) => setPassages((x) => ({ ...x, [String(k + 1)]: e.target.value }))} placeholder="Ex. : as-tu parlé à au moins cinq personnes concernées ?" />
+            </Field>
+          ))}
+        </fieldset>
+      )}
       <Field label="Mots-clés" hint="Pour rattacher automatiquement événements et factures.">
         <input className="input" value={motsCles} onChange={(e) => setMotsCles(e.target.value)} />
       </Field>

@@ -22,6 +22,13 @@ export interface ProfilLocal {
 
 const KEY = 'capsule.profils';
 let currentUser: User | null = null;
+/**
+ * Clé de la Capsule ouverte, gardée en mémoire seulement (jamais écrite) :
+ * elle sert à chiffrer la sauvegarde automatique sans redemander le mot de passe.
+ * Elle est oubliée au verrouillage.
+ */
+let cleSession: string | null = null;
+export const cleDeSession = () => cleSession;
 
 function readProfils(): ProfilLocal[] {
   try {
@@ -89,6 +96,7 @@ export async function signUp(input: SignUpInput): Promise<User> {
   writeProfils([...profils, profil]);
   localStorage.setItem('capsule.dernierEmail', email);
   currentUser = user;
+  cleSession = key;
   return user;
 }
 
@@ -105,6 +113,7 @@ export async function signIn(email: string, password: string): Promise<User> {
   if (!user) throw new AuthError('Profil introuvable dans la base.');
   localStorage.setItem('capsule.dernierEmail', e);
   currentUser = user;
+  cleSession = key;
   return user;
 }
 
@@ -128,6 +137,7 @@ export async function installerProfil(profil: Omit<ProfilLocal, 'dbName' | 'crea
     writeProfils([...profils, complet]);
     localStorage.setItem('capsule.dernierEmail', complet.email);
     currentUser = user;
+    cleSession = key;
     return user;
   } catch (e) {
     setRepoUser(null);
@@ -139,6 +149,7 @@ export async function installerProfil(profil: Omit<ProfilLocal, 'dbName' | 'crea
 /** Verrouille Capsule : la base est refermée, la clé oubliée. */
 export async function signOut(): Promise<void> {
   currentUser = null;
+  cleSession = null;
   setRepoUser(null);
   await closeDb();
 }

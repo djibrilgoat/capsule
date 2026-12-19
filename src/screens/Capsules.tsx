@@ -1,14 +1,12 @@
-import { vueInterne } from '../core/catalogue';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../brand/icons';
 import { Symbole } from '../brand/Logo';
 import { initiales } from '../lib/format';
-import { MOD } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useSession } from '../state/session';
 import { useOverlay, useUi } from '../state/ui';
-import { AmbianceSwitch, AppGlyph, ControlesFenetre, ThemeSwitch } from '../ui/kit';
-import { VUES_CAPSULE } from './Home';
+import { AmbianceSwitch, ControlesFenetre, ThemeSwitch } from '../ui/kit';
+import { VUES_CAPSULE, nomVue } from './Home';
 
 /** Une capsule qui s'ouvre sur un panneau. Les apps intégrées passent en pause pendant qu'il est ouvert. */
 function CapsuleOuvrante({
@@ -52,39 +50,15 @@ function CapsuleOuvrante({
 
 /** Toutes les options de l'ancienne barre du haut, rangées dans une capsule. */
 export function CapsuleOptions() {
-  const { user, espaces } = useNoyau();
-  const { espace, setEspace, setPalette, aller, pleinEcran, basculerPleinEcran } = useUi();
+  const { user } = useNoyau();
+  const { aller, pleinEcran, basculerPleinEcran } = useUi();
   const { signOut } = useSession();
-  const nomEspace = espace === 'tout' ? 'Tout' : espaces.find((e) => e.id === espace)?.nom ?? 'Tout';
   return (
     <CapsuleOuvrante
-      label="Options : recherche, Espaces, affichage, profil"
+      label="Options : affichage, profil"
       cote="droite"
       contenu={(fermer) => (
         <div className="stack-sm" style={{ gap: 14 }}>
-          <button
-            className="search"
-            onClick={() => {
-              fermer();
-              setPalette(true);
-            }}
-          >
-            <Icon name="recherche" size={18} />
-            <span className="grow">Rechercher partout…</span>
-            <span className="kbd">{MOD} K</span>
-          </button>
-          <div>
-            <p className="kicker" style={{ marginBottom: 8 }}>
-              Espace
-            </p>
-            <div className="inline" style={{ gap: 6 }} role="group" aria-label="Espaces">
-              {[{ id: 'tout', nom: 'Tout' }, ...espaces].map((e) => (
-                <button key={e.id} className="pill sm" aria-pressed={espace === e.id} onClick={() => setEspace(e.id)}>
-                  {e.nom}
-                </button>
-              ))}
-            </div>
-          </div>
           <div className="inline" style={{ justifyContent: 'space-between' }}>
             <span className="small strong">Ambiance et thème</span>
             <span className="inline" style={{ gap: 8 }}>
@@ -129,8 +103,7 @@ export function CapsuleOptions() {
         </div>
       )}
     >
-      <Icon name="recherche" size={16} />
-      <span className="capsule-texte">{nomEspace}</span>
+      <span className="capsule-texte">{user.prenom}</span>
       <span className="capsule-avatar">{initiales(user.prenom)}</span>
     </CapsuleOuvrante>
   );
@@ -156,24 +129,11 @@ export function CapsulesDroite({ minuteur }: { minuteur: ReactNode }) {
   );
 }
 
-/** Contenu du dock : vues Capsule, apps de l'Espace, ajout, réglages, verrou. */
-export function useDockApps() {
-  const { apps } = useNoyau();
-  const { espace } = useUi();
-  return apps.filter(
-    (a) =>
-      a.etat !== 'masquee' &&
-      (espace === 'tout' || ((a.espaces.length === 0 || a.espaces.includes(espace)) && !a.masquee_dans.includes(espace))),
-  );
-}
-
 /** En plein écran, le dock devient une capsule flottante en haut à gauche. */
 export function CapsuleDock({ compact = false }: { compact?: boolean }) {
-  const { vue, appId, aller, accueil, ouvrirApp, apps } = { ...useUi(), apps: useNoyau().apps };
-  const dockApps = useDockApps();
+  const { vue, appId, aller, ouvrirMenu, apps } = { ...useUi(), apps: useNoyau().apps };
   const { signOut } = useSession();
-  const courant =
-    vue === 'app' ? apps.find((a) => a.id === appId)?.nom : VUES_CAPSULE.find((v) => v.vue === vue)?.nom ?? (vue === 'reglages' ? 'Réglages' : vue === 'catalogue' ? 'Ajouter' : vue === 'minuteur' ? 'Minuteur' : vue === 'budget' ? 'Budget' : vue === 'grilles' ? 'Grille' : '');
+  const courant = vue === 'app' ? apps.find((a) => a.id === appId)?.nom : nomVue(vue, true);
   return (
     <CapsuleOuvrante
       label="Ouvrir le dock"
@@ -184,33 +144,16 @@ export function CapsuleDock({ compact = false }: { compact?: boolean }) {
           f();
         };
         return (
-          <div className="dock-grille">
-            <button className="dock-tuile" onClick={go(accueil)}>
-              <Icon name="accueil" />
-              Accueil
-            </button>
+          <div className="dock-grille" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
             {VUES_CAPSULE.map((v) => (
               <button key={v.vue} className="dock-tuile" aria-current={vue === v.vue ? 'page' : undefined} onClick={go(() => aller(v.vue))}>
                 <Icon name={v.icone} />
                 {v.nom}
               </button>
             ))}
-            {dockApps.map((a) => (
-              <button
-                key={a.id}
-                className="dock-tuile"
-                aria-current={vue === 'app' && appId === a.id ? 'page' : undefined}
-                onClick={go(() => { const v = vueInterne(a.url); if (v) aller(v); else ouvrirApp(a.id); })}
-              >
-                <AppGlyph app={a} />
-                <span className="ellipsis" style={{ maxWidth: '100%' }}>
-                  {a.nom}
-                </span>
-              </button>
-            ))}
-            <button className="dock-tuile" onClick={go(() => aller('catalogue'))}>
-              <Icon name="ajouter" />
-              Ajouter
+            <button className="dock-tuile" onClick={go(() => ouvrirMenu())}>
+              <Icon name="accueil" />
+              Menu
             </button>
             <button className="dock-tuile" onClick={go(() => aller('reglages'))}>
               <Icon name="reglages" />

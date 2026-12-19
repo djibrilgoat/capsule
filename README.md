@@ -1,8 +1,18 @@
 # CAPSULE
 
-Tous tes outils dans un seul espace, reliés entre eux. Une app de bureau pour les étudiants, les freelances et les profils hybrides : les apps s'ouvrent dans Capsule, leurs données rejoignent un **Noyau** commun (projets, personnes, échéances, documents, objectifs), et **Contrôle**, une IA locale, fait le point chaque matin. Rien ne quitte l'ordinateur.
+Tous tes outils dans un seul espace, reliés entre eux. Une app de bureau pour les étudiants, les freelances et les profils hybrides : les apps s'ouvrent dans Capsule, leurs données rejoignent un **Noyau** commun (projets, personnes, échéances, documents, objectifs), et **Contrôle**, une IA locale, fait le point chaque matin. Rien ne quitte l'ordinateur, sauf un projet que tu choisis de partager, et seulement chiffré.
 
-> v0.1 (MVP), développé à partir du cahier des charges v1.0, du brand kit CAPSULE v1.0 et du prototype cliquable v0.1.
+> Version 0.12.1. Le code est public pour être lu et vérifié, mais Capsule reste un logiciel propriétaire : tous droits réservés (voir la fin de ce fichier).
+
+## Navigation
+
+Le dock n'a que deux entrées et un bouton :
+
+- **Aujourd'hui** (l'ancien Orbite) : le briefing de Contrôle en haut, le plan du jour, l'agenda, les projets en cours.
+- **Menu**, au centre : toutes les apps, la recherche, une question à Contrôle, les outils (Objectifs, Budget, Grille, Côte à côte, Minuteur) et les actions rapides (noter une décision, créer un projet, visite guidée). Raccourci ⌘K.
+- **Constellations** : tes projets, avec en haut le filtre qui remplace les Espaces.
+
+Raccourcis : ⌘1 Aujourd'hui, ⌘2 Constellations, ⌘K Menu, ⌘J thème.
 
 ## Ce qui est livré
 
@@ -17,8 +27,8 @@ Tous tes outils dans un seul espace, reliés entre eux. Une app de bureau pour l
 | **Constellation** | « Choisir le projet », étapes adaptées au type (Prospect → Payé, Sujet → Note…), compteurs cliquables (réunions, commits, sites, pages, montant), schéma en orbite des éléments reliés, fil d'activité daté, objectif lié, création de projet qui propose de créer et relier une page, un dossier, un dépôt (dépôt privé créé pour de vrai si GitHub est connecté avec un jeton). |
 | **Objectifs** | Automatiques (factures payées, devis signés, projets livrés), manuels, par étapes, au minuteur. Projection de la date d'atteinte au rythme actuel. Minuteur de révisions intégré. |
 | **Contrôle** | Briefing journalier à la première ouverture, hebdomadaire le lundi, historique trié et filtré, questions libres avec suggestions. Chaque point cite ses sources (agenda, GitHub, objectifs…) et est vérifié contre le Noyau avant affichage. Moteur : Ollama en local s'il est installé (téléchargement du modèle avec jauge « Contrôle se prépare… »), sinon rédaction par règles. Il conseille, il n'agit pas. |
-| **Connecteurs** | Contrat commun (`src/core/connecteurs/types.ts`) + 4 connecteurs : **Agenda iCal** (Google Agenda, Outlook, Apple, récurrences), **Notion** (pages reliées, recherche), **GitHub** (commits, création de dépôt), **Factures CSV** (Google Sheets publié, export Abby/Indy/Freebe). Synchro toutes les 15 min et à l'ouverture d'une fiche projet, état « en panne » clair sans rien bloquer. |
-| **Recherche ⌘K** | Apps, vues, projets, personnes, documents, échéances, objectifs, éléments reliés, sans accents ni casse. |
+| **Connecteurs** | Toutes les apps s'ouvrent dans Capsule ; quatre sont aussi reliées au projet (leurs données remontent dans le Noyau). Contrat commun (`src/core/connecteurs/types.ts`) + 4 connecteurs : **Agenda iCal** (Google Agenda, Outlook, Apple, récurrences), **Notion** (pages reliées, recherche), **GitHub** (commits, création de dépôt), **Factures CSV** (Google Sheets publié, export Abby/Indy/Freebe). Synchro toutes les 15 min et à l'ouverture d'une fiche projet, état « en panne » clair sans rien bloquer. |
+| **Recherche (Menu, ⌘K)** | Apps, vues, projets, personnes, documents, échéances, objectifs, éléments reliés, sans accents ni casse. |
 | **Confiance** | Base chiffrée par le mot de passe (SQLCipher sur le bureau, AES-GCM en mode navigateur), jetons dans le trousseau du système, export complet JSON, suppression du compte, politique de confidentialité, navigation au clavier, libellés pour lecteurs d'écran, contrastes ≥ 4,5:1 dans les deux thèmes. |
 
 Un **exemple** (profil hybride du prototype : Boulangerie Martin, projet tutoré, mémoire, portfolio) se charge et se retire d'un clic, pour découvrir l'app ou faire une démo.

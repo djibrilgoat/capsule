@@ -10,6 +10,7 @@ import {
   enregistrerPropositions,
   enregistrerRecurrence,
   importerReleve,
+  rattacherAuProjet,
   marquerInterne,
   pointerSolde,
   rangerMarchand,
@@ -22,7 +23,7 @@ import { aRanger, detecterRecurrences, paieADemander, recurrencePaie, type Propo
 import { CATEGORIES, DEPENSES, RENTREES, TICKET, labelCategorie, nomMarchand, type Categorie } from '../../core/budget/categories';
 import { lignesDuPdf } from '../../core/budget/pdf';
 import { lireCsv, lireReleve } from '../../core/budget/releves';
-import type { BudgetOperation, BudgetRecurrence } from '../../core/models';
+import type { BudgetOperation, BudgetRecurrence, Projet } from '../../core/models';
 import { update } from '../../core/repo';
 import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
@@ -136,8 +137,9 @@ export function PointerSolde({ onClose }: { onClose: () => void }) {
 
 /* ——— Une dépense ou une rentrée : un montant, un bouton ——— */
 
-export function Ticket({ onClose, sensInitial = 'depense' }: { onClose: () => void; sensInitial?: 'depense' | 'rentree' }) {
-  const { budget, recharger } = useNoyau();
+export function Ticket({ onClose, sensInitial = 'depense', projetInitial = null }: { onClose: () => void; sensInitial?: 'depense' | 'rentree'; projetInitial?: string | null }) {
+  const { budget, recharger, projets } = useNoyau();
+  const [projetId, setProjetId] = useState<string>(projetInitial ?? '');
   const { toast } = useUi();
   const paie = recurrencePaie(budget);
   const attente = useMemo(() => paieADemander(budget, aujourdhui()), [budget]);
@@ -151,7 +153,7 @@ export function Ticket({ onClose, sensInitial = 'depense' }: { onClose: () => vo
   async function depense(c: Categorie) {
     const v = lireMontant(valeur);
     if (v === null || v === 0) return setErreur('Tape d’abord le total du ticket.');
-    await ajouterTicket(Math.abs(v), c, compteId);
+    await ajouterTicket(Math.abs(v), c, compteId, undefined, projetId || null);
     await recharger();
     toast({ message: `${eur(Math.abs(v))} en ${labelCategorie(c).toLowerCase()}, c’est noté.` });
     onClose();
@@ -161,7 +163,7 @@ export function Ticket({ onClose, sensInitial = 'depense' }: { onClose: () => vo
     const v = lireMontant(valeur);
     if (v === null || v === 0) return setErreur('Tape d’abord le montant reçu.');
     const categorie: Categorie = estPaie ? 'salaire' : autre;
-    await ajouterRentree(Math.abs(v), categorie, estPaie && paie?.compte_id ? paie.compte_id : compteId);
+    await ajouterRentree(Math.abs(v), categorie, estPaie && paie?.compte_id ? paie.compte_id : compteId, projetId || null);
     await recharger();
     toast({ message: estPaie ? `Paie de ${eur(Math.abs(v))} notée. Ton mois est lancé.` : `${eur(Math.abs(v))} reçus, c’est noté.`, son: 'piece' });
     onClose();
@@ -204,6 +206,8 @@ export function Ticket({ onClose, sensInitial = 'depense' }: { onClose: () => vo
           placeholder={sens === 'rentree' && paie ? (paie.centimes / 100).toFixed(2).replace('.', ',') : '0,00'}
         />
       </Field>
+      {/* Avant les catégories : un clic sur une catégorie enregistre aussitôt la dépense. */}
+      <ChoixProjet valeur={projetId} onChange={setProjetId} projets={projets} />
       {sens === 'depense' ? (
         <div className="ticket-grille">
           {TICKET.map((c) => (
@@ -486,8 +490,28 @@ export function Ranger({ liste }: { liste: { marchand: string; nb: number; centi
 
 /* ——— Une opération : changer sa catégorie ——— */
 
+/** « Pour quel projet ? » : relie une dépense ou une rentrée au budget d'un projet. */
+export function ChoixProjet({ valeur, onChange, projets }: { valeur: string; onChange: (id: string) => void; projets: Projet[] }) {
+  const actifs = projets.filter((p) => p.statut !== 'archive');
+  if (!actifs.length) return null;
+  return (
+    <label className="field">
+      Pour le projet
+      <select className="select" value={valeur} onChange={(e) => onChange(e.target.value)}>
+        <option value="">Aucun : dépense perso</option>
+        {actifs.map((p) => (
+          <option key={p.id} value={p.id}>
+            {p.nom}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 export function ModifierOperation({ op, onClose }: { op: BudgetOperation; onClose: () => void }) {
-  const { recharger } = useNoyau();
+  const { recharger, projets } = useNoyau();
+  const [projetId, setProjetId] = useState(op.projet_id ?? '');
   const [categorie, setCategorie] = useState(op.categorie);
   const [toujours, setToujours] = useState(op.source === 'releve');
   const [interne, setInterne] = useState(!!op.interne);
@@ -496,6 +520,7 @@ export function ModifierOperation({ op, onClose }: { op: BudgetOperation; onClos
   async function ok() {
     if (interne !== !!op.interne) await marquerInterne(op.id, interne);
     if (categorie !== op.categorie) await rangerOperation(op, categorie, toujours);
+    if ((projetId || null) !== (op.projet_id ?? null)) await rattacherAuProjet(op.id, projetId || null);
     await recharger();
     onClose();
   }
@@ -532,6 +557,7 @@ export function ModifierOperation({ op, onClose }: { op: BudgetOperation; onClos
         <input type="checkbox" checked={interne} onChange={(e) => setInterne(e.target.checked)} />
         C’est un virement entre mes comptes (ni gagné, ni dépensé)
       </label>
+      {!interne && <ChoixProjet valeur={projetId} onChange={setProjetId} projets={projets} />}
     </Modal>
   );
 }

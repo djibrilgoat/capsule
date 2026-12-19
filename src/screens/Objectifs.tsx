@@ -7,18 +7,16 @@ import { insert, remove, restore, update } from '../core/repo';
 import { fmtDateLongue, fromInputs, toInputDate, upper } from '../lib/dates';
 import { uuid, nowIso } from '../lib/uuid';
 import { useNoyau } from '../state/noyau';
-import { useFiltreEspace, useUi } from '../state/ui';
+import { useUi } from '../state/ui';
 import { Field, Gauge, Menu, MenuItem, Modal, PageHead } from '../ui/kit';
 
 const MODE_LABEL: Record<ObjectifMode, string> = { auto: 'Auto', manuel: 'Manuel', etapes: 'Étapes', minuteur: 'Minuteur' };
 
 export function Objectifs() {
   const { objectifs, espaces, contexte, objectifProjets, projets, recharger } = useNoyau();
-  const { espace, aller, toast, demarrerMinuteur, minuteur } = useUi();
-  const filtre = useFiltreEspace();
+  const { aller, toast, demarrerMinuteur, minuteur } = useUi();
   const [edition, setEdition] = useState<Objectif | 'nouveau' | null>(null);
-  const liste = objectifs.filter((o) => filtre(o));
-  const label = espace === 'tout' ? 'Tous les espaces' : espaces.find((e) => e.id === espace)?.nom ?? '';
+  const liste = objectifs;
   const nbEpingles = objectifs.filter((o) => o.epingle).length;
 
   async function epingler(o: Objectif) {
@@ -38,7 +36,7 @@ export function Objectifs() {
 
   return (
     <div className="page stack">
-      <PageHead kicker={upper(label)} titre="Objectifs">
+      <PageHead kicker="Ce que tu vises" titre="Objectifs">
         <button className="btn btn-primary" onClick={() => setEdition('nouveau')}>
           <Icon name="plus" size={16} />
           Nouvel objectif
@@ -49,6 +47,7 @@ export function Objectifs() {
           const pr = progression(o, contexte);
           const lies = objectifProjets.filter((x) => x.objectif_id === o.id).map((x) => projets.find((p) => p.id === x.projet_id)?.nom).filter(Boolean);
           const esp = espaces.find((e) => e.id === o.espace_id)?.nom ?? 'Sans espace';
+          const duProjet = o.projet_id ? projets.find((p) => p.id === o.projet_id) : null;
           return (
             <section key={o.id} className="card card-col" aria-label={o.nom}>
               <div className="inline" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
@@ -60,8 +59,8 @@ export function Objectifs() {
                   <button
                     className="icon-btn sm"
                     aria-pressed={!!o.epingle}
-                    aria-label={o.epingle ? 'Retirer d’Orbite' : 'Épingler dans Orbite'}
-                    title={o.epingle ? 'Épinglé dans Orbite' : 'Épingler dans Orbite'}
+                    aria-label={o.epingle ? 'Retirer d’Aujourd’hui' : 'Épingler dans Aujourd’hui'}
+                    title={o.epingle ? 'Épinglé dans Aujourd’hui' : 'Épingler dans Aujourd’hui'}
                     style={o.epingle ? { background: 'var(--soft)', color: 'var(--vt)', borderColor: 'var(--soft)' } : undefined}
                     onClick={() => void epingler(o)}
                   >
@@ -116,7 +115,12 @@ export function Objectifs() {
                   )}
                 </div>
               )}
-              {lies.length > 0 && <p className="tiny muted">Projets reliés : {lies.join(', ')}</p>}
+              {duProjet && (
+                <button className="btn-link tiny" style={{ alignSelf: 'flex-start' }} onClick={() => aller('constellation', { projetId: duProjet.id })}>
+                  Résultat visé de « {duProjet.nom} »
+                </button>
+              )}
+              {lies.filter((n) => n !== duProjet?.nom).length > 0 && <p className="tiny muted">Projets reliés : {lies.filter((n) => n !== duProjet?.nom).join(', ')}</p>}
             </section>
           );
         })}
@@ -129,7 +133,7 @@ export function Objectifs() {
           Nouvel objectif
         </button>
       </div>
-      <p className="muted">Un objectif avance tout seul (factures, projets livrés, heures), à la main, ou par étapes à cocher. Épingle-en trois pour les voir dans Orbite.</p>
+      <p className="muted">Un objectif avance tout seul (factures, projets livrés, heures), à la main, ou par étapes à cocher. Épingle-en trois pour les voir dans Aujourd’hui.</p>
       {edition && <EditionObjectif objectif={edition === 'nouveau' ? null : edition} onClose={() => setEdition(null)} />}
     </div>
   );
@@ -200,6 +204,7 @@ function EditionObjectif({ objectif, onClose }: { objectif: Objectif | null; onC
   const [jalons, setJalons] = useState(objectif?.jalons.map((j) => j.label).join('\n') ?? '');
   const liesInit = objectif ? objectifProjets.filter((x) => x.objectif_id === objectif.id).map((x) => x.projet_id) : [];
   const [lies, setLies] = useState<string[]>(liesInit);
+  const [projetId, setProjetId] = useState(objectif?.projet_id ?? '');
   const [erreur, setErreur] = useState<string | null>(null);
 
   async function ok() {
@@ -214,6 +219,7 @@ function EditionObjectif({ objectif, onClose }: { objectif: Objectif | null; onC
       unite: mode === 'minuteur' ? 'h' : mode === 'auto' ? REGLES.find((r) => r.id === source)!.unite : unite,
       echeance: echeance ? fromInputs(echeance, '23:59') : null,
       espace_id: esp || null,
+      projet_id: projetId || null,
       regle: mode === 'auto' ? { source, depuis: objectif?.regle.depuis } : {},
       jalons:
         mode === 'etapes'
@@ -224,7 +230,11 @@ function EditionObjectif({ objectif, onClose }: { objectif: Objectif | null; onC
     if (objectif) await update('objectifs', objectif.id, data);
     else id = (await insert('objectifs', { ...data, valeur: 0, epingle: 0, debut: nowIso() })).id;
     for (const x of objectifProjets.filter((x) => x.objectif_id === id && !lies.includes(x.projet_id))) await remove('objectif_projets', x.id);
-    for (const p of lies.filter((p) => !liesInit.includes(p))) await insert('objectif_projets', { objectif_id: id!, projet_id: p });
+    const aLier = projetId && !lies.includes(projetId) ? [...lies, projetId] : lies;
+    for (const p of aLier.filter((p) => !liesInit.includes(p))) await insert('objectif_projets', { objectif_id: id!, projet_id: p });
+    // L'objectif devient le résultat visé du projet, s'il n'en a pas encore.
+    const pr = projets.find((x) => x.id === projetId);
+    if (pr && !pr.resultat_vise?.trim()) await update('projets', pr.id, { resultat_vise: nom.trim() });
     await recharger();
     onClose();
   }
@@ -307,6 +317,20 @@ function EditionObjectif({ objectif, onClose }: { objectif: Objectif | null; onC
           </select>
         </Field>
       </div>
+      {projets.length > 0 && (
+        <Field label="Résultat visé du projet" hint="L’objectif mesure le résultat visé de ce projet : on le retrouve sur sa fiche, avec l’estimation de date.">
+          <select className="select" value={projetId} onChange={(e) => setProjetId(e.target.value)}>
+            <option value="">Aucun projet</option>
+            {projets
+              .filter((p) => p.statut !== 'archive')
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.nom}
+                </option>
+              ))}
+          </select>
+        </Field>
+      )}
       {projets.length > 0 && (
         <div className="field">
           Projets qui y contribuent

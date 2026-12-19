@@ -49,6 +49,18 @@ export async function creerCapture(motDePasse: string): Promise<{ texte: string;
   if (!u || !profil) throw new AuthError('Aucune capsule ouverte.');
   const key = await deriveKeyHex(motDePasse, profil.salt);
   if ((await verifierFor(key)) !== profil.verifier) throw new AuthError('Mot de passe incorrect.');
+  return creerCaptureAvecCle(key);
+}
+
+/**
+ * Même capture, avec la clé déjà dérivée (celle de la session ouverte).
+ * Sert à la sauvegarde automatique : le fichier se recharge avec « Charger une capture ».
+ */
+export async function creerCaptureAvecCle(key: string): Promise<{ texte: string; nom: string; elements: number }> {
+  const u = getCurrentUser();
+  const profil = u && listProfils().find((p) => p.id === u.id);
+  if (!u || !profil) throw new AuthError('Aucune capsule ouverte.');
+  if ((await verifierFor(key)) !== profil.verifier) throw new AuthError('Clé de session invalide.');
 
   const contenu: Contenu = { tables: {}, reglages: [] };
   let elements = 0;
@@ -73,7 +85,9 @@ export async function creerCapture(motDePasse: string): Promise<{ texte: string;
     iv,
     data: versBase64(data),
   };
-  const jour = new Date().toISOString().slice(0, 10);
+  // Date locale : une sauvegarde par jour de l'utilisateur, pas par jour UTC.
+  const d = new Date();
+  const jour = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   const prenom = u.prenom.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
   return { texte: JSON.stringify(capture), nom: `capsule-${prenom}-${jour}.capsule`, elements };
 }

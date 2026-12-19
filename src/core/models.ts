@@ -37,7 +37,7 @@ export interface Espace extends Commun {
   ordre: number;
 }
 
-export type ProjetType = 'client' | 'cours' | 'perso';
+export type ProjetType = 'client' | 'cours' | 'perso' | 'entrepreneurial';
 export type ProjetStatut = 'actif' | 'termine' | 'archive';
 
 export interface Projet extends Commun, Partageable {
@@ -50,6 +50,15 @@ export interface Projet extends Commun, Partageable {
   statut: ProjetStatut;
   description: string | null;
   mots_cles: string[];
+  /** Fiche projet (cycle 2) : les quatre questions de la création. */
+  probleme?: string | null;
+  pour_qui?: string | null;
+  resultat_vise?: string | null;
+  prochaine_etape?: string | null;
+  /** Enveloppe du budget du projet, en centimes. */
+  budget_prevu?: number | null;
+  /** Question de passage facultative de chaque étape, par indice. */
+  passages?: Record<string, string>;
 }
 
 export type PersonneRole = 'client' | 'prof' | 'camarade' | 'collegue' | 'autre';
@@ -168,6 +177,8 @@ export interface Objectif extends Commun {
   jalons: Jalon[];
   epingle: number;
   debut: string | null;
+  /** Projet dont cet objectif porte le résultat visé. */
+  projet_id?: string | null;
 }
 export interface ObjectifProjet extends Commun {
   objectif_id: string;
@@ -254,6 +265,8 @@ export interface BudgetOperation extends Commun {
   source: 'releve' | 'ticket' | 'ecart';
   externe_id: string | null;
   interne: number;
+  /** Projet auquel appartient cette dépense ou cette rentrée. */
+  projet_id?: string | null;
 }
 export interface BudgetSolde extends Commun {
   compte_id: string;
@@ -270,6 +283,7 @@ export interface BudgetRecurrence extends Commun {
   marchand: string | null;
   paie: number;
   actif: number;
+  projet_id?: string | null;
 }
 
 /** Une tâche : une case à cocher, dans un projet ou toute seule. Dates en AAAA-MM-JJ, durée en minutes. */
@@ -284,6 +298,48 @@ export interface Tache extends Commun, Partageable {
   reporte_au: string | null;
   /** 1 basse, 2 moyenne, 3 haute. */
   priorite: number;
+  /** Cycle 2 : statut, responsable (personne de l'Équipage, vide = moi), début, description, cases. */
+  statut: StatutTache;
+  responsable_id: string | null;
+  debut: string | null;
+  description: string | null;
+  cases: CaseTache[];
+  /** Rang fractionnaire dans sa colonne du Tableau. */
+  position: number;
+}
+export type StatutTache = 'a_faire' | 'en_cours' | 'bloquee' | 'faite';
+export interface CaseTache {
+  texte: string;
+  fait: boolean;
+}
+
+/** Une page de notes d'un projet, en Markdown. */
+export interface Note extends Commun, Partageable {
+  projet_id: string;
+  titre: string;
+  contenu: string;
+  ordre: number;
+}
+
+/** Journal du projet : une Décision ou un Appris, en une ligne. */
+export type TypeJournal = 'decision' | 'appris';
+export interface EntreeJournal extends Commun, Partageable {
+  projet_id: string;
+  type: TypeJournal;
+  texte: string;
+  raison: string | null;
+  date: string;
+}
+
+/** Fichier joint à un projet ou à une tâche : copié (contenu en base64) ou référencé. */
+export interface Fichier extends Commun, Partageable {
+  projet_id: string;
+  tache_id: string | null;
+  nom: string;
+  type_mime: string | null;
+  taille: number;
+  contenu: string | null;
+  reference: string | null;
 }
 
 /** Grille : une feuille de calcul. Les cellules gardent ce qu'on a tapé (« 12 », « =SOMME(A1:A3) »). */
@@ -301,13 +357,14 @@ export interface Grille extends Commun {
   nom: string;
   donnees: DonneesGrille;
   ordre: number;
+  projet_id?: string | null;
 }
 
 /** Tables du Noyau et leurs colonnes JSON / booléennes. */
 export const TABLES = {
   users: { json: ['profils'] },
   espaces: { json: [] },
-  projets: { json: ['etapes', 'mots_cles'] },
+  projets: { json: ['etapes', 'mots_cles', 'passages'] },
   personnes: { json: [] },
   projet_personnes: { json: [] },
   apps: { json: ['espaces', 'masquee_dans', 'config'] },
@@ -325,8 +382,11 @@ export const TABLES = {
   budget_operations: { json: [] },
   budget_soldes: { json: [] },
   budget_recurrences: { json: [] },
-  taches: { json: [] },
+  taches: { json: ['cases'] },
   grilles: { json: ['donnees'] },
+  notes: { json: [] },
+  journal: { json: [] },
+  fichiers: { json: [] },
 } as const;
 
 export type Table = keyof typeof TABLES;
@@ -354,6 +414,9 @@ export interface TableMap {
   budget_recurrences: BudgetRecurrence;
   taches: Tache;
   grilles: Grille;
+  notes: Note;
+  journal: EntreeJournal;
+  fichiers: Fichier;
 }
 
 /** Champs saisissables : tout sauf les champs communs. */

@@ -4,6 +4,7 @@ import { chargerBudget, lireReglages, REGLAGES_DEFAUT, type ReglagesBudget } fro
 import { alertesPrelevements, jourDe, type DonneesBudget } from '../core/budget/calcul';
 import { fmtEuros } from '../lib/format';
 import { setCurrentUser } from '../core/auth';
+import { alerteSauvegarde, lireSauvegarde, SAUVEGARDE_DEFAUT, sauvegardeDuJour, type ReglageSauvegarde } from '../core/sauvegarde';
 import { INTERVALLE_SYNCHRO, synchroniserTout } from '../core/connecteurs';
 import { briefingsDuJour } from '../core/controle';
 import { INTERVALLE_PARTAGE, synchroniserPartages } from '../core/partage';
@@ -20,6 +21,9 @@ import type {
   Objectif,
   Partage,
   Tache,
+  Note,
+  EntreeJournal,
+  Fichier,
   ObjectifProjet,
   Personne,
   Projet,
@@ -48,7 +52,11 @@ export interface Donnees {
   partages: Partage[];
   budget: DonneesBudget;
   taches: Tache[];
+  notes: Note[];
+  journal: EntreeJournal[];
+  fichiers: Fichier[];
   budgetReglages: ReglagesBudget;
+  sauvegarde: ReglageSauvegarde;
 }
 
 interface NoyauValue extends Donnees {
@@ -62,7 +70,7 @@ interface NoyauValue extends Donnees {
 const Ctx = createContext<NoyauValue | null>(null);
 
 async function charger(userId: string): Promise<Donnees> {
-  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches] =
+  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches, sauvegarde, notes, journal, fichiers] =
     await Promise.all([
       get('users', userId),
       list('espaces', '', [], 'ordre ASC, created_at ASC'),
@@ -81,10 +89,14 @@ async function charger(userId: string): Promise<Donnees> {
       list('partages'),
       chargerBudget(),
       lireReglages().catch(() => REGLAGES_DEFAUT),
-      list('taches', '', [], 'fait ASC, ordre ASC, created_at ASC'),
+      list('taches', '', [], 'fait ASC, position ASC, ordre ASC, created_at ASC'),
+      lireSauvegarde().catch(() => SAUVEGARDE_DEFAUT),
+      list('notes', '', [], 'ordre ASC, created_at ASC'),
+      list('journal', '', [], 'date DESC'),
+      list('fichiers', '', [], 'created_at DESC'),
     ]);
   if (!user) throw new Error('Profil introuvable.');
-  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches };
+  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches, sauvegarde, notes, journal, fichiers };
 }
 
 export function NoyauProvider({ user, children }: { user: User; children: ReactNode }) {
@@ -157,6 +169,12 @@ export function NoyauProvider({ user, children }: { user: User; children: ReactN
     [d, contexte],
   );
 
+  // Sauvegarde automatique : une fois par jour, peu après l'ouverture.
+  useEffect(() => {
+    const t = setTimeout(() => void sauvegardeDuJour().then((faite) => (faite ? recharger() : undefined)), 6000);
+    return () => clearTimeout(t);
+  }, [recharger]);
+
   // Briefings : chaque matin à la première ouverture, et le lundi pour la semaine.
   const enGeneration = useRef(false);
   useEffect(() => {
@@ -176,7 +194,7 @@ export function NoyauProvider({ user, children }: { user: User; children: ReactN
   const alertes = useMemo(
     () =>
       d && contexte
-        ? [...alertesBudget(d.budget), ...calculerAlertes({ echeances: d.echeances, projets: d.projets, documents: d.documents, activites: d.activites, objectifs: d.objectifs, espaces: d.espaces, contexte })]
+        ? [...alertesBudget(d.budget), ...[alerteSauvegarde(d.sauvegarde, d.user.created_at)].filter((a): a is Alerte => !!a), ...calculerAlertes({ echeances: d.echeances, projets: d.projets, documents: d.documents, activites: d.activites, objectifs: d.objectifs, espaces: d.espaces, contexte })]
         : [],
     [d, contexte],
   );

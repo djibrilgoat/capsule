@@ -1,9 +1,9 @@
 import { fmtJourCourt } from '../lib/dates';
 import { fmtEuros, norm } from '../lib/format';
-import type { App, Document, Echeance, Espace, Lien, Objectif, Personne, Projet } from './models';
+import type { App, Document, Echeance, EntreeJournal, Espace, Fichier, Lien, Note, Objectif, Personne, Projet, Tache } from './models';
 
-/** Recherche globale ⌘K : apps, projets, personnes, documents, échéances, objectifs, liens. */
-export type Genre = 'vue' | 'app' | 'projet' | 'personne' | 'document' | 'echeance' | 'objectif' | 'lien';
+/** Recherche du Menu : apps, projets, personnes, documents, échéances, objectifs, liens. */
+export type Genre = 'vue' | 'app' | 'projet' | 'tache' | 'journal' | 'note' | 'fichier' | 'personne' | 'document' | 'echeance' | 'objectif' | 'lien';
 
 export interface Resultat {
   genre: Genre;
@@ -18,6 +18,10 @@ export const GROUPES: Record<Genre, string> = {
   vue: 'Aller à',
   app: 'Apps',
   projet: 'Projets',
+  tache: 'Tâches',
+  journal: 'Journal',
+  note: 'Notes',
+  fichier: 'Fichiers joints',
   personne: 'Personnes',
   document: 'Documents',
   echeance: 'Échéances',
@@ -34,18 +38,21 @@ export interface Index {
   objectifs: Objectif[];
   liens: Lien[];
   espaces: Espace[];
+  taches?: Tache[];
+  notes?: Note[];
+  journal?: EntreeJournal[];
+  fichiers?: Fichier[];
 }
 
 const VUES = [
-  { id: 'accueil', titre: 'Accueil', icone: 'accueil' },
-  { id: 'orbite', titre: 'Orbite', icone: 'orbite' },
-  { id: 'constellation', titre: 'Constellation', icone: 'constellation' },
+  { id: 'accueil', titre: 'Tes apps', icone: 'accueil' },
+  { id: 'orbite', titre: 'Aujourd’hui', icone: 'orbite' },
+  { id: 'constellation', titre: 'Constellations · tes projets', icone: 'constellation' },
   { id: 'objectifs', titre: 'Objectifs', icone: 'objectifs' },
-  { id: 'controle', titre: 'Contrôle', icone: 'controle' },
   { id: 'minuteur', titre: 'Minuteur', icone: 'minuteur' },
   { id: 'budget', titre: 'Budget', icone: 'budget' },
   { id: 'grilles', titre: 'Grille', icone: 'tableur' },
-  { id: 'hublots', titre: 'Hublots', icone: 'hublots' },
+  { id: 'hublots', titre: 'Côte à côte', icone: 'hublots' },
   { id: 'catalogue', titre: 'Ajouter une app', icone: 'ajouter' },
   { id: 'reglages', titre: 'Réglages', icone: 'reglages' },
 ];
@@ -74,13 +81,18 @@ export function rechercher(q: string, ix: Index, limite = 30): Resultat[] {
   const out: Resultat[] = [];
   const push = (r: Omit<Resultat, 'score'>) => {
     const s = score(q, r.titre, r.sous);
-    if (s > 0) out.push({ ...r, score: s });
+    if (s > 0) out.push({ ...r, sous: r.sous.length > 90 ? `${r.sous.slice(0, 88)}…` : r.sous, score: s });
   };
   for (const v of VUES) push({ genre: 'vue', id: v.id, titre: v.titre, sous: 'Capsule', icone: v.icone });
   if (!q.trim()) return out;
   for (const a of ix.apps) push({ genre: 'app', id: a.id, titre: a.nom, sous: a.type === 'connectee' ? 'App connectée' : 'App', icone: a.icone });
   for (const p of ix.projets)
     push({ genre: 'projet', id: p.id, titre: p.nom, sous: [esp(p.espace_id), p.etapes[p.etape_courante]].filter(Boolean).join(' · '), icone: 'constellation' });
+  for (const t of ix.taches ?? []) push({ genre: 'tache', id: t.id, titre: t.titre, sous: [projet(t.projet_id) || 'Sans projet', t.fait ? 'faite' : '', t.description ?? '', ...(t.cases ?? []).map((c) => c.texte)].filter(Boolean).join(' · '), icone: 'taches' });
+  for (const j of ix.journal ?? [])
+    push({ genre: 'journal', id: j.id, titre: j.texte, sous: [j.type === 'appris' ? 'Appris' : 'Décision', projet(j.projet_id), j.raison ?? ''].filter(Boolean).join(' · '), icone: 'echeance' });
+  for (const n of ix.notes ?? []) push({ genre: 'note', id: n.id, titre: n.titre, sous: [projet(n.projet_id), n.contenu.replace(/[#*_`>[\]()-]+/g, ' ').replace(/\s+/g, ' ').trim()].filter(Boolean).join(' · '), icone: 'notes' });
+  for (const f of ix.fichiers ?? []) push({ genre: 'fichier', id: f.id, titre: f.nom, sous: projet(f.projet_id), icone: 'document' });
   for (const p of ix.personnes) push({ genre: 'personne', id: p.id, titre: p.nom, sous: p.role, icone: 'personne' });
   for (const d of ix.documents)
     push({

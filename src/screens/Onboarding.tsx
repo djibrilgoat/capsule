@@ -52,7 +52,7 @@ export function Onboarding({ user, profils, onDone }: { user: User; profils: Pro
           </div>
         </div>
         <p className="muted">
-          Tes Espaces sont prêts : {espaces.map((e) => e.nom).join(', ')}. Pour chaque catégorie, choisis l’outil que tu utilises, ou
+          Tes projets se trient déjà par {espaces.map((e) => e.nom).join(', ')}. Pour chaque catégorie, choisis l’outil que tu utilises, ou
           passe. Tout se change ensuite dans Réglages.
         </p>
 

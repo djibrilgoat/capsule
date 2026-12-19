@@ -10,7 +10,9 @@ import { aExemple, chargerExemple, retirerExemple } from '../core/demo';
 import type { App, EspaceType } from '../core/models';
 import { deleteAppSecrets } from '../core/secrets';
 import { exporterDonnees } from '../core/export';
+import { ImporterProjet, useExportProjet } from './projets/importer';
 import { telechargerCapture } from '../core/capture';
+import { configurerSauvegarde, disponible as sauvegardeDispo, sauvegarderMaintenant } from '../core/sauvegarde';
 import { insert, remove, update } from '../core/repo';
 import { fmtRelatif } from '../lib/dates';
 import { MOD, isTauri } from '../platform';
@@ -22,19 +24,26 @@ import { useUi } from '../state/ui';
 import { AmbianceSwitch, AppGlyph, Field, Gauge, Modal, PageHead, ThemeSwitch } from '../ui/kit';
 import { ConnecterApp, ModifierApp, SupprimerApp, useAppActions } from './apps/gestion';
 import { Confidentialite } from './Confidentialite';
+import { OUTILS_CAPSULE } from './Home';
 
 const SECTIONS = [
   ['profil', 'Profil'],
-  ['espaces', 'Espaces'],
+  ['outils', 'Outils et visite'],
+  ['espaces', 'Filtre des projets'],
   ['apps', 'Apps'],
-  ['controle', 'Contrôle'],
+  ['controle', 'Contrôle · l’assistant'],
   ['donnees', 'Données'],
   ['raccourcis', 'Raccourcis'],
   ['apropos', 'À propos'],
 ] as const;
 
 export function Reglages() {
-  const [section, setSection] = useState<(typeof SECTIONS)[number][0]>('profil');
+  const [section, setSection] = useState<(typeof SECTIONS)[number][0]>(() => {
+    // Une alerte ou la visite peut demander d'ouvrir une section précise.
+    const demandee = sessionStorage.getItem('capsule.reglages.section');
+    sessionStorage.removeItem('capsule.reglages.section');
+    return (SECTIONS.find(([k]) => k === demandee)?.[0] ?? 'profil') as (typeof SECTIONS)[number][0];
+  });
   return (
     <div className="page stack">
       <PageHead kicker="Capsule" titre="Réglages" />
@@ -48,6 +57,7 @@ export function Reglages() {
         </nav>
         <div className="stack">
           {section === 'profil' && <Profil />}
+          {section === 'outils' && <Outils />}
           {section === 'espaces' && <Espaces />}
           {section === 'apps' && <Apps />}
           {section === 'controle' && <ControleReglages />}
@@ -166,6 +176,38 @@ function Ambiance() {
   );
 }
 
+/** Les outils sortis du premier plan, et la visite guidée. */
+function Outils() {
+  const { aller, lancerVisite } = useUi();
+  return (
+    <>
+      <section className="card card-col">
+        <h2 className="kicker">Outils</h2>
+        <p className="small muted">Ils ne sont plus dans le dock, mais rien n’a bougé à l’intérieur. Tu les retrouves aussi dans le Menu, au centre du dock.</p>
+        <div className="menu-pills">
+          {OUTILS_CAPSULE.map((o) => (
+            <button key={o.vue} className="menu-pill" onClick={() => aller(o.vue)}>
+              <Icon name={o.icone} size={18} />
+              <span>
+                <span className="strong">{o.nom}</span>
+                <span className="tiny muted"> · {o.sens}</span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="card card-col">
+        <h2 className="kicker">Visite guidée</h2>
+        <p className="small muted">Une minute pour revoir où se trouve chaque chose.</p>
+        <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => lancerVisite('ancien')}>
+          <Icon name="lecture" size={16} />
+          Refaire la visite
+        </button>
+      </section>
+    </>
+  );
+}
+
 function Espaces() {
   const { espaces, projets, objectifs, recharger } = useNoyau();
   const [nom, setNom] = useState('');
@@ -173,10 +215,10 @@ function Espaces() {
   return (
     <section className="card card-col" style={{ gap: 0 }}>
       <h2 className="kicker" style={{ marginBottom: 8 }}>
-        Espaces
+        Filtre des projets
       </h2>
       <p className="small muted" style={{ marginBottom: 8 }}>
-        Chaque Espace a ses apps, ses projets et ses objectifs. « Tout » affiche toutes tes vies ensemble : c’est là que Capsule repère les conflits.
+        Tes anciens Espaces sont devenus ce filtre, en haut de Constellations : il trie tes projets (Études, Perso…). Aujourd’hui montre toujours tout.
       </p>
       {espaces.map((e, i) => (
         <div key={e.id} className="row">
@@ -445,6 +487,63 @@ function ExporterCapture({ onClose }: { onClose: () => void }) {
   );
 }
 
+/** Sauvegarde automatique : le dossier, la date de la dernière copie, et un bouton pour en faire une tout de suite. */
+function Sauvegarde() {
+  const { sauvegarde: r, recharger } = useNoyau();
+  const { toast } = useUi();
+  const [busy, setBusy] = useState(false);
+  const agir = async (f: () => Promise<unknown>, ok: string) => {
+    setBusy(true);
+    try {
+      const res = await f();
+      if (res !== null) toast({ message: ok, son: 'succes' });
+    } catch (e) {
+      toast({ message: e instanceof Error ? e.message : 'Sauvegarde impossible.' });
+    } finally {
+      setBusy(false);
+      await recharger();
+    }
+  };
+  return (
+    <section className="card card-col" data-visite="sauvegarde">
+      <h2 className="kicker">Sauvegarde automatique</h2>
+      <p className="small muted">
+        Chaque jour, à l’ouverture, Capsule range une copie chiffrée par ton mot de passe dans le dossier de ton choix, et garde les {r.garder} dernières. Sur un autre
+        ordinateur, « Charger une capture » la remet en place.
+      </p>
+      {!sauvegardeDispo ? (
+        <p className="small muted">Disponible dans l’app de bureau. Ici, utilise « Exporter une capture » juste en dessous.</p>
+      ) : (
+        <>
+          <div className="row">
+            <span className="grow small">
+              <span className="strong">Dossier</span> · {r.dossier ?? 'pas encore choisi'}
+            </span>
+          </div>
+          <div className="row">
+            <span className="grow small">
+              <span className="strong">Dernière sauvegarde</span> · {r.derniere ? fmtRelatif(r.derniere) : 'jamais'}
+            </span>
+          </div>
+          {r.erreur && <p className="small alerte-text">{r.erreur}</p>}
+          <div className="inline">
+            <button className={`btn${r.dossier ? '' : ' btn-primary'}`} disabled={busy} onClick={() => void agir(configurerSauvegarde, 'Dossier choisi. Première sauvegarde faite.')}>
+              <Icon name="dossier" size={16} />
+              {r.dossier ? 'Changer de dossier' : 'Choisir un dossier'}
+            </button>
+            {r.dossier && (
+              <button className="btn" disabled={busy} onClick={() => void agir(sauvegarderMaintenant, 'Sauvegarde faite.')}>
+                <Icon name="synchro" size={16} />
+                Sauvegarder maintenant
+              </button>
+            )}
+          </div>
+        </>
+      )}
+    </section>
+  );
+}
+
 function Donnees() {
   const { recharger, apps } = useNoyau();
   const { toast } = useUi();
@@ -453,6 +552,8 @@ function Donnees() {
   const [suppr, setSuppr] = useState(false);
   const [politique, setPolitique] = useState(false);
   const [capture, setCapture] = useState(false);
+  const [importer, setImporter] = useState(false);
+  const exporter = useExportProjet();
   useEffect(() => {
     void aExemple().then(setExemple);
   }, []);
@@ -479,6 +580,26 @@ function Donnees() {
           </button>
         </div>
       </section>
+      <section className="card card-col">
+        <h2 className="kicker">Déménager · importer et exporter tes projets</h2>
+        <p className="small muted">
+          Importe une fois un export Notion (CSV et pages .md), Trello (JSON) ou un CSV : tâches, notes et personnes deviennent un projet. À l’inverse, tes tâches sortent en CSV et tes notes en Markdown, que l’import relit sans perte.
+        </p>
+        <div className="inline">
+          <button className="btn" onClick={() => setImporter(true)}>
+            <Icon name="telecharger" size={16} />
+            Importer un projet
+          </button>
+          <button className="btn btn-ghost" onClick={() => exporter.taches()}>
+            Tâches en CSV
+          </button>
+          <button className="btn btn-ghost" onClick={() => exporter.notes()}>
+            Notes en Markdown
+          </button>
+        </div>
+      </section>
+      {importer && <ImporterProjet onClose={() => setImporter(false)} />}
+      <Sauvegarde />
       <section className="card card-col">
         <h2 className="kicker">Changer d’ordinateur</h2>
         <p className="small muted">
@@ -567,12 +688,9 @@ function SupprimerCompte({ onClose, onDone }: { onClose: () => void; onDone: () 
 
 function Raccourcis() {
   const lignes: [string, string][] = [
-    [`${MOD} K`, 'Recherche globale'],
-    [`${MOD} 1`, 'Accueil'],
-    [`${MOD} 2`, 'Orbite'],
-    [`${MOD} 3`, 'Constellation'],
-    [`${MOD} 4`, 'Objectifs'],
-    [`${MOD} 5`, 'Contrôle'],
+    [`${MOD} 1`, 'Aujourd’hui'],
+    [`${MOD} 2`, 'Constellations · tes projets'],
+    [`${MOD} K`, 'Ouvrir le Menu (aussi au centre du dock)'],
     [`${MOD} J`, 'Basculer Nuit / Jour'],
     ['Échap', 'Fermer un panneau'],
   ];

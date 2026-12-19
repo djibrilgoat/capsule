@@ -35,7 +35,7 @@ const fr = article({
     [
       '4. Utilisation de l’app',
       `<p>Tu peux installer et utiliser Capsule pour ton usage personnel ou professionnel. Tu t’engages à ne pas l’utiliser de façon illégale et à ne pas porter atteinte aux services que tu y relies.</p>
-<p>Le code source est consultable sur ${externe(config.depot, 'GitHub')}. Sauf licence indiquée dans le dépôt, il reste protégé par le droit d’auteur.</p>`,
+<p>Le code source est consultable sur ${externe(config.depot, 'GitHub')}. Il est lisible, pour que chacun puisse vérifier ce que fait l’app, mais Capsule reste un logiciel propriétaire : tous droits réservés.</p>`,
     ],
     [
       '5. Tes données et ton mot de passe',
@@ -105,7 +105,7 @@ const en = article({
     [
       '4. Using the app',
       `<p>You may install and use Capsule for personal or professional purposes. You agree not to use it unlawfully and not to harm the services you connect to it.</p>
-<p>The source code is available on ${externe(config.depot, 'GitHub')}. Unless a license is stated in the repository, it remains protected by copyright.</p>`,
+<p>The source code is available on ${externe(config.depot, 'GitHub')}. It is readable, so anyone can check what the app does, but Capsule remains proprietary software: all rights reserved.</p>`,
     ],
     [
       '5. Your data and your password',

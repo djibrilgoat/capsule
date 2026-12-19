@@ -1,4 +1,4 @@
-// Accueil v0.12 : les trois piliers (Orbite, Constellation, Contrôle), les apps faites maison,
+// Accueil v0.12 : les trois piliers (Aujourd’hui, Constellations, Contrôle), les apps faites maison,
 // « Et aussi », le comparatif et la pile finale. Textes FR et EN.
 import config from '../config.mjs';
 
@@ -9,9 +9,9 @@ export const T2 = {
     noteHeros: 'dix minutes, et c’est rangé',
     orbite: {
       note: 'il s’est rempli tout seul',
-      surtitre: 'ORBITE · TA JOURNÉE',
+      surtitre: 'AUJOURD’HUI · TA JOURNÉE',
       titre: ['TA JOURNÉE,', 'DÉJÀ ORGANISÉE.'],
-      texte: 'Orbite répond à une seule question : où j’en suis aujourd’hui ? Capsule pose tes tâches dans les trous de ton vrai agenda, et ne touche jamais à un cours, une réunion ou une heure de travail.',
+      texte: 'Aujourd’hui répond à une seule question : où j’en suis aujourd’hui ? Capsule pose tes tâches dans les trous de ton vrai agenda, et ne touche jamais à un cours, une réunion ou une heure de travail.',
       points: [
         ['Le plan du jour', 'Trois gros blocs au plus, une pause entre deux. Les tâches de 30 minutes se glissent dans les creux. L’ordre suit les dates limites, puis la priorité.'],
         ['« Pas aujourd’hui »', 'Un clic, et Capsule refait le plan. Depuis chaque bloc, tu lances le minuteur ou tu l’envoies dans Google Agenda.'],
@@ -19,7 +19,7 @@ export const T2 = {
         ['La carte des projets', 'Tous tes projets en orbite. Ceux qui pressent ressortent, et les objectifs qu’ils partagent les relient.'],
       ],
       maquette: {
-        alt: 'Le plan du jour dans Orbite : un cours et un service au café restent fixes, trois tâches sont placées entre les deux, et une alerte signale un dossier qui ne tiendra pas avant sa date limite.',
+        alt: 'Le plan du jour dans Aujourd’hui : un cours et un service au café restent fixes, trois tâches sont placées entre les deux, et une alerte signale un dossier qui ne tiendra pas avant sa date limite.',
         tete: 'Plan du jour',
         jour: 'Mardi',
         lignes: [
@@ -110,9 +110,9 @@ export const T2 = {
         ['coche', 'Tâches et « Ordonner »', 'Priorité, date limite, durée libre. Un bouton trie tout : l’urgent, puis la priorité, la date, la durée.'],
         ['jauge', 'Objectifs', '9 000 € de factures payées avant mars, 6 UE à valider, 40 h de révisions. Capsule dit si tu es dans les temps.'],
         ['accueil', 'Plus de 40 apps prêtes', 'Notion, Drive, Gmail, Moodle, GitHub, Canva, Abby, Teams… et n’importe quel site.'],
-        ['hublots', 'Hublots', 'Deux à quatre apps côte à côte : le cours à gauche, les notes à droite. Tu enregistres la disposition.'],
-        ['recherche', 'Recherche universelle', 'Un mot, et Capsule cherche dans tes apps, tes projets et tes fichiers reliés, même sans les accents.'],
-        ['espaces', 'Espaces', 'Études, Job, Freelance, Perso. Un filtre et Orbite ne montre qu’une partie de ta vie.'],
+        ['hublots', 'Côte à côte', 'Deux à quatre apps dans la même fenêtre : le cours à gauche, les notes à droite. Tu enregistres la disposition.'],
+        ['recherche', 'Le Menu', 'Le bouton au centre du dock. Un mot, et Capsule cherche dans tes apps, tes projets et tes fichiers reliés, même sans les accents.'],
+        ['espaces', 'Filtre des projets', 'Études, Job, Freelance, Perso. En haut de Constellations, un clic et tu ne vois que ces projets.'],
         ['outil', 'Réparer cette app', 'Un site ne charge plus ? Capsule vide sa mémoire et le recharge, sans toucher à tes données.'],
         ['fichier', 'Capture', 'Changer d’ordinateur : toute ta Capsule dans un fichier chiffré, rechargé en un clic.'],
         ['lune', 'Nuit ou Jour', 'Deux thèmes, de petits sons discrets et une musique d’ambiance générée sur ton ordinateur.'],
@@ -140,12 +140,12 @@ export const T2 = {
       titre: ['TOUT ÇA,', 'GRATUIT.'],
       texte: 'Télécharge Capsule, coche ton profil, connecte tes comptes. Dix minutes plus tard, ta semaine est rangée.',
       liste: [
-        'Orbite et le plan du jour',
-        'Constellation et le partage chiffré',
+        'Aujourd’hui et le plan du jour',
+        'Constellations et le partage chiffré',
         'Contrôle, l’IA qui reste sur ton ordinateur',
         'Plus de 40 apps prêtes à ajouter',
         'Budget, Grille et Minuteur',
-        'Hublots, recherche universelle, espaces',
+        'Le Menu, Côte à côte, le filtre des projets',
       ],
       garantie: 'Sans carte bancaire, sans compte en ligne. Le jour où tu arrêtes, tes apps sont toujours là, intactes.',
     },
@@ -155,9 +155,9 @@ export const T2 = {
     noteHeros: 'ten minutes, and it’s sorted',
     orbite: {
       note: 'it filled itself in',
-      surtitre: 'ORBITE · YOUR DAY',
+      surtitre: 'AUJOURD’HUI · YOUR DAY',
       titre: ['YOUR DAY,', 'ALREADY PLANNED.'],
-      texte: 'Orbite answers one question: where do I stand today? Capsule places your tasks in the gaps of your real calendar, and never touches a class, a meeting or a work shift.',
+      texte: 'Aujourd’hui answers one question: where do I stand today? Capsule places your tasks in the gaps of your real calendar, and never touches a class, a meeting or a work shift.',
       points: [
         ['The day plan', 'Three big blocks at most, with a break in between. Tasks of 30 minutes slip into the gaps. The order follows deadlines, then priority.'],
         ['“Not today”', 'One click and Capsule redoes the plan. From each block, start the timer or send it to Google Calendar.'],
@@ -165,7 +165,7 @@ export const T2 = {
         ['The project map', 'All your projects in orbit. The urgent ones stand out, and shared goals connect them.'],
       ],
       maquette: {
-        alt: 'The day plan in Orbite: a class and a café shift stay fixed, three tasks are placed between them, and an alert flags a file that will not fit before its deadline.',
+        alt: 'The day plan in Aujourd’hui: a class and a café shift stay fixed, three tasks are placed between them, and an alert flags a file that will not fit before its deadline.',
         tete: 'Day plan',
         jour: 'Tuesday',
         lignes: [
@@ -256,9 +256,9 @@ export const T2 = {
         ['coche', 'Tasks and “Sort”', 'Priority, deadline, any duration. One button sorts everything: urgent first, then priority, date, duration.'],
         ['jauge', 'Goals', '€9,000 of paid invoices by March, 6 modules to pass, 40 h of revision. Capsule tells you if you are on track.'],
         ['accueil', 'Over 40 ready apps', 'Notion, Drive, Gmail, Moodle, GitHub, Canva, Teams… and any website.'],
-        ['hublots', 'Hublots', 'Two to four apps side by side: the class on the left, your notes on the right. Save the layout.'],
-        ['recherche', 'Universal search', 'One word, and Capsule searches your apps, projects and linked files, even without accents.'],
-        ['espaces', 'Spaces', 'Studies, Job, Freelance, Personal. One filter and Orbite shows only that part of your life.'],
+        ['hublots', 'Côte à côte', 'Two to four apps side by side: the class on the left, your notes on the right. Save the layout.'],
+        ['recherche', 'The Menu', 'The button in the middle of the dock. One word, and Capsule searches your apps, projects and linked files, even without accents.'],
+        ['espaces', 'Project filter', 'Studies, Job, Freelance, Personal. At the top of Constellations, one click shows only those projects.'],
         ['outil', 'Repair this app', 'A site won’t load? Capsule clears its memory and reloads it, without touching your data.'],
         ['fichier', 'Capture', 'Switching computers: your whole Capsule in one encrypted file, loaded back in a click.'],
         ['lune', 'Night or Day', 'Two themes, small discreet sounds and ambient music generated on your computer.'],
@@ -286,12 +286,12 @@ export const T2 = {
       titre: ['ALL OF THIS,', 'FREE.'],
       texte: 'Download Capsule, tick your profile, connect your accounts. Ten minutes later, your week is in order.',
       liste: [
-        'Orbite and the day plan',
-        'Constellation and encrypted sharing',
+        'Aujourd’hui and the day plan',
+        'Constellations and encrypted sharing',
         'Contrôle, the AI that stays on your computer',
         'Over 40 apps ready to add',
         'Budget, Grille and Timer',
-        'Hublots, universal search, spaces',
+        'The Menu, Côte à côte, the project filter',
       ],
       garantie: 'No credit card, no online account. The day you stop, your apps are still there, untouched.',
     },

@@ -8,13 +8,13 @@ import { notifier } from './platform/fenetre';
 import { isTauri } from './platform';
 import { dayKey } from './lib/dates';
 import { Login, Signup } from './screens/Auth';
-import { Home } from './screens/Home';
 import { Onboarding } from './screens/Onboarding';
 import { Shell } from './screens/Shell';
 import { NoyauProvider, useNoyau } from './state/noyau';
 import { SessionCtx } from './state/session';
 import { UiProvider, useUi } from './state/ui';
-import { CommandPalette } from './ui/CommandPalette';
+import { MenuCapsule } from './ui/MenuCapsule';
+import { Visite } from './ui/Visite';
 import { Toasts } from './ui/kit';
 
 type Phase = { k: 'login' } | { k: 'signup' } | { k: 'onboarding'; user: User; profils: ProfilId[] } | { k: 'pret'; user: User };
@@ -56,7 +56,7 @@ export function App() {
 }
 
 function Capsule() {
-  const { screen, accueil, aller, setPalette, palette, theme, setTheme, toast, basculerPleinEcran } = useUi();
+  const { aller, setPalette, palette, theme, setTheme, toast, basculerPleinEcran, setSaisie } = useUi();
   const { briefings, alertes } = useNoyau();
 
   // Notifications du système : briefing du matin (une fois par jour) et alertes graves nouvelles.
@@ -107,7 +107,22 @@ function Capsule() {
     };
   }, [toast]);
 
-  // Raccourcis clavier : accueil, Orbite, recherche…
+  // Sur l'app de bureau, le raccourci global (Ctrl + Maj + Espace) ouvre la saisie rapide.
+  useEffect(() => {
+    if (!isTauri) return;
+    let fin: (() => void) | undefined;
+    let vivant = true;
+    void import('@tauri-apps/api/event')
+      .then(({ listen }) => listen('saisie-rapide', () => setSaisie(true)))
+      .then((f) => (vivant ? (fin = f) : f()))
+      .catch(() => undefined);
+    return () => {
+      vivant = false;
+      fin?.();
+    };
+  }, [setSaisie]);
+
+  // Raccourcis clavier : Aujourd'hui, Constellations, Menu, thème.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const mod = e.metaKey || e.ctrlKey;
@@ -117,14 +132,17 @@ function Capsule() {
         return;
       }
       if (!mod || e.altKey) return;
+      // Saisie rapide : Ctrl + Maj + Espace (aussi en dehors de Capsule, sur l'app de bureau).
+      if (e.shiftKey && (e.code === 'Space' || e.key === ' ')) {
+        e.preventDefault();
+        setSaisie(true);
+        return;
+      }
       const k = e.key.toLowerCase();
       const actions: Record<string, () => void> = {
         k: () => setPalette(!palette),
-        '1': accueil,
-        '2': () => aller('orbite'),
-        '3': () => aller('constellation'),
-        '4': () => aller('objectifs'),
-        '5': () => aller('controle'),
+        '1': () => aller('orbite'),
+        '2': () => aller('constellation'),
         j: () => setTheme(theme === 'nuit' ? 'jour' : 'nuit'),
       };
       if (actions[k]) {
@@ -134,15 +152,16 @@ function Capsule() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [accueil, aller, setPalette, palette, theme, setTheme, basculerPleinEcran]);
+  }, [aller, setPalette, palette, theme, setTheme, basculerPleinEcran, setSaisie]);
 
   return (
     <>
       <a href="#contenu" className="sr-only">
         Aller au contenu
       </a>
-      {screen === 'home' ? <Home /> : <Shell />}
-      <CommandPalette />
+      <Shell />
+      <MenuCapsule />
+      <Visite />
       <Toasts />
     </>
   );

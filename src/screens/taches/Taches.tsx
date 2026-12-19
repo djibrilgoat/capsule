@@ -1,7 +1,9 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../brand/icons';
 import type { Tache } from '../../core/models';
-import { ajouterTache, changerDuree, changerEcheance, changerPriorite, cocher, DUREES, libelleDuree, libellePriorite, lireDuree, ordonner, renommer, supprimerTache } from '../../core/taches';
+import { ajouterTache, changerDuree, changerEcheance, changerPriorite, cocher, DUREES, libelleDuree, libellePriorite, lireDuree, ordonner, statutDe, supprimerTache } from '../../core/taches';
+import { FicheTache, initiales } from './FicheTache';
+import { Tableau } from './Tableau';
 import { jouer } from '../../lib/sons';
 import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
@@ -10,9 +12,11 @@ const dateCourte = (j: string) => new Date(`${j}T12:00:00`).toLocaleDateString('
 
 /** Une ligne de tâche : case à cocher (la tâche se barre), durée et date en un clic. */
 export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean }) {
-  const { recharger } = useNoyau();
-  const [edition, setEdition] = useState(false);
-  const [titre, setTitre] = useState(t.titre);
+  const { recharger, personnes } = useNoyau();
+  const [fiche, setFiche] = useState(false);
+  const statut = statutDe(t);
+  const cases = t.cases ?? [];
+  const resp = t.responsable_id ? personnes.find((p) => p.id === t.responsable_id) : null;
   const [date, setDate] = useState(false);
   const [reglage, setReglage] = useState(false);
   const [autre, setAutre] = useState('');
@@ -28,28 +32,19 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
           void cocher(t).then(recharger);
         }}
       />
-      {edition ? (
-        <input
-          className="input tache-edition"
-          autoFocus
-          value={titre}
-          onChange={(e) => setTitre(e.target.value)}
-          onBlur={() => {
-            setEdition(false);
-            void renommer(t, titre).then(recharger);
-          }}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') (e.target as HTMLInputElement).blur();
-            if (e.key === 'Escape') {
-              setTitre(t.titre);
-              setEdition(false);
-            }
-          }}
-          aria-label="Titre de la tâche"
-        />
-      ) : (
-        <span className="tache-titre grow" onDoubleClick={() => !t.fait && setEdition(true)} title={t.fait ? undefined : 'Double-clic pour renommer'}>
-          {t.titre}
+      <button className="tache-titre grow" onClick={() => setFiche(true)} title="Ouvrir la tâche : statut, responsable, cases, fichiers">
+        {t.titre}
+        {statut === 'en_cours' && <span className="tag soft tache-statut">En cours</span>}
+        {statut === 'bloquee' && <span className="tag alerte tache-statut">Bloquée</span>}
+        {cases.length > 0 && (
+          <span className="tiny muted num tache-cases">
+            {cases.filter((c) => c.fait).length}/{cases.length}
+          </span>
+        )}
+      </button>
+      {resp && (
+        <span className="avatar" title={`Responsable : ${resp.nom}`}>
+          {initiales(resp.nom)}
         </span>
       )}
       {actions && !t.fait && (
@@ -121,6 +116,7 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
           />
         </div>
       )}
+      {fiche && <FicheTache tache={t} onClose={() => setFiche(false)} />}
     </li>
   );
 }
@@ -148,6 +144,12 @@ export function CarteTaches({ projetId }: { projetId: string }) {
   const { taches, projets, recharger } = useNoyau();
   const { toast } = useUi();
   const [voirFaites, setVoirFaites] = useState(false);
+  const [vue, setVue] = useState<'liste' | 'tableau'>(() => (localStorage.getItem('capsule.taches.vue') === 'tableau' ? 'tableau' : 'liste'));
+  const [ouverte, setOuverte] = useState<Tache | null>(null);
+  const choisirVue = (v: 'liste' | 'tableau') => {
+    setVue(v);
+    localStorage.setItem('capsule.taches.vue', v);
+  };
   const liste = taches.filter((t) => t.projet_id === projetId);
   const ouvertes = liste.filter((t) => !t.fait);
   const faites = liste.filter((t) => t.fait);
@@ -156,14 +158,22 @@ export function CarteTaches({ projetId }: { projetId: string }) {
     <section className="card card-col" aria-labelledby="t-taches" style={{ gap: 6 }}>
       <div className="card-head">
         <h2 id="t-taches" className="kicker">
-          À faire
+          Tâches
         </h2>
         {liste.length > 0 && (
           <span className="inline" style={{ gap: 10 }}>
+            <span className="segmented" role="group" aria-label="Vue des tâches">
+              <button aria-pressed={vue === 'liste'} onClick={() => choisirVue('liste')}>
+                Liste
+              </button>
+              <button aria-pressed={vue === 'tableau'} onClick={() => choisirVue('tableau')}>
+                Tableau
+              </button>
+            </span>
             <span className="tiny muted num">
               {faites.length} sur {liste.length}
             </span>
-            {ouvertes.length > 1 && (
+            {ouvertes.length > 1 && vue === 'liste' && (
               <button
                 className="btn btn-ghost btn-sm"
                 title="Range les tâches : l’urgent d’abord, puis la priorité, la date, et le plus rapide"
@@ -181,13 +191,18 @@ export function CarteTaches({ projetId }: { projetId: string }) {
           </span>
         )}
       </div>
-      <ul className="taches">
-        {ouvertes.map((t) => (
-          <LigneTache key={t.id} t={t} />
-        ))}
-      </ul>
+      {vue === 'tableau' && liste.length > 0 ? (
+        <Tableau taches={liste} onOuvrir={setOuverte} />
+      ) : (
+        <ul className="taches">
+          {ouvertes.map((t) => (
+            <LigneTache key={t.id} t={t} />
+          ))}
+        </ul>
+      )}
+      {ouverte && <FicheTache tache={liste.find((t) => t.id === ouverte.id) ?? ouverte} onClose={() => setOuverte(null)} />}
       <AjoutTache projetId={projetId} placeholder={liste.length ? 'Ajouter une tâche, puis Entrée' : 'Première tâche du projet, puis Entrée'} />
-      {faites.length > 0 && (
+      {faites.length > 0 && vue === 'liste' && (
         <>
           <button className="btn-link tiny" style={{ alignSelf: 'flex-start' }} onClick={() => setVoirFaites((v) => !v)}>
             {voirFaites ? 'Masquer' : 'Voir'} {faites.length === 1 ? 'la tâche faite' : `les ${faites.length} tâches faites`}
@@ -201,7 +216,7 @@ export function CarteTaches({ projetId }: { projetId: string }) {
           )}
         </>
       )}
-      {liste.length > 0 && <p className="tiny muted">Capsule les place toute seule dans ton plan du jour, sur l’Orbite.</p>}
+      {liste.length > 0 && <p className="tiny muted">Capsule les place toute seule dans ton plan du jour, sur Aujourd’hui.</p>}
     </section>
   );
 }

@@ -240,7 +240,7 @@ export async function pointerSolde(compteId: string, centimes: number): Promise<
 }
 
 /** Un ticket : le total, une catégorie. Rien d'autre. */
-export async function ajouterTicket(centimes: number, categorie: Categorie, compteId: string, note?: string): Promise<BudgetOperation> {
+export async function ajouterTicket(centimes: number, categorie: Categorie, compteId: string, note?: string, projetId: string | null = null): Promise<BudgetOperation> {
   const libelle = note?.trim() || labelCategorie(categorie);
   return insert('budget_operations', {
     compte_id: compteId,
@@ -253,6 +253,7 @@ export async function ajouterTicket(centimes: number, categorie: Categorie, comp
     source: 'ticket',
     externe_id: null,
     interne: 0,
+    projet_id: projetId,
   });
 }
 
@@ -260,7 +261,7 @@ export async function ajouterTicket(centimes: number, categorie: Categorie, comp
  * Une rentrée notée à la main (paie, aide, argent reçu). Si elle correspond à une rentrée attendue,
  * elle prend son commerçant : Capsule sait alors que la paie est arrivée, et le relevé la remplacera.
  */
-export async function ajouterRentree(centimes: number, categorie: Categorie, compteId: string): Promise<BudgetOperation> {
+export async function ajouterRentree(centimes: number, categorie: Categorie, compteId: string, projetId: string | null = null): Promise<BudgetOperation> {
   const attendue = (await list('budget_recurrences', 'actif = 1 AND centimes > 0 AND categorie = ?', [categorie])).sort((a, b) => b.paie - a.paie)[0];
   // Première paie notée : Capsule la retient pour les mois suivants (le 1er, modifiable dans « Rentrées et charges »).
   if (categorie === 'salaire' && !attendue && !(await list('budget_recurrences', 'actif = 1 AND paie = 1')).length) {
@@ -277,7 +278,13 @@ export async function ajouterRentree(centimes: number, categorie: Categorie, com
     source: 'ticket',
     externe_id: null,
     interne: 0,
+    projet_id: projetId,
   });
+}
+
+/** Rattache une dépense ou une rentrée à un projet (ou la détache). */
+export async function rattacherAuProjet(opId: string, projetId: string | null): Promise<void> {
+  await update('budget_operations', opId, { projet_id: projetId });
 }
 
 /** Range une opération. « Toujours » : la règle vaut pour ce marchand, maintenant et à l'avenir. */

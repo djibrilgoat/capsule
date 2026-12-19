@@ -20,7 +20,7 @@ const dateCourte = (j: string) => new Date(`${j}T12:00:00`).toLocaleDateString('
 
 /** Budget : un seul chiffre à retenir, ce que tu peux dépenser aujourd'hui. Le reste explique ce chiffre. */
 export function Budget() {
-  const { budget, budgetReglages, objectifs, recharger } = useNoyau();
+  const { budget, budgetReglages, objectifs, recharger, projets } = useNoyau();
   const { toast, aller } = useUi();
   const [modale, setModale] = useState<ModaleBudget>(null);
   const [operation, setOperation] = useState<BudgetOperation | null>(null);
@@ -120,7 +120,7 @@ export function Budget() {
     });
     await ecrireReglages({ objectifId: o.id });
     await recharger();
-    toast({ message: 'Objectif « Sortir du découvert » ajouté et épinglé dans Orbite. Il avance tout seul avec ton solde.' });
+    toast({ message: 'Objectif « Sortir du découvert » ajouté et épinglé dans Aujourd’hui. Il avance tout seul avec ton solde.' });
   }
 
   async function effacer() {
@@ -440,6 +440,7 @@ export function Budget() {
                 <span className="grow ellipsis">
                   {o.source === 'releve' ? nomMarchand(o.marchand) : o.libelle}
                   {o.interne ? <span className="tiny muted"> · entre tes comptes</span> : null}
+                  {o.projet_id && projets.find((p) => p.id === o.projet_id) ? <span className="tiny muted"> · {projets.find((p) => p.id === o.projet_id)!.nom}</span> : null}
                 </span>
                 <span className="operation-cat tiny">{o.interne ? 'Interne' : labelCategorie(o.categorie as Categorie)}</span>
                 <span className="num strong operation-montant">

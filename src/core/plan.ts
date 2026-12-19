@@ -116,7 +116,9 @@ export function comparerTaches(a: Tache, la: string | null, b: Tache, lb: string
 
 export function planifier(taches: Tache[], projets: Projet[], echeances: Echeance[], maintenant: Date, reglages: ReglagesPlan = PLAN_DEFAUT, nbJours = 7): Plan {
   const aujourdhui = jourLocal(maintenant);
-  const ouvertes = taches.filter((t) => !t.fait && !t.deleted_at);
+  // Une tâche bloquée n'est pas planifiée ; une tâche qui commence plus tard attend son jour de début.
+  // Le plan est le mien : une tâche confiée à quelqu'un de l'Équipage n'y entre pas.
+  const ouvertes = taches.filter((t) => !t.fait && !t.deleted_at && t.statut !== 'bloquee' && !t.responsable_id);
   const enRetard: Tache[] = [];
   const candidates: { t: Tache; limite: string | null }[] = [];
   for (const t of ouvertes) {
@@ -149,7 +151,7 @@ export function planifier(taches: Tache[], projets: Projet[], echeances: Echeanc
       placees.add(t.id);
       return true;
     };
-    const libre = (t: Tache) => !placees.has(t.id) && !(t.reporte_au && t.reporte_au > jour);
+    const libre = (t: Tache) => !placees.has(t.id) && !(t.reporte_au && t.reporte_au > jour) && !(t.debut && t.debut > jour);
     // 1. Les blocs principaux : les plus importants d'abord, au plus maxBlocs.
     let principaux = 0;
     for (const { t } of candidates) {

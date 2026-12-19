@@ -49,6 +49,19 @@ export interface Outil {
   urlADemander?: boolean;
 }
 
+/**
+ * Deux niveaux, à ne pas confondre :
+ * - « s'ouvre dans Capsule » : toutes les apps. Capsule affiche le site, sans lire ses données.
+ * - « relié au projet » : seulement les outils qui ont un connecteur (iCal, Notion, GitHub, factures CSV).
+ *   Leurs données remontent dans le Noyau et se rattachent aux projets.
+ */
+export type Integration = 'ouvre' | 'relie';
+export const INTEGRATIONS: Record<Integration, { label: string; detail: string }> = {
+  ouvre: { label: 'S’ouvre dans Capsule', detail: 'Le site s’affiche dans Capsule. Ses données restent chez lui.' },
+  relie: { label: 'Relié au projet', detail: 'Ses données remontent dans Capsule et se rattachent à tes projets.' },
+};
+export const integration = (o: Pick<Outil, 'connecteur'>): Integration => (o.connecteur ? 'relie' : 'ouvre');
+
 export const OUTILS: Outil[] = [
   { id: 'google-agenda', nom: 'Google Agenda', categorie: 'agenda', url: 'https://calendar.google.com', connecteur: 'ical' },
   { id: 'outlook-agenda', nom: 'Outlook', categorie: 'agenda', url: 'https://outlook.office.com/calendar', connecteur: 'ical' },

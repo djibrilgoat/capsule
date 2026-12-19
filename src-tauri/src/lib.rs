@@ -5,6 +5,8 @@
 mod appview;
 mod db;
 mod natif;
+mod raccourci;
+mod sauvegarde;
 mod secrets;
 
 use tauri_plugin_window_state::StateFlags;
@@ -25,12 +27,16 @@ pub fn run() {
         .setup(|app| {
             natif::icone_zone_notification(app.handle())?;
             natif::filet_affichage(app.handle());
+            #[cfg(desktop)]
+            raccourci::installer(app.handle())?;
             Ok(())
         })
         .plugin(tauri_plugin_http::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
+        // Choix du dossier de sauvegarde (fenêtre du système).
+        .plugin(tauri_plugin_dialog::init())
         .manage(db::Db::default())
         .manage(appview::AppViews::default())
         .invoke_handler(tauri::generate_handler![
@@ -50,6 +56,7 @@ pub fn run() {
             appview::appview_close,
             appview::appview_close_all,
             appview::appwindow_open,
+            sauvegarde::sauvegarde_ecrire,
         ])
         .run(tauri::generate_context!())
         .expect("Capsule n'a pas pu démarrer");

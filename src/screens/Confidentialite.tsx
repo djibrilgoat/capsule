@@ -25,7 +25,7 @@ export function Confidentialite({ onClose }: { onClose: () => void }) {
         <div className="stack-sm" style={{ lineHeight: 1.55 }}>
           <p>
             <b>Tes données restent sur ton ordinateur.</b> Le Noyau (projets, échéances, documents, objectifs) est stocké dans une
-            base locale chiffrée par ton mot de passe. Capsule n’a aucun serveur qui la reçoit.
+            base locale chiffrée par ton mot de passe. Aucun serveur ne reçoit cette base.
           </p>
           <p>
             <b>Ton budget ne sort pas.</b> Les relevés que tu importes sont lus sur ton ordinateur ; seules les opérations utiles sont gardées,
@@ -33,7 +33,10 @@ export function Confidentialite({ onClose }: { onClose: () => void }) {
           </p>
           <p>
             <b>Partager reste ton choix.</b> Seule la Constellation d’un projet que tu partages part en ligne, chiffrée de bout en
-            bout, moins ce que tu gardes privé. Le serveur ne garde qu’un bloc illisible, effacé quand tu arrêtes le partage.
+            bout, moins ce que tu gardes privé. Le serveur transporte ton projet chiffré sans pouvoir le lire. Sans le lien, personne ne peut l’ouvrir. Si tu perds le lien, on ne peut pas le retrouver pour toi. Le bloc chiffré est effacé quand tu arrêtes le partage.
+          </p>
+          <p>
+            <b>La sauvegarde reste chez toi.</b> La sauvegarde automatique est chiffrée par ton mot de passe et rangée dans le dossier que tu choisis. Elle ne part en ligne que si ce dossier est lui-même synchronisé.
           </p>
           <p>
             <b>L’IA est locale.</b> Contrôle tourne sur ta machine (Ollama ou règles intégrées). Aucune question, aucun briefing

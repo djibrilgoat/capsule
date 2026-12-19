@@ -309,7 +309,7 @@ export function Signup({
               <input className="input" placeholder="Ex. : créateur de contenu, coach, bénévole…" value={autre} onChange={(e) => setAutre(e.target.value)} />
             </label>
           )}
-          <p className="small muted">Chaque choix crée un Espace avec ses apps et un premier objectif. Tu pourras en ajouter plus tard.</p>
+          <p className="small muted">Chaque choix installe ses apps, un premier objectif et un filtre pour trier tes projets. Tu pourras en ajouter plus tard.</p>
         </fieldset>
         <label className="check">
           <input type="checkbox" checked={age} onChange={(e) => setAge(e.target.checked)} />

@@ -15,6 +15,10 @@ import { useFiltreEspace, useUi } from '../state/ui';
 import { Gauge, Menu, MenuItem, PageHead } from '../ui/kit';
 import { AjoutEcheance } from './Orbite';
 import { AjoutDocument, AjoutPersonne, ModifierProjet, NouveauProjet, RelierElement } from './projets/modales';
+import { ImporterProjet, useExportProjet } from './projets/importer';
+import { BudgetProjet, FicheProjet, JournalProjet, ListeFichiers, NotesProjet } from './projets/memoire';
+import { libelleJournal } from '../core/memoire';
+import { Modal } from '../ui/kit';
 import { BadgePartage, PartagerConstellation, RejoindreConstellation } from './projets/partage';
 import { grilleDuLien } from '../core/grille';
 import { useOuvrirGrille } from './grille/ouvrir';
@@ -30,21 +34,64 @@ export const ICONE_LIEN: Record<LienType, string> = {
   autre: 'lien',
 };
 
+type Onglet = 'ensemble' | 'taches' | 'notes' | 'journal' | 'fichiers' | 'budget';
+/** Tout tourne autour du projet : chaque fonction de Capsule a sa place dans un de ces onglets. */
+const ONGLETS: { id: Onglet; label: string; icone: string }[] = [
+  { id: 'ensemble', label: 'Vue d’ensemble', icone: 'constellation' },
+  { id: 'taches', label: 'Tâches', icone: 'taches' },
+  { id: 'notes', label: 'Notes', icone: 'notes' },
+  { id: 'journal', label: 'Journal', icone: 'echeance' },
+  { id: 'fichiers', label: 'Fichiers', icone: 'dossier' },
+  { id: 'budget', label: 'Budget', icone: 'budget' },
+];
+
 /** La Constellation répond à « Qu'est-ce qui est relié à ce projet ? ». */
 export function Constellation() {
   const d = useNoyau();
-  const { projets, espaces, liens, activites, echeances, documents, apps, personnes, projetPersonnes, objectifs, objectifProjets, partages, contexte, recharger } = d;
-  const { projetId, aller, ouvrirApp, toast } = useUi();
+  const { projets, espaces, liens, activites, echeances, documents, apps, personnes, projetPersonnes, objectifs, objectifProjets, partages, contexte, recharger, journal, notes, fichiers, taches } = d;
+  const [onglet, setOnglet] = useState<Onglet>('ensemble');
+  const [passage, setPassage] = useState<number | null>(null);
+  const { projetId, aller, ouvrirApp, toast, espace: filtreEspace, setEspace, visite } = useUi();
   const filtre = useFiltreEspace();
   const [picker, setPicker] = useState(false);
-  const [modale, setModale] = useState<null | 'nouveau' | 'modifier' | 'relier' | 'document' | 'personne' | 'echeance' | 'partager' | 'rejoindre'>(null);
+  const [modale, setModale] = useState<null | 'nouveau' | 'modifier' | 'relier' | 'document' | 'personne' | 'echeance' | 'partager' | 'rejoindre' | 'importer' | 'importerNouveau'>(null);
+  const exporter = useExportProjet();
   const [filtreFil, setFiltreFil] = useState<string | null>(null);
   const pickerRef = useRef<HTMLDivElement>(null);
   const ouvrirGrille = useOuvrirGrille();
 
   const visibles = projets.filter((p) => p.statut !== 'archive');
+  const filtres = visibles.filter((p) => filtre(p));
   const projet: Projet | undefined =
-    projets.find((p) => p.id === projetId) ?? visibles.find((p) => p.statut === 'actif' && filtre(p)) ?? visibles[0];
+    projets.find((p) => p.id === projetId) ?? filtres.find((p) => p.statut === 'actif') ?? filtres[0] ?? visibles[0];
+
+  /** Les Espaces sont devenus ce filtre : il trie la liste des projets, rien d'autre. */
+  function filtrer(id: string) {
+    setEspace(id);
+    const premier = visibles.find((p) => id === 'tout' || p.espace_id === id);
+    if (projet && id !== 'tout' && projet.espace_id !== id) aller('constellation', { projetId: premier?.id ?? null });
+  }
+  const filtreProjets = espaces.length > 0 && (
+    <div className="filtre-projets" role="group" aria-label="Filtrer les projets" data-visite="filtre">
+      <span className="kicker" style={{ marginRight: 6 }}>
+        Constellations · tes projets
+      </span>
+      {[{ id: 'tout', nom: 'Tout' }, ...espaces].map((e) => (
+        <button key={e.id} className="pill sm" aria-pressed={filtreEspace === e.id} onClick={() => filtrer(e.id)}>
+          {e.nom}
+        </button>
+      ))}
+    </div>
+  );
+
+  // Un onglet demandé ailleurs (recherche, saisie rapide) : on l'ouvre une fois.
+  useEffect(() => {
+    const o = sessionStorage.getItem('capsule.projet.onglet');
+    if (o && ONGLETS.some((x) => x.id === o)) {
+      sessionStorage.removeItem('capsule.projet.onglet');
+      setOnglet(o as Onglet);
+    }
+  }, [projetId]);
 
   // Synchronisation à l'ouverture d'une fiche projet.
   useEffect(() => {
@@ -59,8 +106,9 @@ export function Constellation() {
   }, [projet?.id, recharger]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    if (projetId === null && projets.length === 0) setModale('nouveau');
-  }, [projetId, projets.length]);
+    // Pas pendant la visite guidée : elle montre la page, sans ouvrir de fenêtre.
+    if (projetId === null && projets.length === 0 && !visite) setModale('nouveau');
+  }, [projetId, projets.length, visite]);
 
   useEffect(() => {
     if (!picker) return;
@@ -77,7 +125,7 @@ export function Constellation() {
   if (!projet) {
     return (
       <div className="page stack">
-        <PageHead kicker="Projets" titre="Constellation" />
+        <PageHead kicker="Tes projets" titre="Constellations" />
         <div className="empty">
           <p className="strong" style={{ color: 'var(--ink)' }}>
             Aucun projet pour l’instant.
@@ -90,8 +138,12 @@ export function Constellation() {
             <button className="btn" onClick={() => setModale('rejoindre')}>
               Rejoindre un projet partagé
             </button>
+            <button className="btn" onClick={() => setModale('importer')}>
+              Importer depuis Notion ou Trello
+            </button>
           </div>
         </div>
+        {modale === 'importer' && <ImporterProjet onClose={() => setModale(null)} />}
         {modale === 'nouveau' && <NouveauProjet onClose={() => setModale(null)} />}
         {modale === 'rejoindre' && <RejoindreConstellation onClose={() => setModale(null)} />}
       </div>
@@ -101,7 +153,7 @@ export function Constellation() {
   const espace = espaces.find((e) => e.id === projet.espace_id);
   const partage = partages.find((p) => p.projet_id === projet.id);
   const gens = projetPersonnes.filter((x) => x.projet_id === projet.id).map((x) => personnes.find((p) => p.id === x.personne_id)).filter(Boolean);
-  const objs = objectifProjets.filter((x) => x.projet_id === projet.id).map((x) => objectifs.find((o) => o.id === x.objectif_id)).filter(Boolean);
+  const objs = objectifs.filter((o) => o.projet_id === projet.id || objectifProjets.some((x) => x.projet_id === projet.id && x.objectif_id === o.id));
   const docs = documents.filter((x) => x.projet_id === projet.id);
   const evts = echeances.filter((x) => x.projet_id === projet.id);
   const now = new Date();
@@ -139,6 +191,7 @@ export function Constellation() {
 
   const fil = [
     ...activites.filter((a) => a.projet_id === projet.id).map((a) => ({ id: a.id, date: a.date, texte: a.texte, source: sourceNom(a.source), genre: a.type as string })),
+    ...journal.filter((j) => j.projet_id === projet.id).map((j) => ({ id: j.id, date: j.date, texte: `${libelleJournal(j.type)} : ${j.texte}`, source: 'Journal', genre: 'journal' })),
     ...docs.map((x) => ({ id: x.id, date: x.date ?? x.created_at, texte: `${x.titre}${x.montant ? ` : ${fmtEuros(x.montant)}` : ''} (${x.statut})`, source: sourceNom(x.source), genre: 'document' })),
     ...evts.filter((e) => new Date(e.debut) <= now).map((e) => ({ id: e.id, date: e.debut, texte: e.titre, source: sourceNom(e.source), genre: e.type === 'reunion' || e.type === 'rdv' ? 'reunion' : 'echeance' })),
   ]
@@ -147,8 +200,12 @@ export function Constellation() {
     .slice(0, 10);
   const aVenir = evts.filter((e) => new Date(e.debut) > now).sort((a, b) => a.debut.localeCompare(b.debut));
 
-  async function changerEtape(i: number) {
+  async function changerEtape(i: number, confirme = false) {
     if (!projet) return;
+    // Question de passage : facultative, posée en avançant, jamais bloquante.
+    const question = projet.passages?.[String(i)];
+    if (!confirme && i > projet.etape_courante && question) return setPassage(i);
+    setPassage(null);
     if (i > projet.etape_courante) jouer('succes');
     await update('projets', projet.id, { etape_courante: i });
     await insert('activites', { date: new Date().toISOString(), type: 'etape', texte: `Étape « ${projet.etapes[i]} »`, source: 'manuel', projet_id: projet.id });
@@ -161,14 +218,49 @@ export function Constellation() {
     toast({ message: `« ${l.titre} » n’est plus relié. Rien n’est effacé dans ${l.app_source}.`, action: { label: 'Annuler', run: () => void restore('liens', l.id).then(recharger) } });
   }
 
+  const elementsRelies = (
+        <section className="card card-col" aria-labelledby="t-liens" style={{ gap: 0 }}>
+          <div className="card-head">
+            <h2 id="t-liens" className="kicker">
+              Éléments reliés
+            </h2>
+            <button className="icon-btn sm" aria-label="Relier un élément" onClick={() => setModale('relier')}>
+              <Icon name="plus" size={16} />
+            </button>
+          </div>
+          {L.map((l) => (
+            <div key={l.id} className="row">
+              <span className="muted" style={{ display: 'flex' }}>
+                <Icon name={ICONE_LIEN[l.type]} size={20} />
+              </span>
+              <button className="grow" style={{ border: 0, background: 'transparent', textAlign: 'left', padding: 0 }} onClick={() => ouvrirLien(l)}>
+                <span className="ellipsis" style={{ display: 'block', fontWeight: 500 }}>
+                  {l.titre}
+                </span>
+                <span className="tiny muted">
+                  {l.app_source}
+                  {l.statut === 'deconnecte' ? ' · déconnecté' : l.statut === 'archive' ? ' · archive' : ''}
+                  {l.derniere_synchro ? ` · synchro ${fmtRelatif(l.derniere_synchro)}` : ''}
+                </span>
+              </button>
+              <button className="icon-btn sm" aria-label={`Ne plus relier ${l.titre}`} title="Ne plus relier" onClick={() => void retirerLien(l)}>
+                <Icon name="fermer" size={14} />
+              </button>
+            </div>
+          ))}
+          {L.length === 0 && <p className="muted">Rien de relié pour l’instant.</p>}
+        </section>
+  );
+
   const items = [...astres.map((a) => ({ kind: 'lien' as const, a })), ...(objs.length ? [{ kind: 'obj' as const, a: null }] : [])];
 
   return (
     <div className="page stack">
+      {filtreProjets}
       <div className="page-head">
         <div style={{ flex: '1 1 420px', minWidth: 0 }}>
           <p className="kicker">
-            {upper(espace?.nom ?? 'Sans espace')} · {projet.type === 'client' ? 'Projet client' : projet.type === 'cours' ? 'Projet de cours' : 'Projet perso'}
+            {upper(espace?.nom ?? 'Sans espace')} · {projet.type === 'client' ? 'Projet client' : projet.type === 'cours' ? 'Projet de cours' : projet.type === 'entrepreneurial' ? 'Projet entrepreneurial' : 'Projet perso'}
             {projet.statut !== 'actif' && ` · ${projet.statut === 'termine' ? 'terminé' : 'archivé'}`}
           </p>
           <h1 className="display" style={{ fontSize: 52, marginTop: 6, marginBottom: 4 }}>
@@ -197,7 +289,7 @@ export function Constellation() {
             </button>
             {picker && (
               <div className="picker" role="listbox" aria-label="Projets">
-                {visibles.map((q) => {
+                {(filtres.length ? filtres : visibles).map((q) => {
                   const nb = liens.filter((l) => l.projet_id === q.id).length;
                   const sel = q.id === projet.id;
                   return (
@@ -244,6 +336,16 @@ export function Constellation() {
                 >
                   Rejoindre un projet partagé
                 </button>
+                <button
+                  className="picker-item"
+                  style={{ marginTop: 4, border: '1px dashed var(--line-strong)', color: 'var(--muted)', fontWeight: 600 }}
+                  onClick={() => {
+                    setPicker(false);
+                    setModale('importerNouveau');
+                  }}
+                >
+                  Importer depuis Notion ou Trello
+                </button>
               </div>
             )}
           </div>
@@ -262,6 +364,16 @@ export function Constellation() {
                 </MenuItem>
                 <MenuItem icon="synchro" onClick={() => { close(); void synchroniserProjet(projet.id).then(recharger); }}>
                   Synchroniser
+                </MenuItem>
+                <div className="menu-sep" />
+                <MenuItem icon="telecharger" onClick={() => { close(); setModale('importer'); }}>
+                  Importer (Notion, Trello, CSV)
+                </MenuItem>
+                <MenuItem icon="tableur" onClick={() => { close(); exporter.taches(projet); }}>
+                  Exporter les tâches (CSV)
+                </MenuItem>
+                <MenuItem icon="notes" onClick={() => { close(); exporter.notes(projet); }}>
+                  Exporter les notes (Markdown)
                 </MenuItem>
                 <div className="menu-sep" />
                 {projet.statut === 'actif' ? (
@@ -321,7 +433,36 @@ export function Constellation() {
         </li>
       </ol>
 
-      {c && (
+      <div className="onglets-projet" role="tablist" aria-label="Le projet">
+        {ONGLETS.map((o) => {
+          const n = o.id === 'taches' ? taches.filter((t) => t.projet_id === projet.id && !t.fait).length : o.id === 'notes' ? notes.filter((x) => x.projet_id === projet.id).length : o.id === 'journal' ? journal.filter((x) => x.projet_id === projet.id).length : o.id === 'fichiers' ? fichiers.filter((x) => x.projet_id === projet.id).length + L.length : 0;
+          return (
+            <button key={o.id} role="tab" aria-selected={onglet === o.id} className="onglet-projet" onClick={() => setOnglet(o.id)}>
+              <Icon name={o.icone} size={16} />
+              {o.label}
+              {n > 0 && <span className="onglet-n num">{n}</span>}
+            </button>
+          );
+        })}
+      </div>
+
+      {onglet === 'taches' && <CarteTaches projetId={projet.id} />}
+      {onglet === 'notes' && <NotesProjet projet={projet} />}
+      {onglet === 'journal' && <JournalProjet projet={projet} />}
+      {onglet === 'budget' && <BudgetProjet projet={projet} onModifier={() => setModale('modifier')} />}
+      {onglet === 'fichiers' && (
+        <div className="grid-auto">
+          <section className="card card-col">
+            <ListeFichiers projetId={projet.id} />
+          </section>
+          {elementsRelies}
+        </div>
+      )}
+
+      {onglet === 'ensemble' && <>
+      <FicheProjet projet={projet} onModifier={() => setModale('modifier')} />
+      {/* Sans app reliée, les compteurs seraient tous à zéro : on ne les montre pas. */}
+      {c && (c.reunions > 0 || c.commits > 0 || c.sites > 0 || c.pages > 0 || c.montant > 0) && (
         <div className="compteurs">
           <button className="compteur" onClick={() => ouvrirType('reunion')}>
             <span className="muted" style={{ display: 'flex' }}>
@@ -377,7 +518,7 @@ export function Constellation() {
         <section className="card" aria-labelledby="t-const">
           <div className="card-head">
             <h2 id="t-const" className="kicker">
-              Constellation
+              Constellation · ce qui est relié
             </h2>
             <button className="btn-link" onClick={() => setModale('relier')}>
               + Relier un élément
@@ -457,38 +598,7 @@ export function Constellation() {
       </div>
 
       <div className="grid-auto">
-        <section className="card card-col" aria-labelledby="t-liens" style={{ gap: 0 }}>
-          <div className="card-head">
-            <h2 id="t-liens" className="kicker">
-              Éléments reliés
-            </h2>
-            <button className="icon-btn sm" aria-label="Relier un élément" onClick={() => setModale('relier')}>
-              <Icon name="plus" size={16} />
-            </button>
-          </div>
-          {L.map((l) => (
-            <div key={l.id} className="row">
-              <span className="muted" style={{ display: 'flex' }}>
-                <Icon name={ICONE_LIEN[l.type]} size={20} />
-              </span>
-              <button className="grow" style={{ border: 0, background: 'transparent', textAlign: 'left', padding: 0 }} onClick={() => ouvrirLien(l)}>
-                <span className="ellipsis" style={{ display: 'block', fontWeight: 500 }}>
-                  {l.titre}
-                </span>
-                <span className="tiny muted">
-                  {l.app_source}
-                  {l.statut === 'deconnecte' ? ' · déconnecté' : l.statut === 'archive' ? ' · archive' : ''}
-                  {l.derniere_synchro ? ` · synchro ${fmtRelatif(l.derniere_synchro)}` : ''}
-                </span>
-              </button>
-              <button className="icon-btn sm" aria-label={`Ne plus relier ${l.titre}`} title="Ne plus relier" onClick={() => void retirerLien(l)}>
-                <Icon name="fermer" size={14} />
-              </button>
-            </div>
-          ))}
-          {L.length === 0 && <p className="muted">Rien de relié pour l’instant.</p>}
-        </section>
-
+        {elementsRelies}
         <section className="card card-col" aria-labelledby="t-ech" style={{ gap: 0 }}>
           <div className="card-head">
             <h2 id="t-ech" className="kicker">
@@ -545,6 +655,33 @@ export function Constellation() {
         </section>
       </div>
 
+      <div className="grid-auto">
+        <JournalProjet projet={projet} limite={3} />
+        <BudgetProjet projet={projet} onModifier={() => setModale('modifier')} />
+      </div>
+      </>}
+
+      {passage !== null && (
+        <Modal
+          titre={`Passer à « ${projet.etapes[passage]} » ?`}
+          kicker="Question de passage"
+          onClose={() => setPassage(null)}
+          actions={
+            <>
+              <button className="btn" onClick={() => setPassage(null)}>
+                Pas encore
+              </button>
+              <button className="btn btn-primary" onClick={() => void changerEtape(passage, true)}>
+                Oui, on passe
+              </button>
+            </>
+          }
+        >
+          <p style={{ fontSize: 18, fontWeight: 600 }}>{projet.passages?.[String(passage)]}</p>
+          <p className="small muted">Une question pour t’aider à ne pas avancer trop vite. Tu restes libre de passer.</p>
+        </Modal>
+      )}
+
       {modale === 'nouveau' && <NouveauProjet onClose={() => setModale(null)} />}
       {modale === 'modifier' && <ModifierProjet projet={projet} onClose={() => setModale(null)} />}
       {modale === 'relier' && <RelierElement projet={projet} onClose={() => setModale(null)} />}
@@ -553,6 +690,8 @@ export function Constellation() {
       {modale === 'echeance' && <AjoutEcheance projetId={projet.id} onClose={() => setModale(null)} />}
       {modale === 'partager' && <PartagerConstellation projet={projet} onClose={() => setModale(null)} />}
       {modale === 'rejoindre' && <RejoindreConstellation onClose={() => setModale(null)} />}
+      {modale === 'importer' && <ImporterProjet projet={projet} onClose={() => setModale(null)} />}
+      {modale === 'importerNouveau' && <ImporterProjet onClose={() => setModale(null)} />}
     </div>
   );
 }
