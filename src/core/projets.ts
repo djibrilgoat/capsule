@@ -18,11 +18,11 @@ export const PASSAGES: Partial<Record<ProjetType, Record<string, string>>> = {
   },
 };
 
+/** Types proposés à la création. « client » reste lisible pour les anciens projets, mais n'est plus proposé. */
 export const TYPES_PROJET: { id: ProjetType; label: string }[] = [
-  { id: 'client', label: 'Client' },
-  { id: 'cours', label: 'Cours ou projet scolaire' },
-  { id: 'perso', label: 'Perso' },
   { id: 'entrepreneurial', label: 'Projet entrepreneurial' },
+  { id: 'cours', label: 'Projet de cours' },
+  { id: 'perso', label: 'Perso ou asso' },
 ];
 
 export function avancement(p: Projet): number {

@@ -1,14 +1,27 @@
 import { daysBetween, dayKey, fmtJourLong } from '../lib/dates';
 import { fmtEuros } from '../lib/format';
-import type { Activite, Document, Echeance, Espace, Objectif, Projet, Ref } from './models';
+import type { Activite, Document, Echeance, EntreeJournal, Espace, Objectif, Projet, ProjetPersonne, Ref, Tache } from './models';
 import { derniereActivite } from './projets';
 import { progression, type Contexte } from './objectifs';
+import { enPause, semaineChargee } from './rituel';
 
 /**
  * Alertes « À surveiller », calculées avec du code classique : fiables et instantanées.
  * Contrôle les lit et les cite ; il ne les invente jamais.
  */
-export type AlerteType = 'conflit' | 'inactif' | 'impayee' | 'retard' | 'rythme' | 'budget' | 'sauvegarde';
+export type AlerteType =
+  | 'conflit'
+  | 'inactif'
+  | 'impayee'
+  | 'retard'
+  | 'rythme'
+  | 'budget'
+  | 'sauvegarde'
+  | 'responsable'
+  | 'sans_action'
+  | 'point'
+  | 'chargee'
+  | 'appris';
 
 export interface Alerte {
   id: string;
@@ -32,6 +45,10 @@ export interface DonneesAlertes {
   objectifs: Objectif[];
   espaces: Espace[];
   contexte: Contexte;
+  /** Cycle 3 : facultatifs, pour les règles du rituel. */
+  taches?: Tache[];
+  journal?: EntreeJournal[];
+  projetPersonnes?: ProjetPersonne[];
 }
 
 const espaceDe = (e: Echeance, projets: Projet[]) =>
@@ -105,8 +122,8 @@ export function calculerAlertes(d: DonneesAlertes, now = new Date()): Alerte[] {
       id: `inactif:${p.id}`,
       type: 'inactif',
       gravite: 1,
-      titre: `Aucune activité sur « ${p.nom} » depuis ${jours} jours.`,
-      detail: nomEspace(p.espace_id) ?? 'Projet',
+      titre: `« ${p.nom} » est au calme depuis ${jours} jours.`,
+      detail: 'Si c’est voulu, mets-le en pause : Capsule se taira jusqu’à ton retour.',
       date: null,
       projetId: p.id,
       espaceIds: p.espace_id ? [p.espace_id] : [],
@@ -144,13 +161,111 @@ export function calculerAlertes(d: DonneesAlertes, now = new Date()): Alerte[] {
       titre: `Objectif « ${o.nom} » en retard sur le rythme.`,
       detail: pr.projection.texte,
       date: o.echeance,
-      projetId: null,
+      projetId: o.projet_id ?? null,
       espaceIds: o.espace_id ? [o.espace_id] : [],
       refs: [{ type: 'objectif', id: o.id, label: o.nom, source: 'objectifs' }],
     });
   }
 
-  return out.sort((a, b) => b.gravite - a.gravite);
+  out.push(...alertesRituel(d, now));
+
+  // La pause coupe toutes les alertes du projet jusqu'à la date de reprise.
+  const enPauses = new Set(d.projets.filter((p) => enPause(p, now)).map((p) => p.id));
+  return out.filter((a) => !a.projetId || !enPauses.has(a.projetId)).sort((a, b) => b.gravite - a.gravite);
+}
+
+/** Les règles du rituel : jamais culpabilisantes, toujours avec la suite à donner. */
+function alertesRituel(d: DonneesAlertes, now: Date): Alerte[] {
+  const out: Alerte[] = [];
+  const taches = d.taches ?? [];
+  const journal = d.journal ?? [];
+  const aujourdhui = dayKey(now);
+  const ref = (p: Projet): Ref => ({ type: 'projet', id: p.id, label: p.nom, source: 'projets' });
+  const actifs = d.projets.filter((p) => p.statut === 'actif' && !enPause(p, now));
+
+  for (const p of actifs) {
+    const ouvertes = taches.filter((t) => t.projet_id === p.id && !t.fait);
+    const equipe = (d.projetPersonnes ?? []).some((x) => x.projet_id === p.id) || !!p.partage_de;
+
+    // Action sans responsable : dans un projet d'équipe, une tâche proche que personne n'a prise.
+    if (equipe && d.taches) {
+      const libres = ouvertes.filter((t) => !t.responsable_id && t.partage_de && t.echeance && daysBetween(aujourdhui, t.echeance) <= 7);
+      if (libres.length)
+        out.push({
+          id: `responsable:${p.id}`,
+          type: 'responsable',
+          gravite: 2,
+          titre: libres.length === 1 ? `« ${libres[0].titre} » n’a pas de responsable.` : `${libres.length} actions de « ${p.nom} » n’ont pas de responsable.`,
+          detail: 'Dis qui s’en occupe, dans la fiche de la tâche.',
+          date: libres[0].echeance,
+          projetId: p.id,
+          espaceIds: p.espace_id ? [p.espace_id] : [],
+          refs: [ref(p)],
+        });
+    }
+
+    // Projet sans prochaine action.
+    if (d.taches && !ouvertes.length && !p.partage_de)
+      out.push({
+        id: `sans_action:${p.id}`,
+        type: 'sans_action',
+        gravite: 1,
+        titre: `« ${p.nom} » n’a pas de prochaine action.`,
+        detail: 'Une seule petite tâche suffit pour savoir par où reprendre.',
+        date: null,
+        projetId: p.id,
+        espaceIds: p.espace_id ? [p.espace_id] : [],
+        refs: [ref(p)],
+      });
+
+    // Rendez-vous dans moins de sept jours sans point d'étape récent.
+    const rdv = d.echeances
+      .filter((e) => e.projet_id === p.id && (e.type === 'rdv' || e.type === 'reunion' || e.type === 'rendu') && daysBetween(now, e.debut) >= 0 && daysBetween(now, e.debut) < 7)
+      .sort((a, b) => a.debut.localeCompare(b.debut))[0];
+    if (rdv && (!p.dernier_point || daysBetween(p.dernier_point, now) > 14))
+      out.push({
+        id: `point:${p.id}:${rdv.id}`,
+        type: 'point',
+        gravite: 2,
+        titre: `${rdv.titre} ${dayKey(rdv.debut) === aujourdhui ? 'aujourd’hui' : daysBetween(aujourdhui, dayKey(rdv.debut)) === 1 ? 'demain' : fmtJourLong(rdv.debut)} : prépare le point d’étape.`,
+        detail: `« ${p.nom} » · la page se prépare toute seule, tu n’as qu’à la relire.`,
+        date: rdv.debut,
+        projetId: p.id,
+        espaceIds: p.espace_id ? [p.espace_id] : [],
+        refs: [ref(p), { type: 'echeance', id: rdv.id, label: rdv.titre, source: 'agenda' }],
+      });
+
+    // Étape « Problème vérifié » atteinte sans rien d'appris.
+    const iVerifie = p.etapes.findIndex((e) => /probl[eè]me v[ée]rifi[ée]/i.test(e));
+    if (d.journal && iVerifie >= 0 && p.etape_courante >= iVerifie && !journal.some((j) => j.projet_id === p.id && j.type === 'appris'))
+      out.push({
+        id: `appris:${p.id}`,
+        type: 'appris',
+        gravite: 1,
+        titre: `« ${p.nom} » a passé « ${p.etapes[iVerifie]} » sans rien d’appris noté.`,
+        detail: 'Note ce que les personnes interrogées t’ont appris : c’est la preuve du problème.',
+        date: null,
+        projetId: p.id,
+        espaceIds: p.espace_id ? [p.espace_id] : [],
+        refs: [ref(p)],
+      });
+  }
+
+  // Semaine chargée : partiels ou rendus en série.
+  const charge = semaineChargee(d.echeances, now);
+  if (charge.chargee && actifs.length)
+    out.push({
+      id: `chargee:${dayKey(now)}`,
+      type: 'chargee',
+      gravite: 1,
+      titre: `Semaine chargée : ${charge.n} rendus ou partiels en sept jours.`,
+      detail: 'Tu peux mettre un projet en pause : il t’attendra sans alerte.',
+      date: null,
+      projetId: null,
+      espaceIds: [],
+      refs: [],
+    });
+  return out;
 }
 
 export function sourceEcheance(e: Echeance): string {

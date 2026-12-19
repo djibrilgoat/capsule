@@ -1,6 +1,7 @@
 import { CarteProjets } from './projets/CarteProjets';
 import { PlanDuJour } from './taches/PlanDuJour';
 import { ProchainesActions } from './taches/ProchainesActions';
+import { CarteBilans } from './projets/rituel';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { importerIcs } from '../core/importIcs';
 import { RappelsVisite } from '../ui/Visite';
@@ -8,17 +9,15 @@ import { Icon } from '../brand/icons';
 import { estVisio } from '../core/catalogue';
 import { aExemple, chargerExemple } from '../core/demo';
 import type { Briefing, Echeance, Ref } from '../core/models';
-import { progression } from '../core/objectifs';
-import { avancement, etapeLabel } from '../core/projets';
 import { insert, setReglage } from '../core/repo';
-import { addDays, dayKey, fmtHeure, fmtJourCourt, fmtJourLong, fromInputs, sameDay, startOfDay, startOfWeek, toInputDate, upper } from '../lib/dates';
+import { addDays, dayKey, fmtHeure, fmtJourCourt, fmtJourLong, fromInputs, sameDay, startOfDay, startOfWeek, toInputDate } from '../lib/dates';
 import { useNoyau } from '../state/noyau';
 import { ouvrirSectionReglages, useUi } from '../state/ui';
-import { Field, Gauge, Modal } from '../ui/kit';
+import { Field, Modal } from '../ui/kit';
 
 /** Aujourd'hui (l'ancien Orbite) répond à « Où j'en suis aujourd'hui ? ». Il montre tous les projets, sans filtre. */
 export function Orbite() {
-  const { user, echeances, objectifs, projets, alertes, espaces, briefings, contexte, apps } = useNoyau();
+  const { user, echeances, projets, alertes, briefings, apps } = useNoyau();
   const { aller, ouvrirApp } = useUi();
   const allerReglages = (section: string) => {
     ouvrirSectionReglages(section);
@@ -28,7 +27,6 @@ export function Orbite() {
   const [periode, setPeriode] = useState<'jour' | 'semaine'>('jour');
   const [ajout, setAjout] = useState(false);
   const now = new Date();
-  const nomEspace = (id: string | null) => espaces.find((e) => e.id === id)?.nom ?? '';
 
   const agenda = useMemo(() => {
     const debut = startOfDay(now);
@@ -37,14 +35,6 @@ export function Orbite() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [echeances, periode, filtre]);
 
-  const objs = useMemo(() => {
-    const f = objectifs.filter((o) => filtre(o));
-    const epingles = f.filter((o) => o.epingle);
-    return (epingles.length ? epingles : f).slice(0, 3);
-  }, [objectifs, filtre]);
-
-  const enCours = projets.filter((p) => p.statut === 'actif' && filtre(p));
-  const alertesF = alertes;
 
   function rejoindre(e: Echeance) {
     const visio = apps.find((a) => a.categorie === 'visio' && e.url && a.url && new URL(e.url).hostname === new URL(a.url).hostname) ?? apps.find((a) => a.categorie === 'visio');
@@ -53,37 +43,34 @@ export function Orbite() {
   }
 
   return (
-    <div className="page stack">
-      <div>
-        <p className="kicker">
-          AUJOURD’HUI · {upper(fmtJourLong(now))}
-        </p>
-        <h1 className="display display-xl" style={{ marginTop: 6 }}>
-          Bon retour, {user.prenom}.
+    <div className="page stack page-aeree">
+      <header>
+        <p className="muted">{capitaliser(fmtJourLong(now))}</p>
+        <h1 className="display display-xl" style={{ marginTop: 4 }}>
+          Bonjour, {user.prenom}.
         </h1>
-      </div>
+      </header>
 
       <RappelsVisite />
 
-      <BriefingCard briefings={briefings} />
-
+      <CarteBilans />
       <ProchainesActions />
       <PlanDuJour />
 
       {projets.length === 0 && <Exemple />}
 
-      <div className="grid-auto">
+      <div className="grid-2">
         <section className="card card-col" aria-labelledby="t-agenda" style={{ gap: 4 }}>
           <div className="card-head">
-            <h2 id="t-agenda" className="kicker">
-              {periode === 'jour' ? 'Agenda du jour' : 'Agenda des 7 jours'}
+            <h2 id="t-agenda" className="titre-carte">
+              Agenda
             </h2>
             <div className="inline" style={{ gap: 6 }}>
               <div className="segmented" role="group" aria-label="Période">
-                <button aria-pressed={periode === 'jour'} onClick={() => setPeriode('jour')} style={periode === 'jour' ? { background: 'var(--ink)', color: 'var(--bg)' } : undefined}>
+                <button aria-pressed={periode === 'jour'} onClick={() => setPeriode('jour')}>
                   Jour
                 </button>
-                <button aria-pressed={periode === 'semaine'} onClick={() => setPeriode('semaine')} style={periode === 'semaine' ? { background: 'var(--ink)', color: 'var(--bg)' } : undefined}>
+                <button aria-pressed={periode === 'semaine'} onClick={() => setPeriode('semaine')}>
                   7 jours
                 </button>
               </div>
@@ -105,9 +92,7 @@ export function Orbite() {
                     <p className="ellipsis" style={{ fontWeight: 500 }}>
                       {e.titre}
                     </p>
-                    <p className="tiny muted ellipsis">
-                      {[nomEspace(e.espace_id ?? p?.espace_id ?? null), p?.nom].filter(Boolean).join(' · ') || 'Agenda'}
-                    </p>
+                    {p && <p className="tiny muted ellipsis">{p.nom}</p>}
                   </div>
                   {estVisio(e.url) && periode === 'jour' && (
                     <button className="btn btn-primary btn-sm" onClick={() => rejoindre(e)}>
@@ -118,80 +103,23 @@ export function Orbite() {
               </div>
             );
           })}
-          {agenda.length === 0 && <p className="muted" style={{ marginTop: 8 }}>Rien de prévu {periode === 'jour' ? 'aujourd’hui' : 'cette semaine'}.</p>}
+          {agenda.length === 0 && <p className="muted" style={{ marginTop: 8 }}>Rien de prévu.</p>}
         </section>
 
         <CarteProjets />
+      </div>
 
-        <section className="card card-col" aria-labelledby="t-obj" style={{ gap: 16 }}>
-          <div className="card-head" style={{ marginBottom: 0 }}>
-            <h2 id="t-obj" className="kicker">
-              Objectifs
-            </h2>
-            <button className="btn-link" onClick={() => aller('objectifs')}>
-              Tout voir
-            </button>
-          </div>
-          {objs.map((o) => {
-            const pr = progression(o, contexte, now);
-            return (
-              <div key={o.id} className="stack-sm" style={{ gap: 8 }}>
-                <div className="inline" style={{ justifyContent: 'space-between', flexWrap: 'nowrap' }}>
-                  <span className="ellipsis" style={{ fontWeight: 500 }}>
-                    {o.nom}
-                  </span>
-                  <span className="num muted" style={{ fontWeight: 500, whiteSpace: 'nowrap' }}>
-                    {pr.valeurLabel}
-                  </span>
-                </div>
-                <Gauge pct={pr.pct} label={o.nom} />
-              </div>
-            );
-          })}
-          {objs.length === 0 && (
-            <div className="stack-sm">
-              <p className="muted">Aucun objectif dans cet Espace.</p>
-              <button className="btn btn-sm" style={{ alignSelf: 'flex-start' }} onClick={() => aller('objectifs')}>
-                Créer un objectif
-              </button>
-            </div>
-          )}
-        </section>
-
+      {alertes.length > 0 && (
         <section className="card card-col" aria-labelledby="t-alertes">
-          <h2 id="t-alertes" className="kicker">
+          <h2 id="t-alertes" className="titre-carte">
             À surveiller
           </h2>
-          {alertesF.length === 0 && <p className="muted">Rien à signaler. Tout est dans les temps.</p>}
-          {alertesF.slice(0, 1).map((a) => (
-            <div key={a.id} className="stack-sm">
-              <p style={{ fontSize: 18, fontWeight: 600, lineHeight: 1.35 }}>{a.titre}</p>
-              <p className="muted">{a.detail}</p>
-              {a.projetId && (
-                <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => aller('constellation', { projetId: a.projetId })}>
-                  Voir le projet
-                </button>
-              )}
-              {a.type === 'budget' && (
-                <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => aller('budget')}>
-                  Voir le budget
-                </button>
-              )}
-              {a.type === 'sauvegarde' && (
-                <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => allerReglages('donnees')}>
-                  Régler la sauvegarde
-                </button>
-              )}
-            </div>
-          ))}
-          {alertesF.slice(1, 4).map((a) => (
+          {alertes.slice(0, 3).map((a) => (
             <div key={a.id} className="row" style={{ alignItems: 'flex-start' }}>
-              <span className="dot" style={{ marginTop: 7, background: a.gravite >= 2 ? 'var(--alerte)' : 'var(--muted)' }} />
+              <span className="dot" style={{ marginTop: 8, background: a.gravite >= 2 ? 'var(--alerte)' : 'var(--muted)' }} />
               <div className="grow">
-                <p className="small" style={{ fontWeight: 500 }}>
-                  {a.titre}
-                </p>
-                <p className="tiny muted">{a.detail}</p>
+                <p style={{ fontWeight: 500 }}>{a.titre}</p>
+                <p className="small muted">{a.detail}</p>
               </div>
               {a.projetId && (
                 <button className="btn-link" onClick={() => aller('constellation', { projetId: a.projetId })}>
@@ -211,39 +139,16 @@ export function Orbite() {
             </div>
           ))}
         </section>
-      </div>
+      )}
 
-      <section className="card" aria-labelledby="t-projets">
-        <div className="card-head">
-          <h2 id="t-projets" className="kicker">
-            Projets en cours
-          </h2>
-          <button className="btn-link" onClick={() => aller('constellation', { projetId: null })}>
-            + Nouveau projet
-          </button>
-        </div>
-        {enCours.map((p) => (
-          <button key={p.id} className="projet-row" onClick={() => aller('constellation', { projetId: p.id })}>
-            <span className="projet-nom" style={{ flex: '1 1 240px', fontWeight: 500 }}>
-              {p.nom}
-            </span>
-            <span className="small muted" style={{ flex: '0 0 110px' }}>
-              {nomEspace(p.espace_id)}
-            </span>
-            <span className="small muted" style={{ flex: '0 0 140px' }}>
-              {p.echeance ? `${etapeLabel(p)} · ${fmtJourCourt(p.echeance).replace(/^\w+ /, '')}` : etapeLabel(p)}
-            </span>
-            <span style={{ flex: '1 1 160px' }}>
-              <Gauge pct={avancement(p)} size="sm" label={`Avancement de ${p.nom}`} />
-            </span>
-          </button>
-        ))}
-        {enCours.length === 0 && <p className="muted">Aucun projet en cours.</p>}
-      </section>
+      <BriefingCard briefings={briefings} />
+
       {ajout && <AjoutEcheance onClose={() => setAjout(false)} />}
     </div>
   );
 }
+
+const capitaliser = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function BriefingCard({ briefings }: { briefings: Briefing[] }) {
   const { ouvrirMenu } = useUi();
@@ -252,12 +157,14 @@ function BriefingCard({ briefings }: { briefings: Briefing[] }) {
   const cle = type === 'jour' ? dayKey(now) : dayKey(startOfWeek(now));
   const b = briefings.find((x) => x.type === type && x.date === cle);
   return (
-    <section className="card brief" aria-label="Contrôle, l’assistant : briefing" data-visite="briefing">
-      <div className="inline" style={{ gap: 12 }}>
-        <span className="ctrl-badge">
-          <Icon name="controle" size={20} stroke={1.9} />
-        </span>
-        <h2 className="kicker">Contrôle · l’assistant · {type === 'jour' ? 'briefing du jour' : 'briefing de la semaine'}</h2>
+    <section className="card brief" aria-label="Briefing" data-visite="briefing">
+      <div className="card-head">
+        <h2 className="titre-carte inline" style={{ gap: 10 }}>
+          <span className="ctrl-badge">
+            <Icon name="controle" size={18} stroke={1.9} />
+          </span>
+          Briefing
+        </h2>
         <div className="segmented" role="group" aria-label="Type de briefing">
           <button aria-pressed={type === 'jour'} onClick={() => setType('jour')}>
             Jour
@@ -266,16 +173,12 @@ function BriefingCard({ briefings }: { briefings: Briefing[] }) {
             Semaine
           </button>
         </div>
-        <span className="spacer" />
-        <span className="tiny muted" style={{ fontWeight: 500 }}>
-          IA locale · rien ne quitte ton ordinateur
-        </span>
       </div>
       {b ? (
         <>
           <p className="brief-resume">{b.resume}</p>
           <ol>
-            {b.points.map((p, i) => (
+            {b.points.slice(0, 3).map((p, i) => (
               <li key={i}>
                 {p.texte}
                 <RefsChips refs={p.refs} />
@@ -284,17 +187,11 @@ function BriefingCard({ briefings }: { briefings: Briefing[] }) {
           </ol>
         </>
       ) : (
-        <p className="muted">Contrôle prépare ton briefing…</p>
+        <p className="muted">Ton briefing arrive.</p>
       )}
-      <div className="inline">
-        <button className="btn btn-soft" onClick={() => ouvrirMenu('Sur quoi devrais-je me concentrer ?')}>
-          Sur quoi me concentrer ?
-        </button>
-        <button className="btn" onClick={() => ouvrirMenu('')}>
-          <Icon name="controle" size={16} />
-          Poser une question
-        </button>
-      </div>
+      <button className="btn-link" style={{ alignSelf: 'flex-start' }} onClick={() => ouvrirMenu('Sur quoi devrais-je me concentrer ?')}>
+        Sur quoi me concentrer ?
+      </button>
     </section>
   );
 }
@@ -339,7 +236,7 @@ function Exemple() {
       <p className="strong" style={{ color: 'var(--ink)' }}>
         Ta capsule est vide pour l’instant.
       </p>
-      <p>Crée ton premier projet, connecte ton agenda, ou charge un exemple pour voir Capsule en action. Tu pourras le retirer d’un clic dans Réglages.</p>
+      <p>Crée ton premier projet, ou charge un exemple pour voir Capsule en action.</p>
       <button
         className="btn"
         disabled={busy}

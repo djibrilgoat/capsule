@@ -24,6 +24,7 @@ import type {
   Note,
   EntreeJournal,
   Fichier,
+  LigneBudget,
   ObjectifProjet,
   Personne,
   Projet,
@@ -33,6 +34,9 @@ import type {
 import type { Contexte } from '../core/objectifs';
 import { get, list } from '../core/repo';
 import { dayKey, startOfWeek } from '../lib/dates';
+import { lireEnvoyes, noterEnvoyes, rappelsAEnvoyer } from '../core/rappels';
+import { lireRituel } from '../core/rituel';
+import { notifier } from '../platform/fenetre';
 
 export interface Donnees {
   user: User;
@@ -55,6 +59,7 @@ export interface Donnees {
   notes: Note[];
   journal: EntreeJournal[];
   fichiers: Fichier[];
+  budgetLignes: LigneBudget[];
   budgetReglages: ReglagesBudget;
   sauvegarde: ReglageSauvegarde;
 }
@@ -70,7 +75,7 @@ interface NoyauValue extends Donnees {
 const Ctx = createContext<NoyauValue | null>(null);
 
 async function charger(userId: string): Promise<Donnees> {
-  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches, sauvegarde, notes, journal, fichiers] =
+  const [user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches, sauvegarde, notes, journal, fichiers, budgetLignes] =
     await Promise.all([
       get('users', userId),
       list('espaces', '', [], 'ordre ASC, created_at ASC'),
@@ -94,9 +99,10 @@ async function charger(userId: string): Promise<Donnees> {
       list('notes', '', [], 'ordre ASC, created_at ASC'),
       list('journal', '', [], 'date DESC'),
       list('fichiers', '', [], 'created_at DESC'),
+      list('budget_lignes', '', [], 'date ASC, created_at ASC'),
     ]);
   if (!user) throw new Error('Profil introuvable.');
-  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches, sauvegarde, notes, journal, fichiers };
+  return { user, espaces, projets, personnes, projetPersonnes, apps, liens, echeances, documents, activites, objectifs, objectifProjets, sessions, briefings, partages, budget, budgetReglages, taches, sauvegarde, notes, journal, fichiers, budgetLignes };
 }
 
 export function NoyauProvider({ user, children }: { user: User; children: ReactNode }) {
@@ -191,10 +197,32 @@ export function NoyauProvider({ user, children }: { user: User; children: ReactN
       });
   }, [noyau, d, recharger]);
 
+  // Rappels : notifications locales, vérifiées toutes les cinq minutes.
+  const dRef = useRef(d);
+  dRef.current = d;
+  useEffect(() => {
+    const tour = async () => {
+      const x = dRef.current;
+      if (!x || !(await lireRituel()).rappels) return;
+      const envoyes = lireEnvoyes();
+      for (const rp of rappelsAEnvoyer(x, new Set(envoyes.keys())).slice(0, 3)) {
+        envoyes.set(rp.cle, Date.now());
+        await notifier(rp.titre, rp.corps).catch(() => undefined);
+      }
+      noterEnvoyes(envoyes);
+    };
+    const first = setTimeout(() => void tour(), 8000);
+    const t = setInterval(() => void tour(), 5 * 60_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(t);
+    };
+  }, []);
+
   const alertes = useMemo(
     () =>
       d && contexte
-        ? [...alertesBudget(d.budget), ...[alerteSauvegarde(d.sauvegarde, d.user.created_at)].filter((a): a is Alerte => !!a), ...calculerAlertes({ echeances: d.echeances, projets: d.projets, documents: d.documents, activites: d.activites, objectifs: d.objectifs, espaces: d.espaces, contexte })]
+        ? [...alertesBudget(d.budget), ...[alerteSauvegarde(d.sauvegarde, d.user.created_at)].filter((a): a is Alerte => !!a), ...calculerAlertes({ echeances: d.echeances, projets: d.projets, documents: d.documents, activites: d.activites, objectifs: d.objectifs, espaces: d.espaces, contexte, taches: d.taches, journal: d.journal, projetPersonnes: d.projetPersonnes })]
         : [],
     [d, contexte],
   );

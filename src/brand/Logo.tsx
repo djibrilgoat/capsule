@@ -44,11 +44,12 @@ export function Wordmark({ size = 24 }: { size?: number }) {
       style={{
         fontFamily: 'var(--font-display)',
         fontSize: size,
-        letterSpacing: '0.02em',
+        fontWeight: 700,
+        letterSpacing: '-0.03em',
         lineHeight: 1,
       }}
     >
-      CAPSULE
+      Capsule
     </span>
   );
 }

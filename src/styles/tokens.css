@@ -20,7 +20,7 @@
   --radius-tile: 28px;
   --radius-pill: 999px;
 
-  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-display: 'Inter', -apple-system, 'Segoe UI', sans-serif;
   --font-sans: 'Inter', 'Helvetica Neue', Arial, sans-serif;
 
   --hover: 150ms ease;

@@ -56,7 +56,7 @@ beforeEach(async () => {
 describe('Noyau', () => {
   it('applique les migrations une seule fois', async () => {
     const d = await SqlJsDb.create(SQL);
-    expect(await migrate(d)).toEqual(['001_creation', '002_objectifs', '003_controle', '004_hublots', '005_partage', '006_budget', '007_taches', '008_priorites', '009_grilles', '010_projet_autonome']);
+    expect(await migrate(d)).toEqual(['001_creation', '002_objectifs', '003_controle', '004_hublots', '005_partage', '006_budget', '007_taches', '008_priorites', '009_grilles', '010_projet_autonome', '011_rituel']);
     expect(await migrate(d)).toEqual([]);
   });
 
@@ -84,9 +84,9 @@ describe('Noyau', () => {
   });
 
   it('crée un Espace par profil, sans doublon', async () => {
-    await creerEspaces(['etudiant', 'freelance']);
-    await creerEspaces(['etudiant', 'freelance', 'job']);
-    expect((await list('espaces')).map((e) => e.nom)).toEqual(['Études', 'Freelance', 'Job']);
+    await creerEspaces(['etudiant']);
+    await creerEspaces(['etudiant', 'job']);
+    expect((await list('espaces')).map((e) => e.nom)).toEqual(['Études', 'Job']);
   });
 });
 
@@ -99,22 +99,21 @@ describe('Exemple, alertes et objectifs', () => {
     expect((await list('echeances')).length).toBe(0);
   });
 
-  it('détecte le conflit d’échéances et la facture impayée', async () => {
+  it('détecte le conflit d’échéances', async () => {
     await chargerExemple();
     const d = await donnees();
     const alertes = calculerAlertes(d);
     expect(alertes.some((a) => a.type === 'conflit')).toBe(true);
-    expect(alertes.some((a) => a.type === 'impayee' && a.titre.includes('F-011'))).toBe(true);
   });
 
   it('calcule les objectifs automatiques, par étapes et au minuteur', async () => {
     await chargerExemple();
     const d = await donnees();
     const by = (n: string) => d.objectifs.find((o) => o.nom === n)!;
-    expect(progression(by('9 000 € avant mars'), d.contexte).valeur).toBe(6240);
+    expect(progression(by('30 trajets partagés par semaine'), d.contexte).valeur).toBe(8);
     expect(progression(by('Valider mon semestre'), d.contexte).valeurLabel).toBe('4 / 6 UE');
     expect(progression(by('40 h de révisions'), d.contexte).valeur).toBe(18);
-    expect(progression(by('9 000 € avant mars'), d.contexte).projection.texte).toMatch(/À ce rythme/);
+    expect(by('30 trajets partagés par semaine').projet_id).toBe(d.projets.find((x) => x.nom === 'Covoit campus')!.id);
   });
 });
 
@@ -174,7 +173,7 @@ describe('Recherche', () => {
     ]);
     const r = rechercher('memoire', { apps, projets, personnes, documents, echeances, objectifs, liens, espaces });
     expect(r[0].genre).toBe('projet');
-    expect(rechercher('boulangerie', { apps, projets, personnes, documents, echeances, objectifs, liens, espaces }).length).toBeGreaterThan(2);
+    expect(rechercher('covoit', { apps, projets, personnes, documents, echeances, objectifs, liens, espaces }).length).toBeGreaterThan(2);
   });
 });
 

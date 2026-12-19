@@ -4,31 +4,29 @@ import { Icon } from '../../brand/icons';
 import type { EntreeJournal, Fichier, Note, Projet, TypeJournal } from '../../core/models';
 import { blobDe, creerNote, estLien, joindreFichier, joindreLien, libelleJournal, noterJournal, renommerNote, supprimerFichier, supprimerJournal, supprimerNote, tailleLisible, TYPES_JOURNAL } from '../../core/memoire';
 import { progression } from '../../core/objectifs';
-import { restore, update } from '../../core/repo';
-import { fmtJourLong } from '../../lib/dates';
+import { insert, remove, restore, update } from '../../core/repo';
+import { dayKey, fmtJourLong } from '../../lib/dates';
 import { fmtEuros } from '../../lib/format';
 import { openExternal } from '../../platform';
 import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
 import { basculerCase, Markdown } from '../../ui/Markdown';
 import { Gauge } from '../../ui/kit';
-import { Ticket } from '../budget/modales';
 import { QUESTIONS_FICHE } from './modales';
 
 /* ---------- Fiche projet ---------- */
 
 export function FicheProjet({ projet, onModifier }: { projet: Projet; onModifier: () => void }) {
-  const { objectifs, contexte, taches } = useNoyau();
+  const { objectifs, contexte } = useNoyau();
   const { aller } = useUi();
   const obj = objectifs.find((o) => o.projet_id === projet.id && !o.deleted_at);
   const pg = obj ? progression(obj, contexte) : null;
   const remplies = QUESTIONS_FICHE.filter((q) => (projet[q.cle] ?? '').trim()).length;
-  const prochaine = taches.find((t) => t.projet_id === projet.id && !t.fait && t.titre === projet.prochaine_etape);
   return (
     <section className="card card-col fiche-projet" aria-labelledby="t-fiche">
       <div className="card-head">
         <h2 id="t-fiche" className="kicker">
-          Fiche projet · {remplies} sur 4
+          Fiche projet{remplies < 4 ? ` · ${remplies} sur 4` : ''}
         </h2>
         <button className="btn-link" onClick={onModifier}>
           {remplies < 4 ? 'Compléter' : 'Modifier'}
@@ -42,12 +40,11 @@ export function FicheProjet({ projet, onModifier }: { projet: Projet; onModifier
               <dt className="tiny muted">{q.label}</dt>
               <dd>
                 {v || <button className="btn-link small" onClick={onModifier}>Répondre</button>}
-                {q.cle === 'prochaine_etape' && prochaine && <span className="tag soft" style={{ marginLeft: 8 }}>dans tes tâches</span>}
               </dd>
               {q.cle === 'resultat_vise' && obj && pg && (
                 <div className="fiche-objectif">
                   <button className="btn-link tiny" onClick={() => aller('objectifs')}>
-                    Mesuré par « {obj.nom} » : {pg.valeurLabel} sur {pg.cibleLabel}
+                    {pg.valeurLabel} sur {pg.cibleLabel}
                   </button>
                   <Gauge pct={pg.pct} size="sm" label={`Avancement de ${obj.nom}`} />
                   <p className="tiny muted">{pg.projection.texte}</p>
@@ -351,7 +348,7 @@ export function ListeFichiers({ projetId, tacheId = null, titre = true }: { proj
           value={lien}
           onChange={(e) => setLien(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && void ajouterLien()}
-          placeholder="ou colle un lien (Drive, Figma…), puis Entrée"
+          placeholder="ou colle un lien (Drive, Figma…)"
           aria-label="Joindre un lien"
         />
       </div>
@@ -362,21 +359,51 @@ export function ListeFichiers({ projetId, tacheId = null, titre = true }: { proj
 
 /* ---------- Budget du projet ---------- */
 
+/** Lit « 12 », « 12,50 », « 1 200 € » en centimes. */
+export function lireMontant(texte: string): number | null {
+  const n = Number(texte.replace(/[\s€]/g, '').replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? Math.round(n * 100) : null;
+}
+
 export function BudgetProjet({ projet, onModifier }: { projet: Projet; onModifier: () => void }) {
-  const { budget, documents } = useNoyau();
-  const [ticket, setTicket] = useState<null | 'depense' | 'rentree'>(null);
+  const { budget, documents, budgetLignes, recharger } = useNoyau();
+  const { toast } = useUi();
+  const [sens, setSens] = useState<'depense' | 'recette'>('depense');
+  const [libelle, setLibelle] = useState('');
+  const [montant, setMontant] = useState('');
+  const [date, setDate] = useState(() => dayKey(new Date()));
+  const manuelles = budgetLignes.filter((l) => l.projet_id === projet.id);
   const ops = budget.operations.filter((o) => o.projet_id === projet.id && !o.interne);
-  const depense = Math.abs(ops.filter((o) => o.centimes < 0).reduce((s, o) => s + o.centimes, 0)) / 100;
-  const recu = ops.filter((o) => o.centimes > 0).reduce((s, o) => s + o.centimes, 0) / 100;
-  const factures = documents.filter((d) => d.projet_id === projet.id && d.type === 'facture' && d.statut === 'paye').reduce((s, d) => s + (d.montant ?? 0), 0);
+  const factures = documents.filter((d) => d.projet_id === projet.id && d.type === 'facture' && d.statut === 'paye');
+  const lignes = [
+    ...manuelles.map((l) => ({ id: l.id, date: l.date, libelle: l.libelle, centimes: l.centimes, ligne: l })),
+    ...ops.map((o) => ({ id: o.id, date: o.date, libelle: o.libelle, centimes: o.centimes, ligne: null })),
+    ...factures.map((d) => ({ id: d.id, date: (d.date ?? d.created_at).slice(0, 10), libelle: d.titre, centimes: Math.round((d.montant ?? 0) * 100), ligne: null })),
+  ].sort((x, y) => y.date.localeCompare(x.date));
+  const depense = -lignes.filter((l) => l.centimes < 0).reduce((t, l) => t + l.centimes, 0) / 100;
+  const recu = lignes.filter((l) => l.centimes > 0).reduce((t, l) => t + l.centimes, 0) / 100;
   const prevu = projet.budget_prevu ? projet.budget_prevu / 100 : null;
   const reste = prevu != null ? prevu - depense : null;
   const pct = prevu ? Math.min(100, Math.round((depense / prevu) * 100)) : 0;
+  const c = lireMontant(montant);
+
+  async function ajouter() {
+    if (!libelle.trim() || !c) return;
+    await insert('budget_lignes', { projet_id: projet.id, date, libelle: libelle.trim(), centimes: sens === 'depense' ? -c : c });
+    setLibelle('');
+    setMontant('');
+    await recharger();
+  }
+  async function retirer(id: string, nom: string) {
+    await remove('budget_lignes', id);
+    await recharger();
+    toast({ message: `« ${nom} » retiré.`, action: { label: 'Annuler', run: () => void restore('budget_lignes', id).then(recharger) } });
+  }
 
   return (
-    <section className="card card-col" aria-labelledby="t-budget-projet" style={{ gap: 10 }}>
+    <section className="card card-col budget-lignes" aria-labelledby="t-budget-projet" style={{ gap: 14 }}>
       <div className="card-head">
-        <h2 id="t-budget-projet" className="kicker">
+        <h2 id="t-budget-projet" className="titre-carte">
           Budget du projet
         </h2>
         <button className="btn-link" onClick={onModifier}>
@@ -385,49 +412,52 @@ export function BudgetProjet({ projet, onModifier }: { projet: Projet; onModifie
       </div>
       <div className="budget-projet-chiffres">
         <div>
-          <p className="tiny muted">Dépensé</p>
+          <p className="tiny muted">Dépenses</p>
           <p className="num strong" style={{ fontSize: 22 }}>{fmtEuros(depense)}</p>
         </div>
         <div>
-          <p className="tiny muted">{prevu != null ? 'Reste sur l’enveloppe' : 'Enveloppe'}</p>
-          <p className={`num strong${reste != null && reste < 0 ? ' texte-alerte' : ''}`} style={{ fontSize: 22 }}>
-            {reste != null ? fmtEuros(reste) : '—'}
-          </p>
+          <p className="tiny muted">Recettes</p>
+          <p className="num strong" style={{ fontSize: 22 }}>{fmtEuros(recu)}</p>
         </div>
         <div>
-          <p className="tiny muted">Rentré</p>
-          <p className="num strong" style={{ fontSize: 22 }}>{fmtEuros(recu + factures)}</p>
+          <p className="tiny muted">{prevu != null ? 'Reste sur l’enveloppe' : 'Total'}</p>
+          <p className={`num strong${reste != null && reste < 0 ? ' texte-alerte' : ''}`} style={{ fontSize: 22 }}>
+            {fmtEuros(reste ?? recu - depense)}
+          </p>
         </div>
       </div>
       {prevu != null && <Gauge pct={pct} size="sm" label={`${pct} % de l’enveloppe de ${fmtEuros(prevu)} dépensés`} />}
-      {reste != null && reste < 0 && <p className="small texte-alerte">L’enveloppe est dépassée de {fmtEuros(-reste)}.</p>}
-      {ops.slice(-5).reverse().map((o) => (
-        <div key={o.id} className="row">
+      <div className="inline" style={{ gap: 8, flexWrap: 'wrap' }}>
+        <select className="select select-petit" value={sens} onChange={(e) => setSens(e.target.value as 'depense' | 'recette')} aria-label="Dépense ou recette">
+          <option value="depense">Dépense</option>
+          <option value="recette">Recette</option>
+        </select>
+        <input className="input grow" style={{ minWidth: 180 }} value={libelle} onChange={(e) => setLibelle(e.target.value)} placeholder={sens === 'depense' ? 'Ex. : impression des flyers' : 'Ex. : subvention du BDE'} onKeyDown={(e) => e.key === 'Enter' && void ajouter()} />
+        <input className="input num" style={{ width: 110 }} value={montant} onChange={(e) => setMontant(e.target.value)} placeholder="0,00 €" inputMode="decimal" aria-label="Montant" onKeyDown={(e) => e.key === 'Enter' && void ajouter()} />
+        <input className="input" type="date" style={{ width: 160 }} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" />
+        <button className="btn" onClick={() => void ajouter()} disabled={!libelle.trim() || !c}>
+          Ajouter
+        </button>
+      </div>
+      {lignes.map((l) => (
+        <div key={l.id} className="row">
           <span className="tiny muted" style={{ width: 52 }}>
-            {new Date(`${o.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '')}
+            {new Date(`${l.date}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }).replace('.', '')}
           </span>
-          <span className="grow ellipsis">{o.libelle}</span>
-          <span className="num small strong">{o.centimes > 0 ? '+' : ''}{fmtEuros(o.centimes / 100)}</span>
+          <span className="grow ellipsis">{l.libelle}</span>
+          {!l.ligne && <span className="tiny muted">{ops.some((o) => o.id === l.id) ? 'compte' : 'facture'}</span>}
+          <span className="num small strong">{l.centimes > 0 ? '+' : ''}{fmtEuros(l.centimes / 100)}</span>
+          {l.ligne ? (
+            <button className="icon-btn sm" aria-label={`Retirer ${l.libelle}`} onClick={() => void retirer(l.id, l.libelle)}>
+              <Icon name="fermer" size={14} />
+            </button>
+          ) : (
+            <span style={{ width: 28 }} />
+          )}
         </div>
       ))}
-      <div className="inline" style={{ gap: 8 }}>
-        {budget.comptes.length > 0 ? (
-          <>
-            <button className="btn btn-sm" onClick={() => setTicket('depense')}>
-              <Icon name="plus" size={14} /> Une dépense
-            </button>
-            <button className="btn btn-sm" onClick={() => setTicket('rentree')}>
-              <Icon name="plus" size={14} /> Une rentrée
-            </button>
-          </>
-        ) : null}
-      </div>
-      <p className="tiny muted">
-        {budget.comptes.length
-          ? 'Dans Budget, ouvre une opération et choisis « Pour le projet » pour la ranger ici.'
-          : 'Ajoute un compte dans Budget : tes dépenses pourront alors être rangées dans ce projet.'}
-      </p>
-      {ticket && <Ticket onClose={() => setTicket(null)} sensInitial={ticket} projetInitial={projet.id} />}
+      {lignes.length === 0 && <p className="muted">Aucune ligne pour l’instant.</p>}
+      {budget.comptes.length > 0 && <p className="tiny muted">Les opérations de tes comptes rangées dans ce projet s’ajoutent ici toutes seules.</p>}
     </section>
   );
 }

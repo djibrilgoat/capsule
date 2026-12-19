@@ -7,7 +7,8 @@ import type { App, Document, Grille, LienType, PersonneRole, Projet, ProjetType 
 import { ETAPES, PASSAGES, TYPES_PROJET } from '../../core/projets';
 import { ajouterTache } from '../../core/taches';
 import { insert, update } from '../../core/repo';
-import { fromInputs, toInputDate } from '../../lib/dates';
+import { addDays, dayKey, fromInputs, toInputDate } from '../../lib/dates';
+import { MODELES } from '../../core/modeles';
 import { slug } from '../../lib/format';
 import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
@@ -69,8 +70,10 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
   const { espace, aller, ouvrirApp, toast } = useUi();
   const [nom, setNom] = useState('');
   const [fiche, setFiche] = useState<Record<CleFiche, string>>({ probleme: '', pour_qui: '', resultat_vise: '', prochaine_etape: '' });
-  const [type, setType] = useState<ProjetType>(user.profils.includes('etudiant') ? 'cours' : 'client');
+  const [type, setType] = useState<ProjetType>('entrepreneurial');
   const [plus, setPlus] = useState(false);
+  const [modeleId, setModeleId] = useState('');
+  const modele = MODELES.find((m) => m.id === modeleId) ?? null;
   // Le filtre suit le type de projet, tant qu'on ne l'a pas choisi à la main.
   const espaceDuType = (t: ProjetType) => {
     const voulu = t === 'client' ? 'freelance' : t === 'cours' ? 'etudes' : user.profils.includes('etudiant') && t === 'entrepreneurial' ? 'etudes' : 'perso';
@@ -103,7 +106,7 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
       nom: nom.trim(),
       type,
       espace_id: esp || null,
-      etapes: ETAPES[type],
+      etapes: modele?.etapes ?? ETAPES[type],
       etape_courante: 0,
       echeance: echeance ? fromInputs(echeance, '18:00') : null,
       statut: 'actif',
@@ -113,8 +116,11 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
       pour_qui: f('pour_qui'),
       resultat_vise: f('resultat_vise'),
       prochaine_etape: f('prochaine_etape'),
-      passages: PASSAGES[type] ?? {},
+      passages: modele ? modele.passages : PASSAGES[type] ?? {},
     });
+    // Un modèle apporte ses premières tâches, datées sur les deux semaines qui viennent.
+    if (modele)
+      for (const [i, t] of modele.taches.entries()) await ajouterTache(t, p.id, { priorite: i === 0 ? 3 : 2, echeance: dayKey(addDays(new Date(), 3 * (i + 1))) });
     // La prochaine étape devient la première tâche du projet : c'est ta prochaine action.
     if (f('prochaine_etape')) await ajouterTache(f('prochaine_etape')!, p.id, { priorite: 3 });
     if (personne.trim()) {
@@ -168,20 +174,38 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
       <Field label="Nom du projet" error={erreur}>
         <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. : Appli de covoiturage du campus" autoFocus />
       </Field>
-      <div className="pills" role="radiogroup" aria-label="Type de projet" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+      <Field label="Partir d’un modèle" hint={modele ? `Étapes et ${modele.taches.length} premières tâches prêtes.` : undefined}>
+        <select
+          className="select"
+          value={modeleId}
+          onChange={(e) => {
+            setModeleId(e.target.value);
+            const m = MODELES.find((x) => x.id === e.target.value);
+            if (m) choisirType(m.type);
+          }}
+        >
+          <option value="">Aucun, un projet vide</option>
+          {MODELES.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.nom}
+            </option>
+          ))}
+        </select>
+      </Field>
+      {!modele && <div className="pills" role="radiogroup" aria-label="Type de projet" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {TYPES_PROJET.map((t) => (
           <button key={t.id} type="button" role="radio" className="pill sm" aria-checked={type === t.id} aria-pressed={type === t.id} onClick={() => choisirType(t.id)}>
             {t.label}
           </button>
         ))}
-      </div>
-      <p className="small muted">Étapes : {ETAPES[type].join(' → ')}</p>
+      </div>}
+      <p className="small muted">Étapes : {(modele?.etapes ?? ETAPES[type]).join(' → ')}</p>
       <p className="kicker" style={{ marginTop: 4 }}>
         Quatre questions · aucune n’est obligatoire
       </p>
       {QUESTIONS_FICHE.map((q) => (
         <Field key={q.cle} label={q.label} hint={q.aide}>
-          <input className="input" value={fiche[q.cle]} onChange={(e) => setFiche((f) => ({ ...f, [q.cle]: e.target.value }))} placeholder={q.exemple} />
+          <input className="input" value={fiche[q.cle]} onChange={(e) => setFiche((f) => ({ ...f, [q.cle]: e.target.value }))} placeholder={(modele && q.cle !== 'prochaine_etape' ? modele.exemple[q.cle] : null) ?? q.exemple} />
         </Field>
       ))}
       <button type="button" className="btn-link" style={{ alignSelf: 'flex-start' }} aria-expanded={plus} onClick={() => setPlus((x) => !x)}>

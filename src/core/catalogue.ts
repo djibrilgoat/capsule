@@ -117,33 +117,26 @@ export interface ProfilDef {
   categories: Categorie[];
 }
 
-/** Apps par défaut selon le profil (cahier des charges §3.1). */
+/** Apps par défaut selon le profil. La cible est l'étudiant porteur de projet : le statut freelance n'est plus proposé (les anciens comptes le gardent). */
 export const PROFILS: ProfilDef[] = [
   {
     id: 'etudiant',
-    label: 'Étudiant·e',
-    desc: 'Cours, partiels, mémoire',
+    label: 'Étudiant·e porteur de projet',
+    desc: 'Cours, projet, équipe',
     espace: { nom: 'Études', type: 'etudes' },
     categories: ['agenda', 'notes', 'fichiers', 'etudes', 'visio', 'minuteur'],
   },
   {
-    id: 'freelance',
-    label: 'Freelance',
-    desc: 'Clients, projets, factures',
-    espace: { nom: 'Freelance', type: 'freelance' },
-    categories: ['agenda', 'notes', 'fichiers', 'facturation', 'taches', 'visio'],
-  },
-  {
     id: 'job',
-    label: 'Salarié·e / job',
-    desc: 'Horaires, missions, paie',
+    label: 'Un job à côté',
+    desc: 'Horaires, paie',
     espace: { nom: 'Job', type: 'job' },
     categories: ['agenda', 'planning', 'messagerie', 'notes'],
   },
   {
     id: 'autre',
-    label: 'Autre',
-    desc: 'Un projet perso, une asso…',
+    label: 'Une asso, un projet perso',
+    desc: 'En plus de tes études',
     espace: { nom: 'Perso', type: 'perso' },
     categories: ['agenda', 'notes', 'fichiers'],
   },

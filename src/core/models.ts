@@ -59,6 +59,10 @@ export interface Projet extends Commun, Partageable {
   budget_prevu?: number | null;
   /** Question de passage facultative de chaque étape, par indice. */
   passages?: Record<string, string>;
+  /** Cycle 3 : Pause jusqu'à une date (AAAA-MM-JJ), son début, et le dernier point d'étape (ISO). */
+  pause?: string | null;
+  pause_debut?: string | null;
+  dernier_point?: string | null;
 }
 
 export type PersonneRole = 'client' | 'prof' | 'camarade' | 'collegue' | 'autre';
@@ -342,6 +346,14 @@ export interface Fichier extends Commun, Partageable {
   reference: string | null;
 }
 
+/** Budget de projet : une ligne saisie à la main. Négatif = dépense, positif = recette. */
+export interface LigneBudget extends Commun, Partageable {
+  projet_id: string;
+  date: string;
+  libelle: string;
+  centimes: number;
+}
+
 /** Grille : une feuille de calcul. Les cellules gardent ce qu'on a tapé (« 12 », « =SOMME(A1:A3) »). */
 export interface DonneesGrille {
   cellules: Record<string, string>;
@@ -387,6 +399,7 @@ export const TABLES = {
   notes: { json: [] },
   journal: { json: [] },
   fichiers: { json: [] },
+  budget_lignes: { json: [] },
 } as const;
 
 export type Table = keyof typeof TABLES;
@@ -417,6 +430,7 @@ export interface TableMap {
   notes: Note;
   journal: EntreeJournal;
   fichiers: Fichier;
+  budget_lignes: LigneBudget;
 }
 
 /** Champs saisissables : tout sauf les champs communs. */

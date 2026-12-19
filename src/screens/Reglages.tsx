@@ -25,10 +25,62 @@ import { AmbianceSwitch, AppGlyph, Field, Gauge, Modal, PageHead, ThemeSwitch } 
 import { ConnecterApp, ModifierApp, SupprimerApp, useAppActions } from './apps/gestion';
 import { Confidentialite } from './Confidentialite';
 import { OUTILS_CAPSULE } from './Home';
+import { ecrireRituel, lireReprises, lireRituel, mesurerReprises, RITUEL_DEFAUT, type Reprise, type ReglagesRituel } from '../core/rituel';
+
+function RituelReglages() {
+  const { projets, activites, journal, taches } = useNoyau();
+  const [r, setR] = useState<ReglagesRituel>(RITUEL_DEFAUT);
+  const [reprises, setReprises] = useState<Reprise[]>([]);
+  useEffect(() => {
+    void lireRituel().then(setR);
+    void lireReprises().then(setReprises);
+  }, []);
+  const changer = (x: ReglagesRituel) => {
+    setR(x);
+    void ecrireRituel(x);
+  };
+  const m = mesurerReprises(projets.filter((p) => p.statut !== 'archive'), { activites, journal, taches });
+  const rapides = reprises.filter((x) => x.secondes <= 600).length;
+  return (
+    <>
+      <section className="card card-col">
+        <h2 className="titre-carte">Reprise d’un projet</h2>
+        <Field label="Montrer ce qui a changé quand je reviens sur un projet après" hint="Capsule le montre aussi le jour où une pause se termine.">
+          <select className="select" value={r.seuil} onChange={(e) => changer({ ...r, seuil: Number(e.target.value) })}>
+            {[3, 5, 7, 10, 14, 21].map((n) => (
+              <option key={n} value={n}>
+                {n} jours
+              </option>
+            ))}
+          </select>
+        </Field>
+        <label className="check">
+          <input type="checkbox" checked={r.rappels} onChange={(e) => changer({ ...r, rappels: e.target.checked })} />
+          <span>
+            Rappels par notification <span className="small muted">· les tâches du jour, une heure avant un rendez-vous, la veille d’un rendu.</span>
+          </span>
+        </label>
+      </section>
+      <section className="card card-col">
+        <h2 className="titre-carte">Pour les tests</h2>
+        <p className="small muted">Calculé sur cet ordinateur, rien n’est envoyé.</p>
+        <p>
+          Projets repris après une pause de sept jours ou plus : <span className="strong num">{m.repris}</span> sur <span className="num">{m.avecPause}</span> qui ont eu une pause.
+        </p>
+        {reprises.length > 0 && (
+          <p>
+            Reprises en moins de dix minutes : <span className="strong num">{rapides}</span> sur <span className="num">{reprises.length}</span>.
+          </p>
+        )}
+      </section>
+    </>
+  );
+}
 
 const SECTIONS = [
   ['profil', 'Profil'],
   ['outils', 'Outils et visite'],
+  ['rituel', 'Reprise et rappels'],
   ['espaces', 'Filtre des projets'],
   ['apps', 'Apps'],
   ['controle', 'Contrôle · l’assistant'],
@@ -58,6 +110,7 @@ export function Reglages() {
         <div className="stack">
           {section === 'profil' && <Profil />}
           {section === 'outils' && <Outils />}
+          {section === 'rituel' && <RituelReglages />}
           {section === 'espaces' && <Espaces />}
           {section === 'apps' && <Apps />}
           {section === 'controle' && <ControleReglages />}
@@ -253,7 +306,6 @@ function Espaces() {
         <input className="input" style={{ height: 36, maxWidth: 240 }} placeholder="Nouvel Espace" value={nom} onChange={(e) => setNom(e.target.value)} aria-label="Nom du nouvel Espace" />
         <select className="select" style={{ height: 36, maxWidth: 180 }} value={type} onChange={(e) => setType(e.target.value as EspaceType)} aria-label="Type">
           <option value="etudes">Études</option>
-          <option value="freelance">Freelance</option>
           <option value="job">Job</option>
           <option value="perso">Perso</option>
         </select>
@@ -614,7 +666,7 @@ function Donnees() {
       {capture && <ExporterCapture onClose={() => setCapture(false)} />}
       <section className="card card-col">
         <h2 className="kicker">Exemple</h2>
-        <p className="small muted">Un profil hybride (études, freelance, job) pour découvrir Capsule. Il se retire d’un clic, sans toucher à tes données.</p>
+        <p className="small muted">Un étudiant porteur de projet, pour découvrir Capsule. Il se retire d’un clic, sans toucher à tes données.</p>
         {exemple !== null && (
           <button
             className="btn"
@@ -757,7 +809,7 @@ function APropos() {
       )}
       <p className="muted">Tous tes outils dans un seul espace, reliés entre eux. Local d’abord, prêt pour le serveur.</p>
       <p className="small muted">
-        {isTauri ? 'App de bureau (Tauri 2, cœur Rust, SQLCipher).' : 'Mode navigateur (développement) : base sql.js chiffrée dans IndexedDB.'} Polices Anton et Inter, licence SIL OFL.
+        {isTauri ? 'App de bureau (Tauri 2, cœur Rust, SQLCipher).' : 'Mode navigateur (développement) : base sql.js chiffrée dans IndexedDB.'} Police Inter, licence SIL OFL.
       </p>
     </section>
   );

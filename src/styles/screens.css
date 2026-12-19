@@ -14,9 +14,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 500;
-  letter-spacing: 0.1em;
   color: #9ba19d;
-  text-transform: uppercase;
 }
 .auth-pill {
   width: 380px;
@@ -471,9 +469,10 @@
 .chrono {
   font-family: var(--font-display);
   font-size: 120px;
+  font-weight: 600;
   line-height: 1;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.04em;
 }
 
 /* ——— Réglages ——— */
@@ -1102,8 +1101,9 @@ html.mac .topbar {
 .chiffre-jour {
   font-family: var(--font-display);
   font-size: clamp(56px, 8vw, 88px);
+  font-weight: 700;
   line-height: 1;
-  letter-spacing: 0.01em;
+  letter-spacing: -0.04em;
 }
 .etat-ok .chiffre-jour { color: var(--vt); }
 .etat-rouge .chiffre-jour { color: var(--alerte); }
@@ -1313,7 +1313,7 @@ html.mac .topbar {
 .plan-alertes svg { color: var(--alerte); vertical-align: -2px; }
 .bloc { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .blocs .bloc:first-child { border-top: 0; }
-.bloc-heure { width: 92px; flex: 0 0 92px; font-weight: 600; display: flex; flex-direction: column; line-height: 1.25; }
+.bloc-heure { width: 64px; flex: 0 0 64px; font-weight: 600; display: flex; flex-direction: column; line-height: 1.25; }
 .bloc-titre { display: flex; flex-direction: column; gap: 2px; min-width: 160px; }
 .bloc-projet { align-self: flex-start; padding: 0; color: var(--muted); }
 .bloc-actions { display: flex; align-items: center; gap: 6px; }
@@ -1321,7 +1321,7 @@ html.mac .topbar {
 .semaine-jour { border: 1px solid var(--line); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
 .semaine-jour .bloc { gap: 8px; }
 .semaine-jour .bloc-heure { width: auto; flex: 0 0 auto; font-size: 13px; }
-.select-petit { height: 32px; padding: 0 28px 0 12px; width: auto; min-width: 72px; }
+.select-petit { height: 32px; padding: 0 34px 0 14px; width: auto; min-width: 72px; background-position: calc(100% - 19px) 13px, calc(100% - 14px) 13px; }
 
 /* Priorité et durée des tâches */
 .tache { flex-wrap: wrap; }
@@ -1379,7 +1379,7 @@ html.mac .topbar {
 .grilles-item.actif { background: var(--soft); color: var(--vt); }
 .grilles-feuille { display: flex; flex-direction: column; min-width: 0; min-height: 0; gap: 10px; }
 .grilles-tete { display: flex; align-items: center; gap: 8px; }
-.grilles-nom { font-family: var(--font-display); font-size: 28px; text-transform: uppercase; background: transparent; border: 0; color: var(--ink); padding: 2px 4px; border-radius: 8px; min-width: 0; flex: 0 1 520px; }
+.grilles-nom { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.02em; background: transparent; border: 0; color: var(--ink); padding: 2px 4px; border-radius: 8px; min-width: 0; flex: 0 1 520px; }
 .grilles-nom:hover, .grilles-nom:focus { background: var(--raised); outline: none; }
 .grilles-vide { margin: auto; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 460px; color: var(--muted); }
 
@@ -1561,7 +1561,7 @@ html.mac .topbar {
   transition: top 400ms cubic-bezier(0.2, 0.8, 0.2, 1), left 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .visite-bulle.centre { top: 50%; left: 50%; transform: translate(-50%, -50%); animation: fade 220ms ease; }
-.visite-titre { font-family: var(--font-display); text-transform: uppercase; font-size: 28px; line-height: 1.05; font-weight: 400; letter-spacing: 0.01em; }
+.visite-titre { font-family: var(--font-display); font-size: 26px; line-height: 1.1; font-weight: 700; letter-spacing: -0.025em; }
 .visite-boutons { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
 .visite-points { display: flex; gap: 6px; justify-content: center; margin-top: 4px; }
 .visite-points span { width: 6px; height: 6px; border-radius: 999px; background: var(--line-strong); transition: width 400ms ease, background 400ms ease; }
@@ -1605,7 +1605,8 @@ html.mac .topbar {
 .fiche-case { margin: 0; padding: 12px 14px; border-radius: var(--radius-md); background: var(--sunken); display: flex; flex-direction: column; gap: 4px; }
 .fiche-case dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
 .fiche-case.vide dd { color: var(--muted); }
-.fiche-objectif { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.fiche-objectif { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 6px; }
+.fiche-objectif .gauge { align-self: stretch; }
 
 /* Markdown des notes. */
 .markdown { display: flex; flex-direction: column; gap: 10px; line-height: 1.55; overflow-wrap: anywhere; }
@@ -1687,3 +1688,54 @@ html.mac .topbar {
 @media (max-width: 760px) {
   .budget-projet-chiffres, .fiche-grille { grid-template-columns: 1fr; }
 }
+
+/* ——— Respiration ———
+   Les actions secondaires d'une ligne n'apparaissent qu'au survol ou au clavier. */
+@media (hover: hover) {
+  .bloc .bloc-actions { opacity: 0; transition: opacity 150ms ease; }
+  .bloc:hover .bloc-actions,
+  .bloc:focus-within .bloc-actions { opacity: 1; }
+}
+.page-aeree > header h1 { margin-bottom: 4px; }
+
+/* ——— En-tête du projet : un filtre, un état, rien de plus ——— */
+.filtre-projets { display: inline-flex; align-self: flex-start; }
+.etat-projet { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.etat-jauge { flex: 0 1 180px; min-width: 120px; }
+.plier { display: inline-flex; align-items: center; gap: 8px; border: 0; background: transparent; color: inherit; font: inherit; padding: 0; cursor: pointer; }
+/* Le fil d'activité et les cartes pliées s'empilent ; une carte dépliée prend sa hauteur. */
+.colonne-pliable { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+
+/* ——— Cycle 3 : Reprise, Pause, Frise, Calendrier ——— */
+.reprise { display: flex; flex-direction: column; gap: 22px; }
+.reprise section { display: flex; flex-direction: column; gap: 8px; }
+.liste-simple { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.liste-simple li { display: flex; align-items: baseline; gap: 12px; }
+.reprise-suite { padding: 16px 18px; border-radius: var(--radius-md); background: var(--sunken); }
+.bandeau-pause { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: var(--radius-md); background: var(--sunken); color: var(--muted); }
+
+.frise { display: flex; flex-direction: column; gap: 6px; overflow-x: auto; }
+.frise-semaines { display: grid; grid-template-columns: repeat(12, 1fr); margin-left: 96px; min-width: 720px; }
+.frise-semaines span { border-left: 1px solid var(--line); padding-left: 6px; white-space: nowrap; }
+.frise-ligne { display: flex; align-items: flex-start; min-width: 816px; }
+.frise-nom { width: 96px; flex: 0 0 96px; padding-top: 8px; }
+.frise-piste { position: relative; flex: 1; border-radius: var(--radius-sm); background: repeating-linear-gradient(90deg, transparent 0, transparent calc(100% / 12 - 1px), var(--line) calc(100% / 12 - 1px), var(--line) calc(100% / 12)); }
+.frise-auj { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--vert); border-radius: 2px; }
+.frise-pause { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--hover) 0 6px, transparent 6px 12px); border-radius: var(--radius-sm); }
+.frise-marque { position: absolute; height: 24px; line-height: 24px; padding: 0 10px; max-width: 220px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: var(--raised); border: 1px solid var(--line-strong); color: var(--ink); }
+.frise-marque.faite { color: var(--muted); text-decoration: line-through; }
+.frise-marque.echeance { border-color: var(--ink); }
+.frise-marque.etape, .frise-marque.fin { background: var(--vert); color: var(--on-vert); border-color: transparent; }
+
+.cal-entete { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-grille { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cal-jour { min-height: 96px; padding: 8px; border-radius: var(--radius-md); background: var(--raised); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.cal-semaine .cal-jour { min-height: 260px; }
+.cal-jour.hors { opacity: 0.45; }
+.cal-jour.auj { border-color: var(--vert); }
+.cal-item { display: block; width: 100%; font-size: 12px; line-height: 1.35; padding: 3px 6px; border-radius: var(--radius-sm); background: var(--sunken); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border: 0; text-align: left; color: var(--ink); cursor: pointer; }
+.cal-item.faite { color: var(--muted); text-decoration: line-through; }
+.cal-item.echeance { background: transparent; border: 1px solid var(--line-strong); }
+.cal-item .muted { margin-right: 4px; }
+
+.budget-lignes .row { gap: 12px; }

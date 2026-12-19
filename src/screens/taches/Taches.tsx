@@ -122,7 +122,7 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
 }
 
 /** Champ « Ajouter une tâche » : on tape, Entrée, c'est ajouté. */
-export function AjoutTache({ projetId, placeholder = 'Ajouter une tâche, puis Entrée' }: { projetId: string | null; placeholder?: string }) {
+export function AjoutTache({ projetId, placeholder = 'Ajouter une tâche' }: { projetId: string | null; placeholder?: string }) {
   const { recharger } = useNoyau();
   const [titre, setTitre] = useState('');
   const ajouter = async (e: KeyboardEvent<HTMLInputElement>) => {
@@ -201,7 +201,7 @@ export function CarteTaches({ projetId }: { projetId: string }) {
         </ul>
       )}
       {ouverte && <FicheTache tache={liste.find((t) => t.id === ouverte.id) ?? ouverte} onClose={() => setOuverte(null)} />}
-      <AjoutTache projetId={projetId} placeholder={liste.length ? 'Ajouter une tâche, puis Entrée' : 'Première tâche du projet, puis Entrée'} />
+      <AjoutTache projetId={projetId} placeholder={liste.length ? 'Ajouter une tâche' : 'Première tâche du projet'} />
       {faites.length > 0 && vue === 'liste' && (
         <>
           <button className="btn-link tiny" style={{ alignSelf: 'flex-start' }} onClick={() => setVoirFaites((v) => !v)}>
@@ -216,7 +216,6 @@ export function CarteTaches({ projetId }: { projetId: string }) {
           )}
         </>
       )}
-      {liste.length > 0 && <p className="tiny muted">Capsule les place toute seule dans ton plan du jour, sur Aujourd’hui.</p>}
     </section>
   );
 }

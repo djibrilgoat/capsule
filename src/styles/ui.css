@@ -1,21 +1,29 @@
 /* ——— Typographie ——— */
+/* Inter seule : des titres gras et serrés, sans capitales ni lettres espacées. */
 .display {
   font-family: var(--font-display);
-  font-weight: 400;
-  text-transform: uppercase;
-  letter-spacing: 0.01em;
-  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
 }
-.display-xl { font-size: 56px; }
-.display-lg { font-size: 44px; }
-.display-md { font-size: 32px; }
+.display-xl { font-size: 46px; }
+.display-lg { font-size: 36px; }
+.display-md { font-size: 28px; }
 
 .kicker {
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
+}
+/* Un titre de carte se lit comme un titre, pas comme une étiquette. */
+h2.kicker,
+.card-head .kicker,
+.titre-carte {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  margin: 0;
 }
 
 .muted { color: var(--muted); }
@@ -161,10 +169,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 500;
   color: var(--muted);
   min-width: 0;
 }
@@ -228,11 +234,11 @@
   background: var(--raised);
   border: 1px solid var(--line);
   border-radius: var(--radius-card);
-  padding: 24px;
+  padding: 28px;
   min-width: 0;
 }
 .card.tight { padding: 16px 20px; }
-.card-col { display: flex; flex-direction: column; gap: 12px; }
+.card-col { display: flex; flex-direction: column; gap: 14px; }
 .card-head {
   display: flex;
   align-items: center;
@@ -274,11 +280,13 @@
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 20px;
 }
-.stack { display: flex; flex-direction: column; gap: 24px; }
+.stack { display: flex; flex-direction: column; gap: 32px; }
 .stack-sm { display: flex; flex-direction: column; gap: 12px; }
 .inline { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .spacer { flex: 1; }
 .page { max-width: 1240px; margin: 0 auto; }
+/* Aujourd'hui : une colonne plus étroite, qui se lit d'un coup d'œil. */
+.page-aeree { max-width: 1040px; }
 .page-head {
   display: flex;
   flex-wrap: wrap;

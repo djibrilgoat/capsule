@@ -1,3 +1,4 @@
+import { Calendrier } from './Calendrier';
 import { Grilles } from './Grilles';
 import { Budget } from './Budget';
 import { useEffect, useState } from 'react';
@@ -55,6 +56,7 @@ export function Shell() {
             {vue === 'minuteur' && <Minuteur />}
             {vue === 'budget' && <Budget />}
             {vue === 'grilles' && <Grilles />}
+            {vue === 'calendrier' && <Calendrier />}
             {vue === 'app' && <AppView />}
             {vue === 'hublots' && <Hublots />}
             </>}

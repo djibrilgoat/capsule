@@ -503,7 +503,7 @@ function Enregistrer({ etat, onClose, onFait }: { etat: Etat; onClose: () => voi
         </>
       }
     >
-      <Field label="Nom" hint="Ex. : Révisions, Client Boulangerie, Mémoire.">
+      <Field label="Nom" hint="Ex. : Révisions, Covoit campus, Mémoire.">
         <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && void ok()} autoFocus />
       </Field>
     </Modal>

@@ -69,8 +69,9 @@ export function fmtRelatif(d: Date | string, now = new Date()): string {
   if (diff > 0 && diff < 7) return `dans ${diff} jours`;
   return fmtDate(x);
 }
+/** Les étiquettes ne sont plus en capitales : on garde le texte, avec sa première lettre en majuscule. */
 export function upper(s: string): string {
-  return s.toLocaleUpperCase(LOCALE);
+  return s.charAt(0).toLocaleUpperCase(LOCALE) + s.slice(1);
 }
 /** Valeur pour <input type="date"> */
 export function toInputDate(d: Date | string | null | undefined): string {

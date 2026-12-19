@@ -18,7 +18,6 @@ const nomJour = (j: string, aujourdhui: string) => {
   if (jourLocal(demain) === j) return 'Demain';
   return d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'short' }).replace('.', '');
 };
-const dateCourte = (j: string) => new Date(`${j}T12:00:00`).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
 
 function usePlan(): { plan: Plan; reglages: ReglagesPlan; setReglages: (r: ReglagesPlan) => void; maintenant: Date } {
   const { taches, projets, echeances } = useNoyau();
@@ -46,9 +45,8 @@ function LigneBloc({ b, compact = false }: { b: Bloc; compact?: boolean }) {
   const ouvertes = taches.filter((t) => !t.fait).length;
   return (
     <li className="bloc">
-      <span className="bloc-heure num">
+      <span className="bloc-heure num" title={`Jusqu’à ${heure(b.fin)}`}>
         {heure(b.debut)}
-        <span className="tiny muted">jusqu’à {heure(b.fin)}</span>
       </span>
       <input
         type="checkbox"
@@ -113,17 +111,11 @@ export function PlanDuJour() {
   return (
     <section className="card card-col plan-jour" aria-labelledby="t-plan-jour">
       <div className="card-head">
-        <div>
-          <h2 id="t-plan-jour" className="kicker">
-            Ton plan du jour
-          </h2>
-          <p className="tiny muted" style={{ marginTop: 4 }}>
-            {dateCourte(aujourdhui)}
-            {faitesAujourdhui.length > 0 && ` · ${faitesAujourdhui.length} ${faitesAujourdhui.length > 1 ? 'tâches faites' : 'tâche faite'} aujourd’hui`}
-          </p>
-        </div>
-        <button className="btn btn-sm" onClick={() => setSemaine(true)}>
-          Voir la semaine
+        <h2 id="t-plan-jour" className="titre-carte">
+          Plan du jour
+        </h2>
+        <button className="btn-link" onClick={() => setSemaine(true)}>
+          La semaine
         </button>
       </div>
 
@@ -137,8 +129,7 @@ export function PlanDuJour() {
           ))}
           {plan.neRentrePas.slice(0, 2).map(({ tache, limite }) => (
             <p key={tache.id} className="small">
-              <Icon name="alerte" size={14} /> <b>Ça ne rentre pas avant le {new Date(`${limite}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</b> : {tache.titre}. Libère un créneau ou décale une
-              autre tâche.
+              <Icon name="alerte" size={14} /> <b>Ne rentre pas avant le {new Date(`${limite}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}</b> : {tache.titre}
             </p>
           ))}
         </div>
@@ -151,14 +142,14 @@ export function PlanDuJour() {
           ))}
         </ul>
       ) : ouvertes.length ? (
-        <p className="muted">{maintenant.getHours() * 60 >= reglages.fin - 30 ? 'Ta journée est finie. La suite est prévue pour demain.' : 'Plus de créneau libre aujourd’hui. La suite est prévue pour demain.'}</p>
+        <p className="muted">{maintenant.getHours() * 60 >= reglages.fin - 30 ? 'Journée finie. La suite demain.' : 'Plus de créneau libre. La suite demain.'}</p>
       ) : (
-        <p className="muted">Pas encore de tâche. Ajoute-en une ici, ou dans un projet : Capsule les placera dans tes trous de la journée.</p>
+        <p className="muted">Rien de prévu. Ajoute une tâche, Capsule lui trouve un créneau.</p>
       )}
 
       {jour.sansCreneau.length > 0 && (
         <p className="small muted">
-          Aussi pour aujourd’hui, sans créneau libre : {jour.sansCreneau.map((t) => t.titre).join(', ')}.
+          Sans créneau : {jour.sansCreneau.map((t) => t.titre).join(', ')}
         </p>
       )}
 
@@ -170,7 +161,7 @@ export function PlanDuJour() {
         </ul>
       )}
 
-      <AjoutTache projetId={null} placeholder="Une tâche hors projet (« Appeler la CAF »), puis Entrée" />
+      <AjoutTache projetId={null} placeholder="Ajouter une tâche" />
 
       {semaine && <Semaine plan={plan} reglages={reglages} setReglages={setReglages} aujourdhui={aujourdhui} onClose={() => setSemaine(false)} />}
     </section>
@@ -181,7 +172,7 @@ const HEURES = Array.from({ length: 25 }, (_, i) => i);
 
 function Semaine({ plan, reglages, setReglages, aujourdhui, onClose }: { plan: Plan; reglages: ReglagesPlan; setReglages: (r: ReglagesPlan) => void; aujourdhui: string; onClose: () => void }) {
   return (
-    <Modal titre="Ta semaine" kicker="Le plan des 7 prochains jours" onClose={onClose} wide>
+    <Modal titre="Ta semaine" onClose={onClose} wide>
       <div className="inline small muted" style={{ gap: 8 }}>
         Mes heures possibles : de
         <select className="select select-petit" value={reglages.debut / 60} onChange={(e) => setReglages({ ...reglages, debut: Number(e.target.value) * 60 })} aria-label="Début de journée">
@@ -226,7 +217,6 @@ function Semaine({ plan, reglages, setReglages, aujourdhui, onClose }: { plan: P
           </section>
         ))}
       </div>
-      <p className="tiny muted">Capsule ne place rien pendant tes cours, réunions et heures de travail de ton agenda. Une tâche non cochée le soir est replacée toute seule.</p>
     </Modal>
   );
 }

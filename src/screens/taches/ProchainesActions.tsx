@@ -21,7 +21,7 @@ export function ProchainesActions() {
     <section className="card card-col prochaines" aria-labelledby="t-prochaines" data-visite="prochaine">
       <div className="card-head">
         <h2 id="t-prochaines" className="kicker">
-          Prochaine action{actions.length > 1 ? ' · une par personne' : ''}
+          {actions.length > 1 ? 'Prochaines actions' : 'Prochaine action'}
         </h2>
       </div>
       {moi && (
@@ -55,9 +55,9 @@ export function ProchainesActions() {
             <span className="avatar">{initiales(a.personne!.nom)}</span>
             <button className="grow" style={{ border: 0, background: 'transparent', textAlign: 'left', padding: 0, minWidth: 0 }} onClick={() => setOuverte(a.tache)}>
               <span className="ellipsis" style={{ display: 'block', fontWeight: 500 }}>
-                {a.personne!.nom} : {a.tache.titre}
+                {a.tache.titre}
               </span>
-              <span className="tiny muted">{projet?.nom ?? 'Sans projet'}</span>
+              <span className="tiny muted">{[a.personne!.nom, projet?.nom].filter(Boolean).join(' · ')}</span>
             </button>
             {projet && (
               <button className="icon-btn sm" aria-label={`Ouvrir le projet ${projet.nom}`} onClick={() => aller('constellation', { projetId: projet.id })}>

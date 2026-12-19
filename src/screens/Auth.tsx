@@ -212,8 +212,8 @@ export function Signup({
   const [prenom, setPrenom] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [profils, setProfils] = useState<ProfilId[]>(['etudiant', 'freelance']);
-  const [autre, setAutre] = useState('');
+  const [profils, setProfils] = useState<ProfilId[]>(['etudiant']);
+  const autre = '';
   const [age, setAge] = useState(false);
   const [consent, setConsent] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
@@ -221,6 +221,7 @@ export function Signup({
   const [politique, setPolitique] = useState(false);
   const [capture, setCapture] = useState(false);
 
+  // Étudiant porteur de projet : le statut de base, toujours gardé. Le reste s'ajoute.
   const toggle = (p: ProfilId) => setProfils((ps) => (ps.includes(p) ? ps.filter((x) => x !== p) : [...ps, p]));
 
   async function submit(e: FormEvent) {
@@ -286,14 +287,14 @@ export function Signup({
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <span className="field-hint">Il chiffre ta base locale. Sans lui, personne ne peut la lire, pas même Capsule.</span>
+          <span className="field-hint">Il chiffre tes données. Personne d’autre ne peut les lire.</span>
         </label>
         <fieldset style={{ border: 0, margin: '6px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <legend className="kicker" style={{ padding: 0, marginBottom: 10, fontSize: 11 }}>
-            Tu es… (plusieurs choix possibles)
+          <legend className="kicker" style={{ padding: 0, marginBottom: 10 }}>
+            En plus de ton projet (facultatif)
           </legend>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 10 }}>
-            {PROFILS.map((p) => (
+            {PROFILS.filter((p) => p.id !== 'etudiant').map((p) => (
               <label key={p.id} className="choix">
                 <input type="checkbox" checked={profils.includes(p.id)} onChange={() => toggle(p.id)} />
                 <span>
@@ -303,13 +304,6 @@ export function Signup({
               </label>
             ))}
           </div>
-          {profils.includes('autre') && (
-            <label className="field">
-              Précise
-              <input className="input" placeholder="Ex. : créateur de contenu, coach, bénévole…" value={autre} onChange={(e) => setAutre(e.target.value)} />
-            </label>
-          )}
-          <p className="small muted">Chaque choix installe ses apps, un premier objectif et un filtre pour trier tes projets. Tu pourras en ajouter plus tard.</p>
         </fieldset>
         <label className="check">
           <input type="checkbox" checked={age} onChange={(e) => setAge(e.target.checked)} />

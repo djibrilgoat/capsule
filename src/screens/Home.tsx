@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Icon } from '../brand/icons';
 import type { App } from '../core/models';
-import { fmtJourLong, sameDay, upper } from '../lib/dates';
 import { MOD } from '../platform';
 import { useNoyau } from '../state/noyau';
 import { useUi, type Vue } from '../state/ui';
@@ -18,6 +17,7 @@ export const VUES_CAPSULE: { vue: Vue; nom: string; sens: string; icone: string;
 
 /** Les outils sortis du premier plan : on les ouvre depuis le Menu ou les Réglages. */
 export const OUTILS_CAPSULE: { vue: Vue; nom: string; sens: string; icone: string }[] = [
+  { vue: 'calendrier', nom: 'Calendrier', sens: 'tous tes projets', icone: 'agenda' },
   { vue: 'objectifs', nom: 'Objectifs', sens: 'ce que tu vises', icone: 'objectifs' },
   { vue: 'budget', nom: 'Budget', sens: 'ce que tu peux dépenser', icone: 'budget' },
   { vue: 'grilles', nom: 'Grille', sens: 'tes tableaux', icone: 'tableur' },
@@ -41,7 +41,7 @@ export function nomVue(v: Vue, avecSens = false): string {
  * Il s'affiche à côté du dock ; la barre de recherche ouvre la recherche (⌘K).
  */
 export function Home() {
-  const { apps, echeances, alertes } = useNoyau();
+  const { apps, alertes } = useNoyau();
   const { aller, ouvrirApp, ouvrirMenu } = useUi();
   // Les outils faits maison déjà installés comme apps n'ont pas besoin d'une deuxième tuile.
   const vuesApps = new Set<string>(apps.filter((a) => a.etat !== 'masquee').map((a) => vueInterne(a.url) ?? ''));
@@ -57,8 +57,6 @@ export function Home() {
   const [edition, setEdition] = useState<{ app: App; quoi: 'modifier' | 'supprimer' | 'connecter' } | null>(null);
   const { deconnecter } = useAppActions();
 
-  const now = new Date();
-  const nbAujourdhui = echeances.filter((e) => sameDay(e.debut, now)).length;
   const visibles = useMemo(() => apps.filter((a) => a.etat !== 'masquee'), [apps]);
 
   function ouvrir(a: App) {
@@ -71,10 +69,7 @@ export function Home() {
     <div className="home">
       <div className="home-body vue-entree">
         <div style={{ textAlign: 'center' }}>
-          <p className="kicker">
-            {upper(fmtJourLong(now))} · {nbAujourdhui === 0 ? 'RIEN À L’AGENDA AUJOURD’HUI' : `${nbAujourdhui} ÉVÉNEMENT${nbAujourdhui > 1 ? 'S' : ''} AUJOURD’HUI`}
-          </p>
-          <h1 className="display display-xl" style={{ marginTop: 8 }}>
+          <h1 className="display display-xl">
             Menu
           </h1>
         </div>
@@ -97,7 +92,6 @@ export function Home() {
                 </span>
               )}
               <span className="tile-name">{v.nom}</span>
-              <span className="tile-sens">{v.sens}</span>
             </button>
           ))}
           {visibles.map((a) => (
@@ -175,9 +169,6 @@ export function Home() {
             <span className="tile-name">Ajouter</span>
           </button>
         </nav>
-        <p className="small muted" style={{ textAlign: 'center' }}>
-          Glisse les apps pour les réordonner. Clic droit pour les gérer.
-        </p>
       </div>
       {edition?.quoi === 'modifier' && <ModifierApp app={edition.app} onClose={() => setEdition(null)} />}
       {edition?.quoi === 'supprimer' && <SupprimerApp app={edition.app} onClose={() => setEdition(null)} />}

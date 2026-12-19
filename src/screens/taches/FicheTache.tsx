@@ -160,7 +160,7 @@ export function FicheTache({ tache, onClose }: { tache: Tache; onClose: () => vo
                 ajouterCase();
               }
             }}
-            placeholder="Ajouter une case, puis Entrée"
+            placeholder="Ajouter une case"
             aria-label="Nouvelle case"
           />
         </label>

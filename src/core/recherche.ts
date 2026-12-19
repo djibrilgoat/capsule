@@ -48,6 +48,7 @@ const VUES = [
   { id: 'accueil', titre: 'Tes apps', icone: 'accueil' },
   { id: 'orbite', titre: 'Aujourd’hui', icone: 'orbite' },
   { id: 'constellation', titre: 'Constellations · tes projets', icone: 'constellation' },
+  { id: 'calendrier', titre: 'Calendrier', icone: 'agenda' },
   { id: 'objectifs', titre: 'Objectifs', icone: 'objectifs' },
   { id: 'minuteur', titre: 'Minuteur', icone: 'minuteur' },
   { id: 'budget', titre: 'Budget', icone: 'budget' },
