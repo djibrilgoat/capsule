@@ -2,7 +2,7 @@
 
 Tous tes outils dans un seul espace, reliés entre eux. Une app de bureau pour les étudiants, les freelances et les profils hybrides : les apps s'ouvrent dans Capsule, leurs données rejoignent un **Noyau** commun (projets, personnes, échéances, documents, objectifs), et **Contrôle**, une IA locale, fait le point chaque matin. Rien ne quitte l'ordinateur, sauf un projet que tu choisis de partager, et seulement chiffré.
 
-> Version 0.12.1. Le code est public pour être lu et vérifié, mais Capsule reste un logiciel propriétaire : tous droits réservés (voir la fin de ce fichier).
+> Version 0.13.0. Le code est public pour être lu et vérifié, mais Capsule reste un logiciel propriétaire : tous droits réservés (voir la fin de ce fichier).
 
 ## Navigation
 
