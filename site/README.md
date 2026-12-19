@@ -37,7 +37,7 @@ site/
   src/gabarit.mjs     <head>, en-tête, pied de page, adresses des pages
   src/accueil-donnees.mjs  textes FR/EN de l'accueil, profils, fenêtres de l'avant/après
   src/pages/          contenu FR et EN de chaque page
-  assets/             CSS, JS, polices (Anton, Inter, licence OFL), images WebP
+  assets/             CSS, JS, polices (Inter, Caveat, licence OFL), images WebP
   static/             copié tel quel : _headers, favicon, apple-touch-icon, og.png
 ```
 

@@ -72,10 +72,6 @@ export function Budget() {
           <p className="display" style={{ fontSize: 34, textTransform: 'none', lineHeight: 1.15 }}>
             Un seul chiffre par jour : ce que tu peux dépenser.
           </p>
-          <p className="muted">
-            Capsule lit tes relevés, repère ta paie, ton loyer et tes abonnements, et te dit chaque jour combien dépenser pour finir le mois sans toucher le découvert. Tout reste
-            sur ton ordinateur.
-          </p>
           <ol className="budget-etapes">
             <li>Glisse tes derniers relevés (PDF ou CSV), deux mois suffisent.</li>
             <li>Vérifie ce que Capsule a trouvé : paie, loyer, abonnements.</li>

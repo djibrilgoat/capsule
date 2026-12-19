@@ -1,0 +1,475 @@
+{
+  "name": "CAPSULE V2",
+  "version": 2,
+  "color": {
+    "themes": [
+      {
+        "id": "nuit",
+        "name": "Nuit"
+      },
+      {
+        "id": "jour",
+        "name": "Jour"
+      }
+    ],
+    "tokens": [
+      {
+        "name": "noir",
+        "value": {
+          "nuit": "#0b0d0c",
+          "jour": "#0b0d0c"
+        },
+        "usage": "Couleur de marque fixe. Le noir de Capsule, identique dans les deux thèmes. Moitié du logo sur fond clair, fond des pages d'ouverture, trait des dessins faits main."
+      },
+      {
+        "name": "blanc",
+        "value": {
+          "nuit": "#f4f4ef",
+          "jour": "#f4f4ef"
+        },
+        "usage": "Couleur de marque fixe. Un blanc cassé, jamais #ffffff pur en grand aplat. C'est aussi le papier des documents imprimés."
+      },
+      {
+        "name": "vert",
+        "value": {
+          "nuit": "#b8ff3c",
+          "jour": "#b8ff3c"
+        },
+        "usage": "Couleur de marque fixe, le vert phosphore. En aplat (boutons, état actif, jauges, moitié du logo), en surligneur et en hachures dans les dessins. Jamais en texte sur fond clair : utiliser vert-texte. 15 % de l'écran maximum, surligneur compris."
+      },
+      {
+        "name": "surface",
+        "value": {
+          "nuit": "#0b0d0c",
+          "jour": "#f4f4ef"
+        },
+        "usage": "Fond de page."
+      },
+      {
+        "name": "surface-raised",
+        "value": {
+          "nuit": "#151816",
+          "jour": "#ffffff"
+        },
+        "usage": "Cartes, encadrés d'habitude, champs, dock."
+      },
+      {
+        "name": "surface-sunken",
+        "value": {
+          "nuit": "#070807",
+          "jour": "#eaeae3"
+        },
+        "usage": "Zones en creux : fond de l'app ouverte, pistes des jauges."
+      },
+      {
+        "name": "stage",
+        "value": {
+          "nuit": "#151816",
+          "jour": "#0b0d0c"
+        },
+        "usage": "Scène toujours sombre des moments signature : couverture, page d'ouverture d'une partie, écran de connexion, Rentrée. Le texte y est blanc et le vert garde tout son éclat."
+      },
+      {
+        "name": "line",
+        "value": {
+          "nuit": "#262a27",
+          "jour": "#d9d9d1"
+        },
+        "usage": "Filets et séparateurs décoratifs. Pas pour les bords de champs (voir line-strong)."
+      },
+      {
+        "name": "line-strong",
+        "value": {
+          "nuit": "#6a706c",
+          "jour": "#7d837f"
+        },
+        "usage": "Bord des champs et des boutons secondaires : 3:1 sur surface et surface-raised dans les deux thèmes."
+      },
+      {
+        "name": "ink",
+        "value": {
+          "nuit": "#f4f4ef",
+          "jour": "#0b0d0c"
+        },
+        "usage": "Texte principal sur surface, surface-raised et surface-sunken."
+      },
+      {
+        "name": "ink-muted",
+        "value": {
+          "nuit": "#9ba19d",
+          "jour": "#5a605c"
+        },
+        "usage": "Texte secondaire, libellés, métadonnées. 4.5:1 sur surface et surface-raised dans les deux thèmes."
+      },
+      {
+        "name": "ink-soft",
+        "value": {
+          "nuit": "#c9cdc9",
+          "jour": "#3a3f3c"
+        },
+        "usage": "Texte d'accompagnement plus doux que ink, par exemple le sous-titre d'une page d'ouverture. Au moins 7:1 sur surface."
+      },
+      {
+        "name": "on-vert",
+        "value": {
+          "nuit": "#0b0d0c",
+          "jour": "#0b0d0c"
+        },
+        "usage": "Texte et icônes posés sur un aplat vert ou sur le surligneur. Toujours noir, jamais blanc."
+      },
+      {
+        "name": "on-stage",
+        "value": {
+          "nuit": "#f4f4ef",
+          "jour": "#f4f4ef"
+        },
+        "usage": "Texte sur stage."
+      },
+      {
+        "name": "vert-texte",
+        "value": {
+          "nuit": "#b8ff3c",
+          "jour": "#3d7a00"
+        },
+        "usage": "Le vert quand il doit être lu : liens, chiffre clé, petites étiquettes en capitales, écriture manuscrite sur fond clair. 4.5:1 sur surface et surface-raised dans les deux thèmes."
+      },
+      {
+        "name": "vert-soft",
+        "value": {
+          "nuit": "#1c2a10",
+          "jour": "#e8f8cc"
+        },
+        "usage": "Fond léger d'un élément actif, d'un badge positif ou d'un encadré « signal » (la bonne réponse, l'exemple réussi), avec vert-texte ou ink dessus."
+      },
+      {
+        "name": "surligneur",
+        "value": {
+          "nuit": "#b8ff3c",
+          "jour": "#b8ff3c"
+        },
+        "usage": "Le feutre fluo : fond d'une phrase surlignée, avec on-vert dessus. Une phrase par section au plus. Jamais sur un mot isolé décoratif, jamais sur un lien."
+      },
+      {
+        "name": "hachure",
+        "value": {
+          "nuit": "#3a3f3c",
+          "jour": "#c9cdc9"
+        },
+        "usage": "Hachures neutres des dessins faits main : zones de pause, cours, éléments secondaires. Jamais pour du texte."
+      },
+      {
+        "name": "crayon",
+        "value": {
+          "nuit": "#b8ff3c",
+          "jour": "#3d7a00"
+        },
+        "usage": "Couleur de l'écriture manuscrite (annotations, notes en marge, légendes de dessins). Alias de vert-texte, séparé pour pouvoir l'ajuster seul."
+      },
+      {
+        "name": "focus",
+        "value": {
+          "nuit": "#b8ff3c",
+          "jour": "#3d7a00"
+        },
+        "usage": "Anneau de focus clavier, 2px, décalé de 2px."
+      },
+      {
+        "name": "alerte",
+        "value": {
+          "nuit": "#ff7a66",
+          "jour": "#b42318"
+        },
+        "usage": "Couleur fonctionnelle, hors palette de marque : erreurs et site hors ligne seulement, toujours avec une icône et un mot. Jamais décorative, jamais dans un dessin."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [
+      {
+        "family": "Inter",
+        "file": "fonts/inter-latin-400-normal.woff2",
+        "weight": "400"
+      },
+      {
+        "family": "Inter",
+        "file": "fonts/inter-latin-500-normal.woff2",
+        "weight": "500"
+      },
+      {
+        "family": "Inter",
+        "file": "fonts/inter-latin-600-normal.woff2",
+        "weight": "600"
+      },
+      {
+        "family": "Inter",
+        "file": "fonts/inter-latin-700-normal.woff2",
+        "weight": "700"
+      },
+      {
+        "family": "Inter",
+        "file": "fonts/inter-latin-800-normal.woff2",
+        "weight": "800"
+      },
+      {
+        "family": "Inter",
+        "file": "fonts/inter-latin-900-normal.woff2",
+        "weight": "900"
+      },
+      {
+        "family": "Caveat",
+        "file": "fonts/caveat-latin-600-normal.woff2",
+        "weight": "600"
+      },
+      {
+        "family": "Caveat",
+        "file": "fonts/caveat-latin-700-normal.woff2",
+        "weight": "700"
+      }
+    ],
+    "families": {
+      "display": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+      "sans": "\"Inter\", \"Helvetica Neue\", Arial, sans-serif",
+      "hand": "\"Caveat\", \"Segoe Print\", \"Bradley Hand\", cursive"
+    },
+    "groups": [
+      {
+        "name": "Display",
+        "family": "display",
+        "styles": [
+          {
+            "name": "display-xl",
+            "fontSize": "120px",
+            "lineHeight": 0.9,
+            "fontWeight": 900,
+            "letterSpacing": "-0.04em",
+            "sample": "FINIS TON PROJET",
+            "usage": "Couvertures, grands numéros de partie (00, 01…), écran de connexion. Inter Black, en CAPITALES, très serré. Jamais sous 48 px."
+          },
+          {
+            "name": "display",
+            "fontSize": "64px",
+            "lineHeight": 0.98,
+            "fontWeight": 900,
+            "letterSpacing": "-0.03em",
+            "sample": "LE TABLEAU DE BORD",
+            "usage": "Titres de page d'ouverture et grandes accroches. Inter Black, en CAPITALES."
+          },
+          {
+            "name": "headline",
+            "fontSize": "32px",
+            "lineHeight": 1.05,
+            "fontWeight": 900,
+            "letterSpacing": "-0.02em",
+            "sample": "Ce que la reprise t'a déjà coûté",
+            "usage": "Titres de section dans l'app, le site et les documents. Inter Black, en phrase normale (pas de capitales)."
+          },
+          {
+            "name": "statement",
+            "fontSize": "24px",
+            "lineHeight": 1.12,
+            "fontWeight": 900,
+            "letterSpacing": "-0.015em",
+            "sample": "Une semaine chargée, c'est une heure. Jamais zéro.",
+            "usage": "La grande phrase à retenir, une par page au plus, souvent avec un morceau surligné."
+          }
+        ]
+      },
+      {
+        "name": "Texte",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "title",
+            "fontSize": "22px",
+            "lineHeight": "28px",
+            "fontWeight": 800,
+            "letterSpacing": "-0.01em",
+            "sample": "La porte entrouverte",
+            "usage": "Titres d'écran, de carte et d'encadré."
+          },
+          {
+            "name": "lead",
+            "fontSize": "18px",
+            "lineHeight": "26px",
+            "fontWeight": 500,
+            "sample": "En octobre, ton projet avançait.",
+            "usage": "Chapeau : la première phrase d'une page ou d'une section."
+          },
+          {
+            "name": "body",
+            "fontSize": "15px",
+            "lineHeight": "23px",
+            "fontWeight": 400,
+            "sample": "Une pause ne fait pas de mal à un projet.",
+            "usage": "Texte courant."
+          },
+          {
+            "name": "small",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": 400,
+            "sample": "Dernière sauvegarde aujourd'hui à 09:12",
+            "usage": "Aide, légendes, sources."
+          },
+          {
+            "name": "label",
+            "fontSize": "11px",
+            "lineHeight": "16px",
+            "fontWeight": 700,
+            "letterSpacing": "0.16em",
+            "sample": "PARTIE 1 · HABITUDE 06",
+            "usage": "Étiquettes en CAPITALES espacées : au-dessus d'un titre (en vert-texte) ou d'un champ (en ink-muted)."
+          },
+          {
+            "name": "data",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "fontWeight": 500,
+            "sample": "20:43 · 3 h · S12",
+            "usage": "Heures, chiffres, statuts (chiffres tabulaires)."
+          }
+        ]
+      },
+      {
+        "name": "Main",
+        "family": "hand",
+        "styles": [
+          {
+            "name": "hand-lg",
+            "fontSize": "28px",
+            "lineHeight": 1.05,
+            "fontWeight": 600,
+            "sample": "prends un crayon, ça se remplit",
+            "usage": "Annotation principale d'une page ou d'une couverture. Caveat, en crayon, légèrement penchée (-2° à -4°)."
+          },
+          {
+            "name": "hand",
+            "fontSize": "20px",
+            "lineHeight": 1.1,
+            "fontWeight": 600,
+            "sample": "tu t'arrêtes ici",
+            "usage": "Notes en marge, légendes de dessins, titres d'encadrés à remplir. Jamais sous 16 px."
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      {
+        "name": "space-1",
+        "value": "4px",
+        "usage": "Écart icône / texte."
+      },
+      {
+        "name": "space-2",
+        "value": "8px",
+        "usage": "Écart serré, entre icônes du dock."
+      },
+      {
+        "name": "space-3",
+        "value": "12px",
+        "usage": "Padding vertical des champs."
+      },
+      {
+        "name": "space-4",
+        "value": "16px",
+        "usage": "Padding des boutons, gouttière de base."
+      },
+      {
+        "name": "space-6",
+        "value": "24px",
+        "usage": "Padding des cartes et des encadrés."
+      },
+      {
+        "name": "space-8",
+        "value": "32px",
+        "usage": "Marges d'écran."
+      },
+      {
+        "name": "space-12",
+        "value": "48px",
+        "usage": "Séparation entre sections."
+      },
+      {
+        "name": "space-16",
+        "value": "64px",
+        "usage": "Respiration des écrans signature et des pages d'ouverture."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-sm",
+        "value": "6px",
+        "usage": "Petits éléments internes : case à cocher, touche de clavier."
+      },
+      {
+        "name": "radius-md",
+        "value": "12px",
+        "usage": "Icônes du dock, menus."
+      },
+      {
+        "name": "radius-lg",
+        "value": "20px",
+        "usage": "Cartes de données, panneaux, bulles de message."
+      },
+      {
+        "name": "radius-pill",
+        "value": "999px",
+        "usage": "LA forme Capsule : boutons, champs, badges, étiquettes, jauges. Tout ce qu'on clique est une gélule."
+      }
+    ]
+  },
+  "shadow": {
+    "tokens": [
+      {
+        "name": "glow",
+        "value": {
+          "nuit": "0 0 48px rgba(184,255,60,0.28)",
+          "jour": "0 0 48px rgba(184,255,60,0.45)"
+        },
+        "usage": "Halo vert de la capsule de connexion et de la carte de visite guidée. Un seul par écran."
+      },
+      {
+        "name": "lift",
+        "value": {
+          "nuit": "0 12px 32px rgba(0,0,0,0.5)",
+          "jour": "0 12px 32px rgba(11,13,12,0.10)"
+        },
+        "usage": "Menus, panneau du Sas et bulles de visite au-dessus du contenu."
+      }
+    ]
+  },
+  "trait": {
+    "note": "Réglages des dessins faits main (rough.js).",
+    "tokens": [
+      {
+        "name": "trait-epaisseur",
+        "value": "1.6",
+        "usage": "Épaisseur du trait des dessins, en px à l'échelle 1."
+      },
+      {
+        "name": "trait-rugosite",
+        "value": "1.3",
+        "usage": "roughness de rough.js : assez pour voir la main, pas assez pour faire brouillon."
+      },
+      {
+        "name": "trait-courbure",
+        "value": "1.1",
+        "usage": "bowing de rough.js."
+      },
+      {
+        "name": "hachure-ecart",
+        "value": "5",
+        "usage": "hachureGap de rough.js pour les remplissages verts et neutres."
+      },
+      {
+        "name": "penche-note",
+        "value": "-2deg",
+        "usage": "Inclinaison par défaut d'une note manuscrite (de -1.5deg à -4deg, jamais plus)."
+      }
+    ]
+  }
+}

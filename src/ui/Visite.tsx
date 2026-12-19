@@ -4,13 +4,14 @@ import { getReglage, setReglage } from '../core/repo';
 import { configurerSauvegarde, disponible as sauvegardeDispo } from '../core/sauvegarde';
 import { useNoyau } from '../state/noyau';
 import { ouvrirSectionReglages, useUi, type Vue } from '../state/ui';
+import { NoteMain, Surligneur } from './main';
 
 /**
  * Visite guidée : une fois par version, puis à la demande (Réglages ou Menu).
  * Une gélule éclaire un élément, une bulle explique. Entrée ou → avance, ← recule, Échap passe.
  * Les étapes « sauvegarde » et « import » font vraiment agir ; « Plus tard » laisse un rappel dans Aujourd'hui.
  */
-export const VERSION_VISITE = '0.13.0';
+export const VERSION_VISITE = '0.15.0';
 
 type Action = 'suivant' | 'plusTard' | 'menu' | 'sauvegarde' | 'import' | 'terminer' | 'commencer' | 'fermer';
 interface Etape {
@@ -25,6 +26,10 @@ interface Etape {
   ancienSeulement?: boolean;
   texteNouveau?: string;
   titreNouveau?: string;
+  /** Une petite note écrite à la main sous le texte. */
+  note?: string;
+  /** Le début du texte à surligner (une phrase au plus). */
+  surligne?: string;
 }
 
 const ETAPES: Etape[] = [
@@ -35,7 +40,15 @@ const ETAPES: Etape[] = [
     titreNouveau: 'Bienvenue dans Capsule.',
     texte: 'Deux entrées, un bouton pour tout le reste, rien de supprimé. Fais le tour en une minute.',
     texteNouveau: 'Deux entrées, un bouton pour tout le reste. Fais le tour en une minute.',
+    note: 'une minute, promis',
     boutons: [['commencer', 'Commencer'], ['fermer', 'Plus tard']],
+  },
+  {
+    id: 'allure',
+    cible: null,
+    titre: 'Moins de texte, plus de place.',
+    texte: 'Les explications sont rangées derrière le point d’interrogation, à côté des titres et des champs. Clique dessus quand tu en as besoin.',
+    boutons: [['suivant', 'Suivant']],
   },
   {
     id: 'aujourdhui',
@@ -100,6 +113,7 @@ const ETAPES: Etape[] = [
     cible: null,
     titre: 'C’est tout.',
     texte: 'Refais cette visite quand tu veux, depuis Réglages ou le Menu.',
+    surligne: 'Refais cette visite quand tu veux',
     boutons: [['terminer', 'Terminer']],
   },
 ];
@@ -265,8 +279,16 @@ function Parcours({ mode, onClose }: { mode: 'ancien' | 'nouveau'; onClose: () =
           {titre}
         </h2>
         <p id="visite-texte" className="muted">
-          {texte}
+          {e.surligne && texte.startsWith(e.surligne) ? (
+            <>
+              <Surligneur>{e.surligne}</Surligneur>
+              {texte.slice(e.surligne.length)}
+            </>
+          ) : (
+            texte
+          )}
         </p>
+        {e.note && <NoteMain masquee>{e.note}</NoteMain>}
         <div className="visite-boutons">
           {e.boutons.map(([a, label], n) => (
             <button key={a} ref={n === 0 ? principal : undefined} className={n === 0 ? 'btn btn-primary' : 'btn'} onClick={() => void agir(a)}>

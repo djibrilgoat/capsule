@@ -36,7 +36,7 @@ export function Objectifs() {
 
   return (
     <div className="page stack">
-      <PageHead kicker="Ce que tu vises" titre="Objectifs">
+      <PageHead kicker="Ce que tu vises" titre="Objectifs" aide="Un objectif avance tout seul (factures, projets livrés, heures), à la main, ou par étapes à cocher. Épingle-en trois pour les voir dans Aujourd’hui.">
         <button className="btn btn-primary" onClick={() => setEdition('nouveau')}>
           <Icon name="plus" size={16} />
           Nouvel objectif
@@ -133,7 +133,6 @@ export function Objectifs() {
           Nouvel objectif
         </button>
       </div>
-      <p className="muted">Un objectif avance tout seul (factures, projets livrés, heures), à la main, ou par étapes à cocher. Épingle-en trois pour les voir dans Aujourd’hui.</p>
       {edition && <EditionObjectif objectif={edition === 'nouveau' ? null : edition} onClose={() => setEdition(null)} />}
     </div>
   );
@@ -257,7 +256,7 @@ function EditionObjectif({ objectif, onClose }: { objectif: Objectif | null; onC
       }
     >
       <Field label="Nom" error={erreur}>
-        <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. : 9 000 € avant mars" />
+        <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} />
       </Field>
       <div className="field">
         Mode

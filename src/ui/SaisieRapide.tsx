@@ -84,7 +84,6 @@ export function SaisieProjet({ genreInitial = 'decision', texteInitial = '', onC
           Noter
         </button>
       </div>
-      <p className="tiny muted">Entrée pour noter, Échap pour fermer. Partout dans Capsule : Ctrl + Maj + Espace.</p>
     </form>
   );
 }

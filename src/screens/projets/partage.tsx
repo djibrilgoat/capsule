@@ -198,8 +198,14 @@ export function PartagerConstellation({ projet, onClose }: { projet: Projet; onC
     return (
       <Modal
         titre="Partager la Constellation"
-        kicker={`${projet.nom} · ton projet et tout ce qui y est relié`}
+        kicker={projet.nom}
         onClose={onClose}
+        aide={
+          <>
+            Chacun voit les modifications de l’autre en moins d’une minute. Si vous modifiez la même chose en même temps, la version la plus récente gagne. Le serveur
+            transporte ton projet chiffré sans pouvoir le lire. Si tu perds le lien, on ne peut pas le retrouver pour toi.
+          </>
+        }
         wide
         actions={
           <>
@@ -212,15 +218,7 @@ export function PartagerConstellation({ projet, onClose }: { projet: Projet; onC
           </>
         }
       >
-        <p className="muted">
-          Ton binôme recevra ce projet et tout ce qui y est relié, dans sa propre Capsule. Chacun voit les modifications de l’autre en moins d’une minute.
-          Clique sur l’œil pour garder un élément privé.
-        </p>
-        <p className="small muted">Si vous modifiez la même tâche ou la même page de notes en même temps, la version la plus récente gagne.</p>
-        <p className="small muted" style={{ display: 'flex', gap: 8, alignItems: 'flex-start' }}>
-          <Icon name="cadenas" size={16} />
-          <span>Le serveur transporte ton projet chiffré sans pouvoir le lire. Sans le lien, personne ne peut l’ouvrir. Si tu perds le lien, on ne peut pas le retrouver pour toi.</span>
-        </p>
+        <p className="muted">Ton binôme reçoit le projet et tout ce qui y est relié. Clique sur l’œil pour garder un élément privé.</p>
         <Field label="Ton prénom, vu par ton binôme">
           <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} />
         </Field>
@@ -350,8 +348,8 @@ export function RejoindreConstellation({ onClose }: { onClose: () => void }) {
           </button>
         </>
       }
+      aide="Le projet et tout ce qui y est relié arrivent dans ta Capsule."
     >
-      <p className="muted">Colle le lien que ton binôme t’a envoyé. Le projet et tout ce qui y est relié arrivent dans ta Capsule.</p>
       <Field label="Lien de partage">
         <input
           className="input"

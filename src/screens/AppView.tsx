@@ -141,10 +141,7 @@ export function AppView() {
           }
         >
           <p>Capsule vide la mémoire de son navigateur intégré (les fichiers gardés en cache et les données enregistrées par les sites), puis recharge l’app.</p>
-          <p className="small muted">
-            Cette mémoire est commune à toutes les apps ouvertes dans Capsule : il faudra te reconnecter une fois à tes comptes (Google, Notion…). Tes projets, tâches, budget et
-            grilles ne sont pas touchés.
-          </p>
+          <p className="small muted">Tes projets, tâches et grilles ne sont pas touchés.</p>
         </Modal>
       )}
       <div className="appframe-host" ref={host}>

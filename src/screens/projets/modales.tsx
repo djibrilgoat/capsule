@@ -172,9 +172,9 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
       }
     >
       <Field label="Nom du projet" error={erreur}>
-        <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Ex. : Appli de covoiturage du campus" autoFocus />
+        <input className="input" value={nom} onChange={(e) => setNom(e.target.value)} autoFocus />
       </Field>
-      <Field label="Partir d’un modèle" hint={modele ? `Étapes et ${modele.taches.length} premières tâches prêtes.` : undefined}>
+      <Field label="Partir d’un modèle" hint={`Étapes : ${(modele?.etapes ?? ETAPES[type]).join(' → ')}.${modele ? ` ${modele.taches.length} premières tâches prêtes.` : ''}`}>
         <select
           className="select"
           value={modeleId}
@@ -199,17 +199,13 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
           </button>
         ))}
       </div>}
-      <p className="small muted">Étapes : {(modele?.etapes ?? ETAPES[type]).join(' → ')}</p>
-      <p className="kicker" style={{ marginTop: 4 }}>
-        Quatre questions · aucune n’est obligatoire
-      </p>
       {QUESTIONS_FICHE.map((q) => (
-        <Field key={q.cle} label={q.label} hint={q.aide}>
-          <input className="input" value={fiche[q.cle]} onChange={(e) => setFiche((f) => ({ ...f, [q.cle]: e.target.value }))} placeholder={(modele && q.cle !== 'prochaine_etape' ? modele.exemple[q.cle] : null) ?? q.exemple} />
+        <Field key={q.cle} label={q.label} hint={`${q.aide} Par exemple : « ${(modele && q.cle !== 'prochaine_etape' ? modele.exemple[q.cle] : null) ?? q.exemple} »`}>
+          <input className="input" value={fiche[q.cle]} onChange={(e) => setFiche((f) => ({ ...f, [q.cle]: e.target.value }))} />
         </Field>
       ))}
       <button type="button" className="btn-link" style={{ alignSelf: 'flex-start' }} aria-expanded={plus} onClick={() => setPlus((x) => !x)}>
-        {plus ? 'Moins d’options' : 'Plus d’options : échéance, personne, filtre, apps à relier'}
+        {plus ? 'Moins d’options' : 'Plus d’options'}
       </button>
       {plus && (
         <>
@@ -227,7 +223,7 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
               <input className="input" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
             </Field>
             <Field label={type === 'client' ? 'Client' : type === 'cours' ? 'Prof ou tuteur' : 'Personne'}>
-              <input className="input" value={personne} onChange={(e) => setPersonne(e.target.value)} placeholder="Facultatif" />
+              <input className="input" value={personne} onChange={(e) => setPersonne(e.target.value)} />
             </Field>
           </div>
           <div className="form-grid">
@@ -241,8 +237,8 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
                 ))}
               </select>
             </Field>
-            <Field label="Mots-clés" hint="Séparés par des virgules. Capsule rattache les événements et factures qui les contiennent.">
-              <input className="input" value={motsCles} onChange={(e) => setMotsCles(e.target.value)} placeholder="covoiturage, campus" />
+            <Field label="Mots-clés" hint="Séparés par des virgules. Capsule rattache les événements et factures qui les contiennent. Par exemple : « covoiturage, campus »">
+              <input className="input" value={motsCles} onChange={(e) => setMotsCles(e.target.value)} />
             </Field>
           </div>
           {props.length > 0 && (
@@ -254,7 +250,6 @@ export function NouveauProjet({ onClose }: { onClose: () => void }) {
                 <label key={p.app.id} className="check">
                   <input type="checkbox" checked={!!choix[p.app.id]} onChange={(e) => setChoix((c) => ({ ...c, [p.app.id]: e.target.checked }))} />
                   {p.label}
-                  {!p.api && <span className="tiny muted">· tu le crées, Capsule le relie</span>}
                 </label>
               ))}
             </fieldset>
@@ -338,16 +333,16 @@ export function ModifierProjet({ projet, onClose }: { projet: Projet; onClose: (
           <input className="input" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
         </Field>
         <Field label="Budget prévu (€)" hint="L’enveloppe du projet. Les dépenses rattachées s’y comparent.">
-          <input className="input" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} placeholder="Ex. : 300" />
+          <input className="input" inputMode="decimal" value={budget} onChange={(e) => setBudget(e.target.value)} />
         </Field>
       </div>
       {QUESTIONS_FICHE.map((q) => (
-        <Field key={q.cle} label={q.label}>
-          <input className="input" value={fiche[q.cle]} onChange={(e) => setFiche((f) => ({ ...f, [q.cle]: e.target.value }))} placeholder={q.exemple} />
+        <Field key={q.cle} label={q.label} hint={`${q.aide} Par exemple : « ${q.exemple} »`}>
+          <input className="input" value={fiche[q.cle]} onChange={(e) => setFiche((f) => ({ ...f, [q.cle]: e.target.value }))} />
         </Field>
       ))}
       <Field label="Description">
-        <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Client, lieu, contexte…" />
+        <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
       <Field label="Étapes" hint="Séparées par des virgules.">
         <input className="input" value={etapes} onChange={(e) => setEtapes(e.target.value)} />
@@ -355,11 +350,11 @@ export function ModifierProjet({ projet, onClose }: { projet: Projet; onClose: (
       {listeEtapes.length > 1 && (
         <fieldset style={{ border: 0, padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <legend className="kicker" style={{ padding: 0, marginBottom: 8 }}>
-            Questions de passage · facultatives
+            Questions de passage
           </legend>
           {listeEtapes.slice(1).map((et, k) => (
             <Field key={k + 1} label={`Avant « ${et} »`}>
-              <input className="input" value={passages[String(k + 1)] ?? ''} onChange={(e) => setPassages((x) => ({ ...x, [String(k + 1)]: e.target.value }))} placeholder="Ex. : as-tu parlé à au moins cinq personnes concernées ?" />
+              <input className="input" value={passages[String(k + 1)] ?? ''} onChange={(e) => setPassages((x) => ({ ...x, [String(k + 1)]: e.target.value }))} />
             </Field>
           ))}
         </fieldset>
@@ -426,6 +421,7 @@ export function RelierElement({ projet, onClose }: { projet: Projet; onClose: ()
       titre="Relier un élément"
       kicker={projet.nom}
       onClose={onClose}
+      aide="Un lien garde un titre, l’adresse et la date de synchro. Capsule va chercher le reste à la demande."
       actions={
         <>
           <button className="btn" onClick={onClose}>
@@ -437,7 +433,6 @@ export function RelierElement({ projet, onClose }: { projet: Projet; onClose: ()
         </>
       }
     >
-      <p className="muted small">Un lien garde un titre, l’adresse et la date de synchro. Capsule va chercher le reste à la demande.</p>
       <RelierGrille projet={projet} onClose={onClose} />
       <div className="form-grid">
         <Field label="App">
@@ -482,7 +477,7 @@ export function RelierElement({ projet, onClose }: { projet: Projet; onClose: ()
         <input className="input" value={url} onChange={(e) => setUrl(e.target.value)} placeholder={c?.lien?.placeholder ?? 'https://'} />
       </Field>
       <Field label="Titre">
-        <input className="input" value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Ex. : Maquettes validées" />
+        <input className="input" value={titre} onChange={(e) => setTitre(e.target.value)} />
       </Field>
       {erreur && (
         <p className="field-error" role="alert">
@@ -565,7 +560,6 @@ export function AjoutDocument({ projet, onClose }: { projet: Projet; onClose: ()
           <input className="input" type="date" value={echeance} onChange={(e) => setEcheance(e.target.value)} />
         </Field>
       </div>
-      <p className="small muted">La facturation native arrive plus tard : ici, tu suis tes devis et factures pour tes objectifs et alertes.</p>
     </Modal>
   );
 }

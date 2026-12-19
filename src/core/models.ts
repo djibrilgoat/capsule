@@ -63,6 +63,23 @@ export interface Projet extends Commun, Partageable {
   pause?: string | null;
   pause_debut?: string | null;
   dernier_point?: string | null;
+  /** La note écrite avant la dernière pause, relue à la Reprise. */
+  note_sortie?: NoteSortie | null;
+}
+
+/** La note de sortie : dix minutes avant une pause, pour ne rien avoir à reconstituer au retour. */
+export interface NoteSortie {
+  /** Où j'en suis, en une phrase. */
+  ou: string;
+  /** Ce qu'on a décidé récemment, et pourquoi. */
+  decide: string;
+  bloque: string;
+  /** La première action au retour, de taille S. */
+  action: string;
+  /** Le témoin ou l'équipe prévenus. */
+  previent: string;
+  /** Écrite le (ISO). */
+  date: string;
 }
 
 export type PersonneRole = 'client' | 'prof' | 'camarade' | 'collegue' | 'autre';
@@ -310,7 +327,10 @@ export interface Tache extends Commun, Partageable {
   cases: CaseTache[];
   /** Rang fractionnaire dans sa colonne du Tableau. */
   position: number;
+  /** Tête pleine (réfléchir, créer, décider) ou tête vide (envoyer, ranger, publier). */
+  tete?: Tete | null;
 }
+export type Tete = 'pleine' | 'vide';
 export type StatutTache = 'a_faire' | 'en_cours' | 'bloquee' | 'faite';
 export interface CaseTache {
   texte: string;
@@ -376,7 +396,7 @@ export interface Grille extends Commun {
 export const TABLES = {
   users: { json: ['profils'] },
   espaces: { json: [] },
-  projets: { json: ['etapes', 'mots_cles', 'passages'] },
+  projets: { json: ['etapes', 'mots_cles', 'passages', 'note_sortie'] },
   personnes: { json: [] },
   projet_personnes: { json: [] },
   apps: { json: ['espaces', 'masquee_dans', 'config'] },

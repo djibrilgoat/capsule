@@ -1,0 +1,78 @@
+/* CAPSULE V2 · couleurs et tokens
+   Thème jour par défaut, thème nuit avec [data-theme="nuit"].
+   Valeurs identiques à tokens.json et au brand book V2. */
+
+:root, [data-theme="jour"] {
+  --noir: #0b0d0c;
+  --blanc: #f4f4ef;
+  --vert: #b8ff3c;
+  --surface: #f4f4ef;
+  --surface-raised: #ffffff;
+  --surface-sunken: #eaeae3;
+  --stage: #0b0d0c;
+  --line: #d9d9d1;
+  --line-strong: #7d837f;
+  --ink: #0b0d0c;
+  --ink-muted: #5a605c;
+  --ink-soft: #3a3f3c;
+  --on-vert: #0b0d0c;
+  --on-stage: #f4f4ef;
+  --vert-texte: #3d7a00;
+  --vert-soft: #e8f8cc;
+  --surligneur: #b8ff3c;
+  --hachure: #c9cdc9;
+  --crayon: #3d7a00;
+  --focus: #3d7a00;
+  --alerte: #b42318;
+  --glow: 0 0 48px rgba(184,255,60,0.45);
+  --lift: 0 12px 32px rgba(11,13,12,0.10);
+}
+
+[data-theme="nuit"] {
+  --noir: #0b0d0c;
+  --blanc: #f4f4ef;
+  --vert: #b8ff3c;
+  --surface: #0b0d0c;
+  --surface-raised: #151816;
+  --surface-sunken: #070807;
+  --stage: #151816;
+  --line: #262a27;
+  --line-strong: #6a706c;
+  --ink: #f4f4ef;
+  --ink-muted: #9ba19d;
+  --ink-soft: #c9cdc9;
+  --on-vert: #0b0d0c;
+  --on-stage: #f4f4ef;
+  --vert-texte: #b8ff3c;
+  --vert-soft: #1c2a10;
+  --surligneur: #b8ff3c;
+  --hachure: #3a3f3c;
+  --crayon: #b8ff3c;
+  --focus: #b8ff3c;
+  --alerte: #ff7a66;
+  --glow: 0 0 48px rgba(184,255,60,0.28);
+  --lift: 0 12px 32px rgba(0,0,0,0.5);
+}
+
+:root {
+  --font-display: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-hand: "Caveat", "Segoe Print", "Bradley Hand", cursive;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+  --trait-epaisseur: 1.6;
+  --trait-rugosite: 1.3;
+  --trait-courbure: 1.1;
+  --hachure-ecart: 5;
+  --penche-note: -2deg;
+}

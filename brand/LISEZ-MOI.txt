@@ -1,18 +1,26 @@
-CAPSULE — Brand Kit v1.0 (novembre 2026)
+CAPSULE · Brand Kit v2.0 (décembre 2026)
 =========================================
 
-01_Couleurs      Palette Capsule (.ase pour Adobe/Figma), variables CSS, JSON
-                 Noir #0B0D0C · Blanc #F4F4EF · Vert #B8FF3C
-02_Logos         Symbole, lockup horizontal, lockup vertical, wordmark
-                 Variantes : duo-noir (fond clair), duo-blanc (fond sombre),
-                 noir (une couleur), blanc (une couleur). SVG + PNG.
-                 Icone-app : icônes 1024 px, favicon.ico, apple-touch-icon.
-03_Typographie   Anton (titres, wordmark) et Inter (texte). Licence SIL OFL.
-04_Icones        16 icônes monochromes, trait 1,75 px, grille 24. SVG + PNG.
-05_Social        Bannières LinkedIn (1584×396) et X (1500×500), avatars 1080 px.
-06_OpenGraph     Images de partage 1200×630.
-07_Fonds-ecran   Fonds d'écran bureau 2560×1440.
-08_Brand-Book    Le brand book complet en PDF.
+Un cockpit calme, annoté à la main. Ce kit remplace le Brand Kit v1.0.
 
-Règles clés : 85 % noir et blanc, 15 % de vert maximum. Un seul bouton vert
-par écran. Le vert est un aplat, jamais du texte sur fond clair.
+01_Couleurs          Palette (.ase pour Figma et Adobe), variables CSS, JSON, tokens complets.
+                     Noir #0B0D0C · Blanc #F4F4EF · Vert #B8FF3C
+                     Nouveaux : surligneur, hachure, crayon (#3D7A00 le jour), ink-soft.
+02_Logos             Symbole (inchangé), wordmark CAPSULE en Inter Black, lockups
+                     horizontal et vertical. Versions noir (fond clair), blanc (fond
+                     sombre) et monochromes. SVG vectorisés et PNG 2000 px.
+                     Icone-app : inchangée.
+03_Typographie       Inter 400 à 900 (lire) et Caveat 600 et 700 (annoter). Licence SIL OFL.
+                     Web-woff2 pour le web, Bureau-OTF-TTF pour Figma et les logiciels.
+04_Icones            16 icônes monochromes, trait 1,75 px, grille 24. SVG et PNG. Inchangées.
+05_Illustrations     18 dessins au trait (PNG transparent, fond clair). Un dessin par idée.
+06_Gestes-faits-main Cadre plein, cadre en pointillés, surligneur, soulignement, flèche,
+                     entourage, hachures (SVG), et capsule-trait.js avec rough.js.
+
+Règles clés
+- Le cockpit pour faire, la main pour comprendre.
+- 85 % noir et blanc, 15 % de vert au plus, surligneur compris. Un seul bouton vert par écran.
+- Le vert vif ne s'écrit jamais sur fond clair.
+- Caveat : une ou deux notes par écran, jamais sur un bouton, un champ ou une donnée.
+- Capitales pour les grands moments seulement.
+- Le logo se pose, il ne se dessine pas.

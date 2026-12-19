@@ -13,6 +13,7 @@ import { useUi } from '../../state/ui';
 import { basculerCase, Markdown } from '../../ui/Markdown';
 import { Gauge } from '../../ui/kit';
 import { QUESTIONS_FICHE } from './modales';
+import { Dessin } from '../../ui/main';
 
 /* ---------- Fiche projet ---------- */
 
@@ -241,7 +242,10 @@ export function JournalProjet({ projet, limite }: { projet: Projet; limite?: num
           ))}
         </ol>
       ) : (
-        <p className="muted small">Note ici chaque décision prise et chaque chose apprise. Dans trois mois, tu sauras pourquoi le projet est comme ça.</p>
+        <div className="cp-vide">
+          <Dessin nom="carrefour" hauteur={90} />
+          <p className="muted small">Tes décisions et ce que tu apprends.</p>
+        </div>
       )}
       {limite && entrees.length > limite && <p className="tiny muted">Les {limite} plus récentes, sur {entrees.length}.</p>}
     </section>
@@ -352,7 +356,7 @@ export function ListeFichiers({ projetId, tacheId = null, titre = true }: { proj
           aria-label="Joindre un lien"
         />
       </div>
-      {!liste.length && <p className="tiny muted">Glisse un fichier ici. Jusqu’à 2 Mo il est copié dans ta base chiffrée, au-delà Capsule garde son nom.</p>}
+      {!liste.length && <p className="tiny muted">Glisse un fichier ici.</p>}
     </div>
   );
 }
@@ -432,7 +436,7 @@ export function BudgetProjet({ projet, onModifier }: { projet: Projet; onModifie
           <option value="depense">Dépense</option>
           <option value="recette">Recette</option>
         </select>
-        <input className="input grow" style={{ minWidth: 180 }} value={libelle} onChange={(e) => setLibelle(e.target.value)} placeholder={sens === 'depense' ? 'Ex. : impression des flyers' : 'Ex. : subvention du BDE'} onKeyDown={(e) => e.key === 'Enter' && void ajouter()} />
+        <input className="input grow" style={{ minWidth: 180 }} value={libelle} onChange={(e) => setLibelle(e.target.value)} placeholder="Libellé" onKeyDown={(e) => e.key === 'Enter' && void ajouter()} />
         <input className="input num" style={{ width: 110 }} value={montant} onChange={(e) => setMontant(e.target.value)} placeholder="0,00 €" inputMode="decimal" aria-label="Montant" onKeyDown={(e) => e.key === 'Enter' && void ajouter()} />
         <input className="input" type="date" style={{ width: 160 }} value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date" />
         <button className="btn" onClick={() => void ajouter()} disabled={!libelle.trim() || !c}>

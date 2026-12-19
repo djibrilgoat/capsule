@@ -347,7 +347,7 @@ export function AjoutEcheance({ onClose, projetId }: { onClose: () => void; proj
       }
     >
       <Field label="Titre">
-        <input className="input" value={titre} onChange={(e) => setTitre(e.target.value)} placeholder="Ex. : Rendu du dossier marketing" />
+        <input className="input" value={titre} onChange={(e) => setTitre(e.target.value)} />
       </Field>
       <div className="form-grid">
         <Field label="Date">

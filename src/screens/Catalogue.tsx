@@ -8,6 +8,7 @@ import { fmtRelatif } from '../lib/dates';
 import { useNoyau } from '../state/noyau';
 import { useUi } from '../state/ui';
 import { PageHead } from '../ui/kit';
+import { Aide } from '../ui/Aide';
 import { ConnecterApp, useAppActions } from './apps/gestion';
 
 function categorieDepuisUrl(url: string): Categorie {
@@ -78,12 +79,10 @@ export function Catalogue() {
         </button>
       </form>
 
-      <h2 className="kicker" style={{ marginTop: 8 }}>
-        {INTEGRATIONS.relie.label} · iCal, Notion, GitHub, factures CSV
+      <h2 className="kicker titre-aide" style={{ marginTop: 8 }}>
+        {INTEGRATIONS.relie.label}
+        <Aide>{INTEGRATIONS.relie.detail} Toutes les autres apps s’ouvrent dans Capsule, sans que Capsule lise leurs données.</Aide>
       </h2>
-      <p className="small muted" style={{ marginTop: -8 }}>
-        {INTEGRATIONS.relie.detail} Toutes les autres apps s’ouvrent dans Capsule, sans que Capsule lise leurs données.
-      </p>
       <div className="grid-fill">
         {CONNECTEURS.map((c) => {
           const outilsC = OUTILS.filter((o) => o.connecteur === c.id);
@@ -172,12 +171,10 @@ export function Catalogue() {
         })}
       </div>
 
-      <h2 className="kicker" style={{ marginTop: 8 }}>
-        {INTEGRATIONS.ouvre.label} · par catégorie
+      <h2 className="kicker titre-aide" style={{ marginTop: 8 }}>
+        {INTEGRATIONS.ouvre.label}
+        <Aide>{INTEGRATIONS.ouvre.detail} La pastille « relié » signale celles qu’on peut aussi relier à un projet.</Aide>
       </h2>
-      <p className="small muted" style={{ marginTop: -8 }}>
-        {INTEGRATIONS.ouvre.detail} La pastille « relié » signale celles qu’on peut aussi relier à un projet.
-      </p>
       <div className="stack-sm">
         {(Object.keys(CATEGORIES) as Categorie[])
           .filter((cat) => cat !== 'web' && OUTILS.some((o) => o.categorie === cat && !o.url.startsWith('capsule://')))
@@ -221,7 +218,6 @@ export function Catalogue() {
             </div>
           ))}
       </div>
-      <p className="muted">Pas de logos tiers : chaque app prend une icône Capsule ou un monogramme, pour garder une seule direction artistique.</p>
       {connexion && <ConnecterApp app={connexion.app} connecteurId={connexion.connecteurId} onClose={() => setConnexion(null)} />}
     </div>
   );

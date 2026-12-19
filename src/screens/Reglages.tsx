@@ -1,4 +1,5 @@
 import { activerSons, sonsActifs } from '../lib/sons';
+import { TitreAide } from '../ui/Aide';
 import { useEffect, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { deleteAccount, getCurrentUser } from '../core/auth';
@@ -62,8 +63,7 @@ function RituelReglages() {
         </label>
       </section>
       <section className="card card-col">
-        <h2 className="titre-carte">Pour les tests</h2>
-        <p className="small muted">Calculé sur cet ordinateur, rien n’est envoyé.</p>
+        <TitreAide niveau="h2" className="titre-carte" titre="Pour les tests" aide={"Calculé sur cet ordinateur, rien n’est envoyé."} />
         <p>
           Projets repris après une pause de sept jours ou plus : <span className="strong num">{m.repris}</span> sur <span className="num">{m.avecPause}</span> qui ont eu une pause.
         </p>
@@ -142,7 +142,6 @@ function Profil() {
         <div className="inline">
           <span className="strong">Thème</span>
           <ThemeSwitch />
-          <span className="small muted">Nuit par défaut ; l’écran de connexion reste toujours sombre.</span>
         </div>
         <button
           className="btn"
@@ -176,7 +175,7 @@ function SonsInterface() {
         }}
       />
       <span>
-        Petits sons de l’interface <span className="small muted">· discrets : une notification, une étape franchie, de l’argent reçu.</span>
+        Petits sons de l’interface
       </span>
     </label>
   );
@@ -224,7 +223,6 @@ function Ambiance() {
         />
         <span className="num">{Math.round(volume * 100)} %</span>
       </label>
-      <span className="small muted">Une musique douce générée sur ton ordinateur, sans connexion.</span>
     </div>
   );
 }
@@ -235,23 +233,20 @@ function Outils() {
   return (
     <>
       <section className="card card-col">
-        <h2 className="kicker">Outils</h2>
-        <p className="small muted">Ils ne sont plus dans le dock, mais rien n’a bougé à l’intérieur. Tu les retrouves aussi dans le Menu, au centre du dock.</p>
+        <TitreAide niveau="h2" className="kicker" titre="Outils" aide={"Ils ne sont plus dans le dock, mais rien n’a bougé à l’intérieur. Tu les retrouves aussi dans le Menu, au centre du dock."} />
         <div className="menu-pills">
           {OUTILS_CAPSULE.map((o) => (
             <button key={o.vue} className="menu-pill" onClick={() => aller(o.vue)}>
               <Icon name={o.icone} size={18} />
               <span>
                 <span className="strong">{o.nom}</span>
-                <span className="tiny muted"> · {o.sens}</span>
               </span>
             </button>
           ))}
         </div>
       </section>
       <section className="card card-col">
-        <h2 className="kicker">Visite guidée</h2>
-        <p className="small muted">Une minute pour revoir où se trouve chaque chose.</p>
+        <TitreAide niveau="h2" className="kicker" titre="Visite guidée" aide={"Une minute pour revoir où se trouve chaque chose."} />
         <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => lancerVisite('ancien')}>
           <Icon name="lecture" size={16} />
           Refaire la visite
@@ -267,12 +262,7 @@ function Espaces() {
   const [type, setType] = useState<EspaceType>('perso');
   return (
     <section className="card card-col" style={{ gap: 0 }}>
-      <h2 className="kicker" style={{ marginBottom: 8 }}>
-        Filtre des projets
-      </h2>
-      <p className="small muted" style={{ marginBottom: 8 }}>
-        Tes anciens Espaces sont devenus ce filtre, en haut de Constellations : il trie tes projets (Études, Perso…). Aujourd’hui montre toujours tout.
-      </p>
+      <TitreAide niveau="h2" className="kicker" titre="Filtre des projets" aide={"Tes anciens Espaces sont devenus ce filtre, en haut de Constellations : il trie tes projets (Études, Perso…). Aujourd’hui montre toujours tout."} />
       {espaces.map((e, i) => (
         <div key={e.id} className="row">
           <input
@@ -344,12 +334,7 @@ function Apps() {
   };
   return (
     <section className="card card-col" style={{ gap: 0 }}>
-      <h2 className="kicker" style={{ marginBottom: 8 }}>
-        Apps
-      </h2>
-      <p className="small muted" style={{ marginBottom: 8 }}>
-        Tu gardes la main sur toutes tes apps, y compris celles installées par défaut. Supprimer une app dans Capsule n’efface rien chez elle.
-      </p>
+      <TitreAide niveau="h2" className="kicker" titre="Apps" aide={"Tu gardes la main sur toutes tes apps, y compris celles installées par défaut. Supprimer une app dans Capsule n’efface rien chez elle."} />
       {apps.map((a, i) => (
         <div key={a.id} className="row" style={{ flexWrap: 'wrap' }}>
           <span className="icon-btn" style={{ background: 'var(--sunken)' }}>
@@ -429,10 +414,7 @@ function ControleReglages() {
   };
   return (
     <section className="card card-col">
-      <h2 className="kicker">Contrôle · IA locale</h2>
-      <p className="small muted">
-        Contrôle tourne sur ton ordinateur : aucune donnée ne sort, aucun coût par utilisation. Les alertes sont calculées sans IA et restent actives dans tous les cas.
-      </p>
+      <TitreAide niveau="h2" className="kicker" titre="Contrôle · IA locale" aide={"Contrôle tourne sur ton ordinateur : aucune donnée ne sort, aucun coût par utilisation. Les alertes sont calculées sans IA et restent actives dans tous les cas."} />
       <div className="field">
         Moteur
         <div className="segmented" role="group" aria-label="Moteur" style={{ alignSelf: 'flex-start' }}>
@@ -558,11 +540,7 @@ function Sauvegarde() {
   };
   return (
     <section className="card card-col" data-visite="sauvegarde">
-      <h2 className="kicker">Sauvegarde automatique</h2>
-      <p className="small muted">
-        Chaque jour, à l’ouverture, Capsule range une copie chiffrée par ton mot de passe dans le dossier de ton choix, et garde les {r.garder} dernières. Sur un autre
-        ordinateur, « Charger une capture » la remet en place.
-      </p>
+      <TitreAide niveau="h2" className="kicker" titre="Sauvegarde automatique" aide={<>Chaque jour, à l’ouverture, Capsule range une copie chiffrée par ton mot de passe dans le dossier de ton choix, et garde les {r.garder} dernières. Sur un autre ordinateur, « Charger une capture » la remet en place.</>} />
       {!sauvegardeDispo ? (
         <p className="small muted">Disponible dans l’app de bureau. Ici, utilise « Exporter une capture » juste en dessous.</p>
       ) : (
@@ -612,10 +590,7 @@ function Donnees() {
   return (
     <>
       <section className="card card-col">
-        <h2 className="kicker">Données et confidentialité</h2>
-        <p className="small muted">
-          Ton Noyau est stocké sur cet ordinateur, chiffré par ton mot de passe {isTauri ? '(SQLCipher)' : '(AES-GCM, mode navigateur)'}. Les jetons des connecteurs sont dans le {isTauri ? 'trousseau du système' : 'coffre chiffré de la base'}.
-        </p>
+        <TitreAide niveau="h2" className="kicker" titre="Données et confidentialité" aide={<>Ton Noyau est stocké sur cet ordinateur, chiffré par ton mot de passe {isTauri ? '(SQLCipher)' : '(AES-GCM, mode navigateur)'}. Les jetons des connecteurs sont dans le {isTauri ? 'trousseau du système' : 'coffre chiffré de la base'}.</>} />
         <div className="inline">
           <button
             className="btn"
@@ -633,10 +608,7 @@ function Donnees() {
         </div>
       </section>
       <section className="card card-col">
-        <h2 className="kicker">Déménager · importer et exporter tes projets</h2>
-        <p className="small muted">
-          Importe une fois un export Notion (CSV et pages .md), Trello (JSON) ou un CSV : tâches, notes et personnes deviennent un projet. À l’inverse, tes tâches sortent en CSV et tes notes en Markdown, que l’import relit sans perte.
-        </p>
+        <TitreAide niveau="h2" className="kicker" titre="Déménager · importer et exporter tes projets" aide={"Importe une fois un export Notion (CSV et pages .md), Trello (JSON) ou un CSV : tâches, notes et personnes deviennent un projet. À l’inverse, tes tâches sortent en CSV et tes notes en Markdown, que l’import relit sans perte."} />
         <div className="inline">
           <button className="btn" onClick={() => setImporter(true)}>
             <Icon name="telecharger" size={16} />
@@ -653,11 +625,7 @@ function Donnees() {
       {importer && <ImporterProjet onClose={() => setImporter(false)} />}
       <Sauvegarde />
       <section className="card card-col">
-        <h2 className="kicker">Changer d’ordinateur</h2>
-        <p className="small muted">
-          Une capture, c’est toute ta Capsule dans un seul fichier chiffré par ton mot de passe. Sur l’autre ordinateur, installe Capsule, puis « Charger une capture » sur
-          l’écran de connexion. Les apps connectées (agenda, Notion, GitHub) seront à reconnecter, et les projets partagés à rejoindre de nouveau.
-        </p>
+        <TitreAide niveau="h2" className="kicker" titre="Changer d’ordinateur" aide={"Une capture, c’est toute ta Capsule dans un seul fichier chiffré par ton mot de passe. Sur l’autre ordinateur, installe Capsule, puis « Charger une capture » sur l’écran de connexion. Les apps connectées (agenda, Notion, GitHub) seront à reconnecter, et les projets partagés à rejoindre de nouveau."} />
         <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => setCapture(true)}>
           <Icon name="telecharger" size={16} />
           Exporter une capture
@@ -665,8 +633,7 @@ function Donnees() {
       </section>
       {capture && <ExporterCapture onClose={() => setCapture(false)} />}
       <section className="card card-col">
-        <h2 className="kicker">Exemple</h2>
-        <p className="small muted">Un étudiant porteur de projet, pour découvrir Capsule. Il se retire d’un clic, sans toucher à tes données.</p>
+        <TitreAide niveau="h2" className="kicker" titre="Exemple" aide={"Un étudiant porteur de projet, pour découvrir Capsule. Il se retire d’un clic, sans toucher à tes données."} />
         {exemple !== null && (
           <button
             className="btn"
@@ -683,8 +650,7 @@ function Donnees() {
         )}
       </section>
       <section className="card card-col" style={{ borderColor: 'var(--alerte)' }}>
-        <h2 className="kicker alerte-text">Supprimer mon compte</h2>
-        <p className="small muted">Efface la base locale, tes réglages et tous les jetons d’accès de cet ordinateur. Rien n’est touché dans tes outils d’origine.</p>
+        <TitreAide niveau="h2" className="kicker alerte-text" titre="Supprimer mon compte" aide={"Efface la base locale, tes réglages et tous les jetons d’accès de cet ordinateur. Rien n’est touché dans tes outils d’origine."} />
         <button className="btn btn-danger" style={{ alignSelf: 'flex-start' }} onClick={() => setSuppr(true)}>
           Supprimer mon compte
         </button>

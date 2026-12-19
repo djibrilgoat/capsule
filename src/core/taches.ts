@@ -1,11 +1,12 @@
 /** Tâches : ajouter, cocher, régler la durée, la priorité et la date, reporter, ordonner. */
-import type { CaseTache, Personne, Projet, StatutTache, Tache } from './models';
+import type { CaseTache, Personne, Projet, StatutTache, Tache, Tete } from './models';
 import { getReglage, insert, list, remove, setReglage, update } from './repo';
 import { comparerTaches, jourLocal, limiteDe, PLAN_DEFAUT, type ReglagesPlan } from './plan';
 import { nowIso } from '../lib/uuid';
 
 /** Les durées proposées en un clic ; toute autre durée peut être tapée. */
-export const DUREES = [15, 30, 60, 120] as const;
+/** Les durées proposées : les trois tailles S, M, L. Une autre durée se tape à la main. */
+export const DUREES = [15, 60, 180] as const;
 export const libelleDuree = (m: number) => (m < 60 ? `${m} min` : m % 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m / 60} h`);
 
 /** « 45 », « 45 min », « 1h30 », « 1 h 30 », « 2h », « 1,5 h » → minutes (5 min à 12 h). */
@@ -58,6 +59,19 @@ export async function cocher(t: Tache, fait = !t.fait): Promise<void> {
 }
 
 /** Les quatre colonnes fixes du Tableau. */
+/** Les trois tailles du guide : il y a toujours une version S. La taille se lit dans la durée. */
+export type Taille = 's' | 'm' | 'l';
+export const TAILLES: { id: Taille; label: string; minutes: number; duree: string }[] = [
+  { id: 's', label: 'S', minutes: 15, duree: '15 min' },
+  { id: 'm', label: 'M', minutes: 60, duree: '1 h' },
+  { id: 'l', label: 'L', minutes: 180, duree: '3 h' },
+];
+export const tailleDe = (minutes: number | null | undefined): Taille => (!minutes ? 'm' : minutes <= 30 ? 's' : minutes <= 90 ? 'm' : 'l');
+export const TETES: { id: Tete; label: string; detail: string }[] = [
+  { id: 'pleine', label: 'Tête pleine', detail: 'réfléchir, créer, décider' },
+  { id: 'vide', label: 'Tête vide', detail: 'envoyer, ranger, publier' },
+];
+
 export const STATUTS: { id: StatutTache; label: string }[] = [
   { id: 'a_faire', label: 'À faire' },
   { id: 'en_cours', label: 'En cours' },
@@ -97,7 +111,7 @@ export async function changerStatut(t: Tache, statut: StatutTache): Promise<void
   await update('taches', t.id, { statut, fait: fait ? 1 : 0, fait_le: fait ? nowIso() : null });
 }
 
-export async function modifierTache(t: Tache, p: Partial<Pick<Tache, 'titre' | 'responsable_id' | 'debut' | 'echeance' | 'description' | 'duree' | 'priorite'>>): Promise<void> {
+export async function modifierTache(t: Tache, p: Partial<Pick<Tache, 'titre' | 'responsable_id' | 'debut' | 'echeance' | 'description' | 'duree' | 'priorite' | 'tete'>>): Promise<void> {
   await update('taches', t.id, p);
 }
 
@@ -111,7 +125,17 @@ export interface ProchaineAction {
   personne: Personne | null;
   tache: Tache;
 }
-export function prochainesActions(taches: Tache[], projets: Projet[], personnes: Personne[], maintenant = new Date()): ProchaineAction[] {
+/**
+ * Ce que je propose selon mon énergie du moment. Tête vide : une tâche tête vide, sinon la plus petite.
+ * Tête pleine : une tâche tête pleine d'abord. Rien de dit : l'ordre habituel.
+ */
+function rangEnergie(t: Tache, energie: Tete | null): number {
+  if (!energie) return 0;
+  if (energie === 'vide') return t.tete === 'vide' ? 0 : t.tete === 'pleine' ? 2 + (tailleDe(t.duree) === 's' ? 0 : 1) : tailleDe(t.duree) === 's' ? 1 : 2;
+  return t.tete === 'pleine' ? 0 : t.tete === 'vide' ? 2 : 1;
+}
+
+export function prochainesActions(taches: Tache[], projets: Projet[], personnes: Personne[], maintenant = new Date(), energie: Tete | null = null): ProchaineAction[] {
   const aujourdhui = jourLocal(maintenant);
   const actifs = new Set(projets.filter((p) => p.statut === 'actif').map((p) => p.id));
   const ouvertes = taches.filter((t) => {
@@ -128,6 +152,10 @@ export function prochainesActions(taches: Tache[], projets: Projet[], personnes:
     const personne = k ? personnes.find((p) => p.id === k) ?? null : null;
     if (k && !personne) continue;
     liste.sort((a, b) => {
+      // L'énergie ne compte que pour moi : je ne choisis pas à la place des autres.
+      const ra = k ? 0 : rangEnergie(a, energie);
+      const rb = k ? 0 : rangEnergie(b, energie);
+      if (ra !== rb) return ra - rb;
       const ea = statutDe(a) === 'en_cours' ? 0 : 1;
       const eb = statutDe(b) === 'en_cours' ? 0 : 1;
       if (ea !== eb) return ea - eb;
@@ -141,6 +169,10 @@ export function prochainesActions(taches: Tache[], projets: Projet[], personnes:
 
 export async function changerDuree(t: Tache, minutes: number): Promise<void> {
   if (minutes > 0 && minutes !== t.duree) await update('taches', t.id, { duree: minutes });
+}
+
+export async function changerTete(t: Tache, tete: Tete | null): Promise<void> {
+  if (tete !== (t.tete ?? null)) await update('taches', t.id, { tete });
 }
 
 export async function changerPriorite(t: Tache, priorite: number): Promise<void> {

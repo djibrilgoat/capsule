@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { Icon } from '../brand/icons';
 import { Symbole } from '../brand/Logo';
 import { BarreFenetre } from '../ui/kit';
+import { Aide } from '../ui/Aide';
 import { AuthError, dernierEmail, listProfils, signIn, signUp } from '../core/auth';
 import { chargerCapture, lireCapture } from '../core/capture';
 import { PROFILS } from '../core/catalogue';
@@ -158,7 +159,7 @@ export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignu
       <Coins />
       <form className={`auth-pill${ouvert ? ' ouvert' : ''}`} onSubmit={submit} aria-label="Connexion">
         <Symbole size={88} ink="#F4F4EF" className={ouvert ? '' : 'respire'} ouvert={ouvert} />
-        <h1 className="display" style={{ fontSize: 44, marginTop: 12, letterSpacing: '0.02em' }}>
+        <h1 className="display display-caps" style={{ fontSize: 44, marginTop: 12, letterSpacing: '0.04em' }} aria-label="Capsule">
           CAPSULE
         </h1>
         <p className="muted" style={{ marginBottom: 10 }}>
@@ -276,31 +277,31 @@ export function Signup({
           </label>
         </div>
         <label className="field">
-          Mot de passe
+          <span className="field-label">
+            Mot de passe
+            <Aide label="En savoir plus sur le mot de passe">Il chiffre tes données. Personne d’autre ne peut les lire.</Aide>
+          </span>
           <input
             className="input"
             type="password"
             autoComplete="new-password"
+            aria-label="Mot de passe"
             placeholder="8 caractères minimum"
             minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
-          <span className="field-hint">Il chiffre tes données. Personne d’autre ne peut les lire.</span>
         </label>
         <fieldset style={{ border: 0, margin: '6px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <legend className="kicker" style={{ padding: 0, marginBottom: 10 }}>
-            En plus de ton projet (facultatif)
+            En plus de ton projet
           </legend>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 10 }}>
             {PROFILS.filter((p) => p.id !== 'etudiant').map((p) => (
               <label key={p.id} className="choix">
                 <input type="checkbox" checked={profils.includes(p.id)} onChange={() => toggle(p.id)} />
-                <span>
-                  <span className="choix-label">{p.label}</span>
-                  <span className="tiny muted">{p.desc}</span>
-                </span>
+                <span className="choix-label">{p.label}</span>
               </label>
             ))}
           </div>

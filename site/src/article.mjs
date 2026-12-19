@@ -13,7 +13,7 @@ export const externe = (href, texte) => `<a href="${href}" rel="noopener">${text
 
 /**
  * @param {object} p
- * @param {string} p.titre       titre affiché (Anton, capitales)
+ * @param {string} p.titre       titre affiché (Inter 900)
  * @param {string} [p.chapo]     phrase d'introduction
  * @param {Array<[string, string]>} [p.sections]  [titre h2, HTML]
  * @param {string} [p.maj]       mention de mise à jour

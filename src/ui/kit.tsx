@@ -1,5 +1,6 @@
 import { jouer } from '../lib/sons';
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Aide } from './Aide';
+import { cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Icon } from '../brand/icons';
 import { initiales } from '../lib/format';
 import type { App } from '../core/models';
@@ -15,9 +16,12 @@ export function Modal({
   children,
   actions,
   wide,
+  aide,
 }: {
   titre: string;
   kicker?: string;
+  /** L’explication, cachée derrière un point d’interrogation à côté du titre. */
+  aide?: ReactNode;
   onClose: () => void;
   children: ReactNode;
   actions?: ReactNode;
@@ -64,8 +68,9 @@ export function Modal({
         <div className="modal-head">
           <div>
             {kicker && <p className="kicker">{kicker}</p>}
-            <h2 id={id} className="display display-md" style={{ marginTop: kicker ? 6 : 0 }}>
+            <h2 id={id} className="display display-md titre-aide" style={{ marginTop: kicker ? 6 : 0 }}>
               {titre}
+              {aide && <Aide>{aide}</Aide>}
             </h2>
           </div>
           <button className="icon-btn sm" data-close aria-label="Fermer" onClick={onClose}>
@@ -274,13 +279,14 @@ export function AppGlyph({ app, size = 22 }: { app: Pick<App, 'icone' | 'nom'>; 
 }
 
 /* ——— En-tête de vue ——— */
-export function PageHead({ kicker, titre, children }: { kicker: string; titre: string; children?: ReactNode }) {
+export function PageHead({ kicker, titre, children, aide }: { kicker: string; titre: string; children?: ReactNode; aide?: ReactNode }) {
   return (
     <div className="page-head">
       <div style={{ minWidth: 0, flex: '1 1 420px' }}>
         <p className="kicker">{kicker}</p>
-        <h1 className="display display-xl" style={{ marginTop: 6 }}>
+        <h1 className="display display-xl titre-aide" style={{ marginTop: 6 }}>
           {titre}
+          {aide && <Aide>{aide}</Aide>}
         </h1>
       </div>
       {children}
@@ -288,15 +294,26 @@ export function PageHead({ kicker, titre, children }: { kicker: string; titre: s
   );
 }
 
-export function Field({ label, children, hint, error }: { label: string; children: ReactNode; hint?: string; error?: string | null }) {
+export function Field({ label, children, hint, error }: { label: string; children: ReactNode; hint?: ReactNode; error?: string | null }) {
   useEffect(() => {
     if (error) jouer('erreur');
   }, [error]);
+  // Avec un « ? » dans l'étiquette, le nom du champ se brouille : on le redonne au champ lui-même.
+  const champ =
+    hint && isValidElement<{ 'aria-label'?: string }>(children) && typeof children.type === 'string' && ['input', 'select', 'textarea'].includes(children.type) && !children.props['aria-label']
+      ? cloneElement(children, { 'aria-label': label })
+      : children;
   return (
     <label className="field">
-      {label}
-      {children}
-      {hint && <span className="field-hint">{hint}</span>}
+      {hint ? (
+        <span className="field-label">
+          {label}
+          <Aide label={`En savoir plus sur « ${label} »`}>{hint}</Aide>
+        </span>
+      ) : (
+        label
+      )}
+      {champ}
       {error && <span className="field-error">{error}</span>}
     </label>
   );

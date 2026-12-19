@@ -57,7 +57,7 @@ ${courbes}${tuiles}
 <path class="flux" d="M560 240 H 640" stroke="#B8FF3C" stroke-width="2"/>
 <g transform="translate(650 92)">
 <rect width="320" height="296" rx="20" fill="#151816" stroke="#262A27"/>
-<text x="22" y="40" fill="#F4F4EF" font-family="Anton, Impact, sans-serif" font-size="22">${q.semaine}</text>
+<text x="22" y="40" fill="#F4F4EF" font-family="Inter, Arial, sans-serif" font-weight="900" font-size="22">${q.semaine}</text>
 <g font-family="Inter, Arial, sans-serif" font-size="13">
 <rect x="22" y="62" width="276" height="46" rx="12" fill="#0B0D0C" stroke="#262A27"/><circle cx="42" cy="85" r="4" fill="#9BA19D"/><text x="56" y="89" fill="#F4F4EF">${q.lignes[0]}</text>
 <rect x="22" y="118" width="276" height="46" rx="12" fill="#1C2A10" stroke="#B8FF3C" stroke-opacity=".5"/><circle cx="42" cy="141" r="4" fill="#B8FF3C"/><text x="56" y="145" fill="#F4F4EF">${q.lignes[1]}</text>

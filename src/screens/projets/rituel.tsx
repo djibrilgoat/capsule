@@ -3,13 +3,15 @@ import { useEffect, useState } from 'react';
 import { Icon } from '../../brand/icons';
 import type { Projet, TypeJournal } from '../../core/models';
 import { genererPoint, imprimer, noterPoint, pointEnHtml, telechargerHtml, type SectionPoint } from '../../core/pointEtape';
-import { enregistrerBilan, enPause, lireBilansPasses, mettreEnPause, noterReprise, passerBilan, projetsSansBilan, reveiller, type VueReprise } from '../../core/rituel';
+import { enregistrerBilan, enPause, lireBilansPasses, mettreEnPause, nettoyerNote, noteARelire, noterReprise, passerBilan, projetsSansBilan, reveiller, type VueReprise } from '../../core/rituel';
 import { ajouterTache, changerStatut } from '../../core/taches';
 import { creerNote } from '../../core/memoire';
 import { addDays, dayKey, fmtJourLong, fmtRelatif, startOfDay, startOfWeek } from '../../lib/dates';
 import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
 import { Field, Modal } from '../../ui/kit';
+import { useOverlay } from '../../state/ui';
+import { Dessin, EncadreARemplir, PageOuverture } from '../../ui/main';
 
 const jourCourt = (k: string) => new Date(`${k.slice(0, 10)}T12:00:00`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
 
@@ -17,14 +19,38 @@ const jourCourt = (k: string) => new Date(`${k.slice(0, 10)}T12:00:00`).toLocale
 
 export function RepriseProjet({ projet, vue, debut, onClose }: { projet: Projet; vue: VueReprise; debut: number; onClose: () => void }) {
   const { recharger } = useNoyau();
-  const [etape, setEtape] = useState('');
+  const note = vue.reveil ? noteARelire(projet) : null;
+  const [etape, setEtape] = useState(note?.action ?? '');
+  const [entree, setEntree] = useState(true);
   const fermer = async () => {
-    if (etape.trim()) await ajouterTache(etape, projet.id, { priorite: 3 });
-    if (vue.prochaine && vue.prochaine.statut === 'a_faire') await changerStatut(vue.prochaine, 'en_cours');
+    if (note?.action) {
+      // La première action de la note passe devant : une tâche S, commencée tout de suite.
+      if (etape.trim()) await ajouterTache(etape, projet.id, { priorite: 3, duree: 15, statut: 'en_cours' });
+    } else {
+      if (etape.trim()) await ajouterTache(etape, projet.id, { priorite: 3 });
+      if (vue.prochaine && vue.prochaine.statut === 'a_faire') await changerStatut(vue.prochaine, 'en_cours');
+    }
     await noterReprise({ projet_id: projet.id, date: new Date().toISOString(), pause: vue.jours, secondes: Math.round((Date.now() - debut) / 1000) });
     await recharger();
     onClose();
   };
+  if (entree)
+    return (
+      <OuvertureRituel label={`On reprend ${projet.nom}`} onClose={onClose}>
+        <PageOuverture
+          numero={String(vue.jours).padStart(2, '0')}
+          titre="On reprend"
+          sousTitre={`${projet.nom}. ${vue.reveil ? 'Ta pause se termine aujourd’hui.' : `Tu reviens après ${vue.jours} jours.`}${note ? ' Commence par relire ta note de sortie.' : ''}`}
+          voyant="Reprise"
+          note="dix minutes suffisent"
+          action={
+            <button className="btn btn-primary" autoFocus onClick={() => setEntree(false)}>
+              {note ? 'Relire ma note' : 'Voir ce qui a changé'}
+            </button>
+          }
+        />
+      </OuvertureRituel>
+    );
   return (
     <Modal
       titre={`On reprend ${projet.nom}`}
@@ -43,6 +69,28 @@ export function RepriseProjet({ projet, vue, debut, onClose }: { projet: Projet;
       }
     >
       <div className="reprise">
+        {note && (
+          <section className="note-sortie-relue">
+            <h3 className="titre-carte">Ta note de sortie</h3>
+            <dl>
+              {(
+                [
+                  ['Où tu en étais', note.ou],
+                  ['Décidé', note.decide],
+                  ['Ce qui bloquait', note.bloque],
+                  ['Prévenu', note.previent],
+                ] as const
+              )
+                .filter(([, v]) => v)
+                .map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="tiny muted">{k}</dt>
+                    <dd>{v}</dd>
+                  </div>
+                ))}
+            </dl>
+          </section>
+        )}
         <section>
           <h3 className="titre-carte">Ce qui a changé</h3>
           {vue.changements.length ? (
@@ -88,16 +136,38 @@ export function RepriseProjet({ projet, vue, debut, onClose }: { projet: Projet;
         )}
         <section className="reprise-suite">
           <h3 className="titre-carte">Prochaine action</h3>
-          {vue.prochaine ? (
+          {vue.prochaine && !note?.action ? (
             <p className="strong">{vue.prochaine.titre}</p>
           ) : (
-            <Field label={vue.prochaineEtape ? `Prévu : ${vue.prochaineEtape}. Et maintenant ?` : 'Quelle est la prochaine étape ?'}>
+            <Field label={note?.action ? 'Ta première action, notée avant la pause' : vue.prochaineEtape ? `Prévu : ${vue.prochaineEtape}. Et maintenant ?` : 'Quelle est la prochaine étape ?'}>
               <input className="input" value={etape} onChange={(e) => setEtape(e.target.value)} placeholder="Une petite chose, faisable aujourd’hui" />
             </Field>
           )}
         </section>
       </div>
     </Modal>
+  );
+}
+
+/** La page d’ouverture d’un rituel, posée sur le voile. Échap ou un clic à côté la ferme. */
+function OuvertureRituel({ label, onClose, children }: { label: string; onClose: () => void; children: React.ReactNode }) {
+  useOverlay(true);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.stopPropagation();
+        onClose();
+      }
+    };
+    document.addEventListener('keydown', k, true);
+    return () => document.removeEventListener('keydown', k, true);
+  }, [onClose]);
+  return (
+    <div className="overlay" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <div className="ouverture-rituel" role="dialog" aria-modal="true" aria-label={label}>
+        {children}
+      </div>
+    </div>
   );
 }
 
@@ -114,13 +184,15 @@ export function PauseProjet({ projet, onClose }: { projet: Projet; onClose: () =
     .sort()
     .pop();
   const [jusquau, setJusquau] = useState(apresPartiels ?? dayKey(addDays(now, 14)));
+  const [note, setNote] = useState({ ou: '', decide: '', bloque: '', action: '', previent: '' });
+  const champ = (k: keyof typeof note) => ({ value: note[k], onChange: (e: React.ChangeEvent<HTMLInputElement>) => setNote((n) => ({ ...n, [k]: e.target.value })) });
   const choix = [
     { label: 'Une semaine', k: dayKey(addDays(now, 7)) },
     { label: 'Deux semaines', k: dayKey(addDays(now, 14)) },
     ...(apresPartiels ? [{ label: 'Après les partiels', k: apresPartiels }] : []),
   ];
   async function valider() {
-    await mettreEnPause(projet, jusquau);
+    await mettreEnPause(projet, jusquau, new Date(), nettoyerNote(note));
     await recharger();
     onClose();
     toast({ message: `${projet.nom} est en pause jusqu’au ${jourCourt(jusquau)}. Aucune alerte d’ici là.` });
@@ -139,8 +211,9 @@ export function PauseProjet({ projet, onClose }: { projet: Projet; onClose: () =
           </button>
         </>
       }
+      aide="Les alertes du projet se taisent. Le jour venu, Capsule te montre ce qui a changé pour reprendre vite."
     >
-      <p className="muted">Les alertes du projet se taisent. Le jour venu, Capsule te montre ce qui a changé pour reprendre vite.</p>
+      <Dessin nom="hibernation" hauteur={90} />
       <div className="pills" role="radiogroup" aria-label="Durée de la pause" style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
         {choix.map((c) => (
           <button key={c.label} type="button" role="radio" className="pill sm" aria-checked={jusquau === c.k} aria-pressed={jusquau === c.k} onClick={() => setJusquau(c.k)}>
@@ -151,6 +224,23 @@ export function PauseProjet({ projet, onClose }: { projet: Projet; onClose: () =
       <Field label="Jusqu’au">
         <input className="input" type="date" value={jusquau} min={dayKey(addDays(now, 1))} onChange={(e) => setJusquau(e.target.value)} />
       </Field>
+      <EncadreARemplir titre="Note de sortie · 10 minutes">
+        <Field label="Où j’en suis, en une phrase">
+          <input className="input" {...champ('ou')} />
+        </Field>
+        <Field label="Ce qu’on a décidé, et pourquoi">
+          <input className="input" {...champ('decide')} />
+        </Field>
+        <Field label="Ce qui bloque">
+          <input className="input" {...champ('bloque')} />
+        </Field>
+        <Field label="Ma première action au retour" hint="Une tâche de taille S : un quart d’heure. Elle t’attendra le jour du réveil.">
+          <input className="input" {...champ('action')} />
+        </Field>
+        <Field label="Prévenu" hint="Ton témoin ou ton équipe. Une pause annoncée ne ressemble pas à un abandon.">
+          <input className="input" {...champ('previent')} />
+        </Field>
+      </EncadreARemplir>
     </Modal>
   );
 }
@@ -215,7 +305,7 @@ export function BilanLundi({ projet, onClose, onFini, suivants = 0 }: { projet: 
       }
     >
       {ecran === 0 && (
-        <textarea className="input" rows={4} style={{ height: "auto", resize: "vertical", borderRadius: "var(--radius-md)", paddingTop: 10 }} value={fait} onChange={(e) => setFait(e.target.value)} placeholder="Ex. : on a fait tester le prototype à trois personnes" autoFocus />
+        <textarea className="input" rows={4} style={{ height: "auto", resize: "vertical", borderRadius: "var(--radius-md)", paddingTop: 10 }} value={fait} onChange={(e) => setFait(e.target.value)} aria-label={QUESTIONS[0]} autoFocus />
       )}
       {ecran === 1 && (
         <>
@@ -226,7 +316,7 @@ export function BilanLundi({ projet, onClose, onFini, suivants = 0 }: { projet: 
               </button>
             ))}
           </div>
-          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder={genre === 'decision' ? 'On lance d’abord sur un seul campus' : 'Les étudiants ouvrent l’app surtout le soir'} />
+          <input className="input" value={note} onChange={(e) => setNote(e.target.value)} aria-label={genre === 'decision' ? 'La décision' : 'Ce que tu as appris'} />
         </>
       )}
       {ecran === 2 && (

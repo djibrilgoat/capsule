@@ -109,7 +109,7 @@ export function page({ langue, cle, titre, description, corps, fichiers, scripts
     `<meta name="color-scheme" content="dark">`,
     `<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">`,
     `<link rel="apple-touch-icon" href="/apple-touch-icon.png">`,
-    `<link rel="preload" href="${fichiers.anton}" as="font" type="font/woff2" crossorigin>`,
+    `<link rel="preload" href="${fichiers.titre}" as="font" type="font/woff2" crossorigin>`,
     `<link rel="stylesheet" href="${fichiers.css}">`,
     // Scripts sur toutes les pages : détection du système, animations d'apparition, formulaire.
     `<script src="${fichiers.os}"></script>\n<script src="${fichiers.js}" defer></script>`,

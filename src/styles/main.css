@@ -1,0 +1,182 @@
+/* CAPSULE v2.0 · gestes faits main.
+   Le cockpit pour faire, la main pour comprendre : ces classes ne servent que dans la visite guidée,
+   les états vides, l’accueil et les écrans de rituel. Jamais sur un bouton, un champ ou une donnée.
+   Porté de 07_Composants/capsule-v2.css, avec les noms de variables de l’app. */
+
+/* Surligneur : une phrase par section au plus. */
+.cp-hl {
+  background: linear-gradient(100deg, transparent 0.6%, var(--surligneur) 2.5%, var(--surligneur) 96%, transparent 99.5%);
+  color: var(--on-vert);
+  padding: 0 0.25em;
+  margin: 0 -0.1em;
+  border-radius: 0.35em 0.15em 0.4em 0.2em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.cp-ul {
+  background: linear-gradient(transparent 62%, var(--surligneur) 62%, var(--surligneur) 92%, transparent 92%);
+  color: inherit;
+}
+.cp-hl.cp-pose,
+.cp-ul.cp-pose {
+  background-repeat: no-repeat;
+  background-size: 0% 100%;
+  animation: cp-surligne var(--surligne) forwards 200ms;
+}
+@keyframes cp-surligne {
+  to { background-size: 100% 100%; }
+}
+
+/* Note écrite à la main : courte, utile, compréhensible sans elle. */
+.cp-note {
+  font-family: var(--font-hand);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 1.1;
+  color: var(--crayon);
+  transform: rotate(var(--penche-note));
+  transform-origin: left;
+  display: inline-block;
+}
+.cp-note-lg { font-size: 28px; }
+
+/* Cadres tracés au crayon. Jamais autour d’une carte de données. */
+.cp-frame,
+.cp-frame-dash {
+  position: relative;
+  padding: var(--space-6);
+}
+.cp-frame { background: var(--raised); }
+.cp-frame > svg.cp-line,
+.cp-frame-dash > svg.cp-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.cp-frame > svg.cp-line { color: var(--ink); }
+.cp-frame-dash > svg.cp-line { color: var(--crayon); }
+.cp-line.cp-trace path {
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+  animation: cp-trace var(--trace) forwards;
+}
+@keyframes cp-trace {
+  to { stroke-dashoffset: 0; }
+}
+.cp-frame-title {
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.cp-tag {
+  display: inline-block;
+  background: var(--noir);
+  color: var(--vert);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  margin-bottom: 10px;
+}
+.cp-habit h3 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+}
+.cp-habit .label { display: block; margin: 12px 0 2px; }
+.cp-habit p { margin: 0; }
+
+/* Page d’ouverture d’un rituel : toujours sur la scène sombre. */
+.cp-opener {
+  background: var(--stage);
+  color: var(--on-stage);
+  padding: 44px 44px 32px;
+  display: flex;
+  flex-direction: column;
+  min-height: 380px;
+  box-sizing: border-box;
+  border-radius: var(--radius-card);
+}
+.cp-opener .num {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 120px;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  color: var(--vert);
+  margin: 0 0 24px -4px;
+}
+.cp-opener .titre {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 44px;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  margin: 0 0 14px;
+  color: var(--on-stage);
+}
+.cp-opener .sous { font-size: 17px; line-height: 1.45; color: #c9cdc9; max-width: 460px; margin: 0; }
+.cp-opener .pied {
+  margin-top: auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px;
+  padding-top: 28px;
+}
+.cp-voyant {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 1.5px solid var(--vert);
+  color: var(--vert);
+  border-radius: var(--radius-pill);
+  padding: 5px 14px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.cp-voyant::before { content: ''; width: 9px; height: 9px; border-radius: 99px; background: var(--vert); }
+.cp-opener .cp-note { color: var(--vert); font-size: 24px; transform: rotate(-3deg); }
+
+.ouverture-rituel { width: min(680px, 100%); }
+
+/* Dessins au trait : faits pour un fond clair, posés sur une pastille claire la nuit. */
+.cp-dessin { display: block; height: auto; max-width: 100%; }
+[data-theme='nuit'] .cp-dessin {
+  background: var(--blanc);
+  border-radius: var(--radius-card);
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+/* État vide : un dessin, une phrase, une note au plus, le bouton existant. */
+.cp-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  padding: 24px 16px;
+}
+.cp-vide .cp-dessin { max-height: 120px; width: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cp-hl.cp-pose,
+  .cp-ul.cp-pose { animation: none; background-size: 100% 100%; }
+  .cp-line.cp-trace path { animation: none; stroke-dashoffset: 0; stroke-dasharray: none; }
+}

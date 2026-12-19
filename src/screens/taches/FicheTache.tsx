@@ -1,12 +1,13 @@
 /** Le détail d'une tâche : statut, responsable, dates, description, cases à cocher et fichiers. */
 import { useState } from 'react';
 import { Icon } from '../../brand/icons';
-import type { CaseTache, Personne, StatutTache, Tache } from '../../core/models';
-import { changerCases, changerStatut, modifierTache, PRIORITES, STATUTS, statutDe, supprimerTache } from '../../core/taches';
+import type { CaseTache, Personne, StatutTache, Tache, Tete } from '../../core/models';
+import { changerCases, changerStatut, libelleDuree, modifierTache, PRIORITES, STATUTS, statutDe, supprimerTache, tailleDe, TAILLES, TETES } from '../../core/taches';
 import { restore } from '../../core/repo';
 import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
 import { Field, Modal } from '../../ui/kit';
+import { Aide } from '../../ui/Aide';
 import { ListeFichiers } from '../projets/memoire';
 
 /** L'Équipage d'un projet : les personnes qui y sont reliées. */
@@ -36,6 +37,8 @@ export function FicheTache({ tache, onClose }: { tache: Tache; onClose: () => vo
   const [echeance, setEcheance] = useState(tache.echeance ?? '');
   const [description, setDescription] = useState(tache.description ?? '');
   const [priorite, setPriorite] = useState(tache.priorite ?? 2);
+  const [duree, setDuree] = useState(tache.duree || 60);
+  const [tete, setTete] = useState<Tete | null>(tache.tete ?? null);
   const [cases, setCases] = useState<CaseTache[]>(tache.cases ?? []);
   const [nouvelle, setNouvelle] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
@@ -51,6 +54,8 @@ export function FicheTache({ tache, onClose }: { tache: Tache; onClose: () => vo
       echeance: echeance || null,
       description: description.trim() || null,
       priorite,
+      duree,
+      tete,
     });
     const restantes = nouvelle.trim() ? [...cases, { texte: nouvelle.trim(), fait: false }] : cases;
     await changerCases(tache, restantes);
@@ -132,8 +137,36 @@ export function FicheTache({ tache, onClose }: { tache: Tache; onClose: () => vo
           </select>
         </Field>
       </div>
+      <div className="form-grid">
+        <div className="field">
+          <span className="field-label">
+            Taille
+            <Aide label="En savoir plus sur « Taille »">S · 15 min, M · 1 h, L · 3 h. Une tâche trop grande n’est jamais commencée : il y a toujours une version S.</Aide>
+          </span>
+          <div className="choix-ligne" role="radiogroup" aria-label="Taille">
+            {TAILLES.map((x) => (
+              <button key={x.id} type="button" role="radio" aria-checked={tailleDe(duree) === x.id} className={`chip${tailleDe(duree) === x.id ? ' actif' : ''}`} onClick={() => setDuree(x.minutes)}>
+                {x.label} · {tailleDe(duree) === x.id ? libelleDuree(duree) : x.duree}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="field">
+          <span className="field-label">
+            Énergie
+            <Aide label="En savoir plus sur « Énergie »">Tête pleine : réfléchir, créer, décider. Tête vide : envoyer, ranger, publier. Le soir où tu es vidé, une tâche tête vide fait quand même avancer le projet.</Aide>
+          </span>
+          <div className="choix-ligne" role="radiogroup" aria-label="Énergie">
+            {TETES.map((x) => (
+              <button key={x.id} type="button" role="radio" aria-checked={tete === x.id} className={`chip${tete === x.id ? ' actif' : ''}`} onClick={() => setTete(tete === x.id ? null : x.id)}>
+                {x.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
       <Field label="Description" hint="Courte : ce qu’il faut savoir pour s’y mettre.">
-        <textarea className="textarea" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ex. : la maquette est dans les fichiers du projet" />
+        <textarea className="textarea" rows={3} value={description} onChange={(e) => setDescription(e.target.value)} />
       </Field>
       <fieldset className="cases-tache">
         <legend className="kicker">

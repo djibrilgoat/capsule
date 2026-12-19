@@ -1,8 +1,10 @@
 /** Une prochaine action par personne, mise en avant dans Aujourd'hui. */
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '../../brand/icons';
-import type { Tache } from '../../core/models';
-import { changerStatut, cocher, prochainesActions, statutDe } from '../../core/taches';
+import type { Tache, Tete } from '../../core/models';
+import { getReglage, setReglage } from '../../core/repo';
+import { changerStatut, cocher, libelleDuree, prochainesActions, statutDe, tailleDe, TAILLES, TETES } from '../../core/taches';
+import { dayKey } from '../../lib/dates';
 import { jouer } from '../../lib/sons';
 import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
@@ -12,7 +14,17 @@ export function ProchainesActions() {
   const { taches, projets, personnes, recharger } = useNoyau();
   const { aller } = useUi();
   const [ouverte, setOuverte] = useState<Tache | null>(null);
-  const actions = useMemo(() => prochainesActions(taches, projets, personnes), [taches, projets, personnes]);
+  // Mon énergie du jour : elle choisit la tâche proposée. Elle s'oublie le lendemain.
+  const [energie, setEnergie] = useState<Tete | null>(null);
+  useEffect(() => {
+    void getReglage<{ jour: string; tete: Tete } | null>('energie_du_jour', null).then((e) => setEnergie(e && e.jour === dayKey(new Date()) ? e.tete : null));
+  }, []);
+  const choisirEnergie = (t: Tete) => {
+    const suivante = energie === t ? null : t;
+    setEnergie(suivante);
+    void setReglage('energie_du_jour', suivante ? { jour: dayKey(new Date()), tete: suivante } : null);
+  };
+  const actions = useMemo(() => prochainesActions(taches, projets, personnes, new Date(), energie), [taches, projets, personnes, energie]);
   if (!actions.length) return null;
   const moi = actions.find((a) => !a.personne);
   const autres = actions.filter((a) => a.personne);
@@ -23,6 +35,13 @@ export function ProchainesActions() {
         <h2 id="t-prochaines" className="kicker">
           {actions.length > 1 ? 'Prochaines actions' : 'Prochaine action'}
         </h2>
+        <div className="segmented" role="group" aria-label="Ton énergie maintenant">
+          {TETES.map((x) => (
+            <button key={x.id} aria-pressed={energie === x.id} title={x.detail} onClick={() => choisirEnergie(x.id)}>
+              {x.label}
+            </button>
+          ))}
+        </div>
       </div>
       {moi && (
         <div className="prochaine-moi">
@@ -38,6 +57,7 @@ export function ProchainesActions() {
             <span className="strong">{moi.tache.titre}</span>
             <span className="tiny muted">
               {projets.find((p) => p.id === moi.tache.projet_id)?.nom ?? 'Sans projet'}
+              {` · ${TAILLES.find((x) => x.id === tailleDe(moi.tache.duree))!.label} · ${libelleDuree(moi.tache.duree || 60)}`}
               {statutDe(moi.tache) === 'en_cours' ? ' · en cours' : ''}
             </span>
           </button>

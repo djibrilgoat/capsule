@@ -24,6 +24,7 @@ import { BadgePartage, PartagerConstellation, RejoindreConstellation } from './p
 import { grilleDuLien } from '../core/grille';
 import { useOuvrirGrille } from './grille/ouvrir';
 import { BandeauPause, BilanLundi, Frise, PauseProjet, PointEtape, RepriseProjet } from './projets/rituel';
+import { Dessin, NoteMain } from '../ui/main';
 import { calculerReprise, doitAfficherReprise, enPause, lireRituel, lireVisites, noterVisite, type VueReprise } from '../core/rituel';
 
 /** Projets dont la Reprise a déjà été vérifiée pendant cette session. */
@@ -158,11 +159,12 @@ export function Constellation() {
     return (
       <div className="page stack">
         <PageHead kicker="Tes projets" titre="Constellations" />
-        <div className="empty">
+        <div className="empty cp-vide">
+          <Dessin nom="route" />
           <p className="strong" style={{ color: 'var(--ink)' }}>
             Aucun projet pour l’instant.
           </p>
-          <p>Un projet relie tout ce qui le concerne : réunions, pages de notes, dépôts, fichiers, factures.</p>
+          <NoteMain>tout part d’ici</NoteMain>
           <div className="inline" style={{ justifyContent: 'center' }}>
             <button className="btn btn-primary" onClick={() => setModale('nouveau')}>
               Créer un projet
@@ -593,9 +595,11 @@ export function Constellation() {
               );
             })}
           </div>
-          <p className="small muted" style={{ textAlign: 'center' }}>
-            {items.length ? 'Chaque astre est un élément relié au projet. Clique pour l’ouvrir dans Capsule.' : 'Relie une page, un dépôt, un dossier ou un site pour faire naître la constellation.'}
-          </p>
+          {!items.length && (
+            <p className="small muted" style={{ textAlign: 'center' }}>
+              Relie une page, un dépôt ou un dossier.
+            </p>
+          )}
         </section>
 
         <div className="colonne-pliable">
@@ -730,7 +734,6 @@ export function Constellation() {
           }
         >
           <p style={{ fontSize: 18, fontWeight: 600 }}>{projet.passages?.[String(passage)]}</p>
-          <p className="small muted">Une question pour t’aider à ne pas avancer trop vite. Tu restes libre de passer.</p>
         </Modal>
       )}
 

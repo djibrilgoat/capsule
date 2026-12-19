@@ -1,0 +1,18 @@
+CAPSULE — Brand Kit v1.0 (novembre 2026)
+=========================================
+
+01_Couleurs      Palette Capsule (.ase pour Adobe/Figma), variables CSS, JSON
+                 Noir #0B0D0C · Blanc #F4F4EF · Vert #B8FF3C
+02_Logos         Symbole, lockup horizontal, lockup vertical, wordmark
+                 Variantes : duo-noir (fond clair), duo-blanc (fond sombre),
+                 noir (une couleur), blanc (une couleur). SVG + PNG.
+                 Icone-app : icônes 1024 px, favicon.ico, apple-touch-icon.
+03_Typographie   Anton (titres, wordmark) et Inter (texte). Licence SIL OFL.
+04_Icones        16 icônes monochromes, trait 1,75 px, grille 24. SVG + PNG.
+05_Social        Bannières LinkedIn (1584×396) et X (1500×500), avatars 1080 px.
+06_OpenGraph     Images de partage 1200×630.
+07_Fonds-ecran   Fonds d'écran bureau 2560×1440.
+08_Brand-Book    Le brand book complet en PDF.
+
+Règles clés : 85 % noir et blanc, 15 % de vert maximum. Un seul bouton vert
+par écran. Le vert est un aplat, jamais du texte sur fond clair.

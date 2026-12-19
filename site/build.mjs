@@ -54,10 +54,10 @@ async function construire() {
   // Ressources avec empreinte
   const fichiers = {};
   const polices = {};
-  for (const police of ['anton-latin.woff2', 'inter-latin.woff2', 'caveat-latin.woff2']) {
+  for (const police of ['inter-900-latin.woff2', 'inter-latin.woff2', 'caveat-latin.woff2']) {
     polices[police] = await publier('fonts', police, await readFile(join(ici, 'assets/fonts', police)));
   }
-  fichiers.anton = polices['anton-latin.woff2'];
+  fichiers.titre = polices['inter-900-latin.woff2'];
   await copyFile(join(ici, 'assets/fonts/OFL.txt'), join(dist, 'assets/fonts/OFL.txt'));
 
   let css = await readFile(join(ici, 'assets/css/site.css'), 'utf8');

@@ -114,8 +114,8 @@ export function SupprimerApp({ app, onClose }: { app: App; onClose: () => void }
           </button>
         </>
       }
+      aide="L’app disparaît de l’accueil et du dock. Rien n’est effacé dans l’outil d’origine."
     >
-      <p className="muted">L’app disparaît de l’accueil et du dock. Rien n’est effacé dans l’outil d’origine.</p>
       <div className="stack-sm" role="radiogroup" aria-label="Données reliées">
         <label className="choix" style={{ borderRadius: 20 }}>
           <input type="radio" name="mode" checked={mode === 'archive'} onChange={() => setMode('archive')} />

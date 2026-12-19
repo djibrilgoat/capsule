@@ -163,3 +163,37 @@ describe('Modèles de projet et budget', () => {
     expect(lireMontant('0')).toBeNull();
   });
 });
+
+describe('Note de sortie', () => {
+  it('ignore les cases vides, et une note toute vide ne compte pas', async () => {
+    const { nettoyerNote } = await import('./rituel');
+    expect(nettoyerNote({ ou: '  ', decide: '', bloque: '', action: '', previent: '' }, now)).toBeNull();
+    const n = nettoyerNote({ ou: ' Prototype prêt ', decide: '', bloque: '', action: 'Relancer Inès', previent: 'Sami' }, now)!;
+    expect(n).toMatchObject({ ou: 'Prototype prêt', action: 'Relancer Inès', previent: 'Sami', date: now.toISOString() });
+  });
+  it('se relit seulement pour la dernière pause', async () => {
+    const { noteARelire } = await import('./rituel');
+    const note = { ou: 'x', decide: '', bloque: '', action: 'y', previent: '', date: '2026-12-01T10:00:00.000Z' };
+    expect(noteARelire(projet({ note_sortie: note, pause_debut: '2026-12-01' }))).toEqual(note);
+    expect(noteARelire(projet({ note_sortie: note, pause_debut: '2026-12-15' }))).toBeNull();
+    expect(noteARelire(projet({ note_sortie: null, pause_debut: '2026-12-01' }))).toBeNull();
+  });
+});
+
+describe('Tailles et énergie', () => {
+  it('lit la taille dans la durée', async () => {
+    const { tailleDe } = await import('./taches');
+    expect([tailleDe(15), tailleDe(30), tailleDe(45), tailleDe(60), tailleDe(120), tailleDe(180), tailleDe(0)]).toEqual(['s', 's', 'm', 'm', 'l', 'l', 'm']);
+  });
+  it('tête vide : propose une tâche tête vide, sinon la plus petite', async () => {
+    const { prochainesActions } = await import('./taches');
+    const lourde = tache('Écrire le plan', { tete: 'pleine', priorite: 3 });
+    const petite = tache('Lister 10 personnes', { duree: 15 });
+    const envoi = tache('Envoyer les messages', { tete: 'vide' });
+    const moi = (e: 'pleine' | 'vide' | null, l: Tache[]) => prochainesActions(l, [projet()], [], now, e)[0].tache.titre;
+    expect(moi(null, [lourde, petite, envoi])).toBe('Écrire le plan');
+    expect(moi('vide', [lourde, petite, envoi])).toBe('Envoyer les messages');
+    expect(moi('vide', [lourde, petite])).toBe('Lister 10 personnes');
+    expect(moi('pleine', [envoi, petite, lourde])).toBe('Écrire le plan');
+  });
+});

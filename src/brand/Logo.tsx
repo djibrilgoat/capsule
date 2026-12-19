@@ -38,27 +38,31 @@ export function Symbole({
   );
 }
 
+/** Le mot CAPSULE en Inter Black, capitales espacées. Lu « Capsule » par les lecteurs d’écran. */
 export function Wordmark({ size = 24 }: { size?: number }) {
   return (
     <span
+      aria-label="Capsule"
+      role="img"
       style={{
         fontFamily: 'var(--font-display)',
         fontSize: size,
-        fontWeight: 700,
-        letterSpacing: '-0.03em',
+        fontWeight: 900,
+        letterSpacing: '0.04em',
         lineHeight: 1,
       }}
     >
-      Capsule
+      CAPSULE
     </span>
   );
 }
 
+/** Symbole et mot : écart d’une demi-taille de symbole, mot à 0,78 fois la taille du symbole. */
 export function Lockup({ size = 32 }: { size?: number }) {
   return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 12 }}>
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: Math.round(size / 2) }}>
       <Symbole size={size} ink="var(--ink)" />
-      <Wordmark size={Math.round(size * 0.75)} />
+      <Wordmark size={Math.round(size * 0.78)} />
     </span>
   );
 }

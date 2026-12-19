@@ -1,0 +1,114 @@
+{
+  "nom": "Capsule V2",
+  "themes": [
+    "jour",
+    "nuit"
+  ],
+  "couleurs": {
+    "noir": {
+      "jour": "#0b0d0c",
+      "nuit": "#0b0d0c",
+      "usage": "Couleur de marque fixe. Le noir de Capsule, identique dans les deux thèmes. Moitié du logo sur fond clair, fond des pages d'ouverture, trait des dessins faits main."
+    },
+    "blanc": {
+      "jour": "#f4f4ef",
+      "nuit": "#f4f4ef",
+      "usage": "Couleur de marque fixe. Un blanc cassé, jamais #ffffff pur en grand aplat. C'est aussi le papier des documents imprimés."
+    },
+    "vert": {
+      "jour": "#b8ff3c",
+      "nuit": "#b8ff3c",
+      "usage": "Couleur de marque fixe, le vert phosphore. En aplat (boutons, état actif, jauges, moitié du logo), en surligneur et en hachures dans les dessins. Jamais en texte sur fond clair : utiliser vert-texte. 15 % de l'écran maximum, surligneur compris."
+    },
+    "surface": {
+      "jour": "#f4f4ef",
+      "nuit": "#0b0d0c",
+      "usage": "Fond de page."
+    },
+    "surface-raised": {
+      "jour": "#ffffff",
+      "nuit": "#151816",
+      "usage": "Cartes, encadrés d'habitude, champs, dock."
+    },
+    "surface-sunken": {
+      "jour": "#eaeae3",
+      "nuit": "#070807",
+      "usage": "Zones en creux : fond de l'app ouverte, pistes des jauges."
+    },
+    "stage": {
+      "jour": "#0b0d0c",
+      "nuit": "#151816",
+      "usage": "Scène toujours sombre des moments signature : couverture, page d'ouverture d'une partie, écran de connexion, Rentrée. Le texte y est blanc et le vert garde tout son éclat."
+    },
+    "line": {
+      "jour": "#d9d9d1",
+      "nuit": "#262a27",
+      "usage": "Filets et séparateurs décoratifs. Pas pour les bords de champs (voir line-strong)."
+    },
+    "line-strong": {
+      "jour": "#7d837f",
+      "nuit": "#6a706c",
+      "usage": "Bord des champs et des boutons secondaires : 3:1 sur surface et surface-raised dans les deux thèmes."
+    },
+    "ink": {
+      "jour": "#0b0d0c",
+      "nuit": "#f4f4ef",
+      "usage": "Texte principal sur surface, surface-raised et surface-sunken."
+    },
+    "ink-muted": {
+      "jour": "#5a605c",
+      "nuit": "#9ba19d",
+      "usage": "Texte secondaire, libellés, métadonnées. 4.5:1 sur surface et surface-raised dans les deux thèmes."
+    },
+    "ink-soft": {
+      "jour": "#3a3f3c",
+      "nuit": "#c9cdc9",
+      "usage": "Texte d'accompagnement plus doux que ink, par exemple le sous-titre d'une page d'ouverture. Au moins 7:1 sur surface."
+    },
+    "on-vert": {
+      "jour": "#0b0d0c",
+      "nuit": "#0b0d0c",
+      "usage": "Texte et icônes posés sur un aplat vert ou sur le surligneur. Toujours noir, jamais blanc."
+    },
+    "on-stage": {
+      "jour": "#f4f4ef",
+      "nuit": "#f4f4ef",
+      "usage": "Texte sur stage."
+    },
+    "vert-texte": {
+      "jour": "#3d7a00",
+      "nuit": "#b8ff3c",
+      "usage": "Le vert quand il doit être lu : liens, chiffre clé, petites étiquettes en capitales, écriture manuscrite sur fond clair. 4.5:1 sur surface et surface-raised dans les deux thèmes."
+    },
+    "vert-soft": {
+      "jour": "#e8f8cc",
+      "nuit": "#1c2a10",
+      "usage": "Fond léger d'un élément actif, d'un badge positif ou d'un encadré « signal » (la bonne réponse, l'exemple réussi), avec vert-texte ou ink dessus."
+    },
+    "surligneur": {
+      "jour": "#b8ff3c",
+      "nuit": "#b8ff3c",
+      "usage": "Le feutre fluo : fond d'une phrase surlignée, avec on-vert dessus. Une phrase par section au plus. Jamais sur un mot isolé décoratif, jamais sur un lien."
+    },
+    "hachure": {
+      "jour": "#c9cdc9",
+      "nuit": "#3a3f3c",
+      "usage": "Hachures neutres des dessins faits main : zones de pause, cours, éléments secondaires. Jamais pour du texte."
+    },
+    "crayon": {
+      "jour": "#3d7a00",
+      "nuit": "#b8ff3c",
+      "usage": "Couleur de l'écriture manuscrite (annotations, notes en marge, légendes de dessins). Alias de vert-texte, séparé pour pouvoir l'ajuster seul."
+    },
+    "focus": {
+      "jour": "#3d7a00",
+      "nuit": "#b8ff3c",
+      "usage": "Anneau de focus clavier, 2px, décalé de 2px."
+    },
+    "alerte": {
+      "jour": "#b42318",
+      "nuit": "#ff7a66",
+      "usage": "Couleur fonctionnelle, hors palette de marque : erreurs et site hors ligne seulement, toujours avec une icône et un mot. Jamais décorative, jamais dans un dessin."
+    }
+  }
+}

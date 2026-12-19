@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { Dessin } from '../ui/main';
 import { Icon } from '../brand/icons';
 import { chargerGrilles, creerGrille, delierGrille, dupliquerGrille, enregistrerGrille, grilleDuLien, nomLibre, prendreGrilleDemandee, relierGrille, renommerGrille, supprimerGrille } from '../core/grille';
 import { ecrireCsv, ecrireXlsx, lireCsv, lireXlsx } from '../core/grille/fichiers';
@@ -203,12 +204,12 @@ export function Grilles() {
             <Editeur key={g.id} donnees={g.donnees} onChange={changer} />
           </>
         ) : (
-          <div className="grilles-vide">
-            <Icon name="tableur" size={40} />
+          <div className="grilles-vide cp-vide">
+            <Dessin nom="preuves" />
             <p className="display" style={{ fontSize: 28, textTransform: 'none' }}>
               Ta première grille
             </p>
-            <p className="muted">Une feuille de calcul simple : des cases, des formules comme =SOMME(B2:B10), et l’import ou l’export Excel quand tu veux.</p>
+            <p className="muted">Des cases et des formules. Excel entre et sort.</p>
             <div className="inline" style={{ justifyContent: 'center' }}>
               <button className="btn btn-primary" onClick={() => void nouvelle()}>
                 Nouvelle grille

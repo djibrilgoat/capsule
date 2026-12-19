@@ -74,7 +74,7 @@ function useCarte(largeur: number, hauteur: number, petite = false) {
 function Carte({ largeur, hauteur, choisi, onChoisir, petite = false }: { largeur: number; hauteur: number; choisi?: string | null; onChoisir: (id: string) => void; petite?: boolean }) {
   const { noeuds, ponts } = useCarte(largeur, hauteur, petite);
   const max = petite ? 13 : 20;
-  if (!noeuds.length) return <p className="muted small">Pas encore de projet actif. Crée-en un dans Constellations, tes projets.</p>;
+  if (!noeuds.length) return <p className="muted small">Pas encore de projet actif.</p>;
   return (
     <svg className={`carte-projets${petite ? ' petite' : ''}`} viewBox={`0 0 ${largeur} ${hauteur}`} role="img" aria-label={`Carte de ${noeuds.length} projets et de ce qui leur est relié`}>
       {ponts.map((p) =>

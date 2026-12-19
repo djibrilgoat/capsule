@@ -1,14 +1,19 @@
 /* ——— Typographie ——— */
-/* Inter seule : des titres gras et serrés, sans capitales ni lettres espacées. */
+/* Inter pour lire, Caveat pour annoter. Titres en Inter Black serré, en phrase normale. Capitales pour les grands moments seulement (connexion, pages d’ouverture, étiquettes). */
 .display {
   font-family: var(--font-display);
-  font-weight: 700;
-  letter-spacing: -0.03em;
+  font-weight: 900;
+  letter-spacing: -0.025em;
   line-height: 1.08;
 }
 .display-xl { font-size: 46px; }
 .display-lg { font-size: 36px; }
 .display-md { font-size: 28px; }
+.display-caps { text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.98; }
+.label {
+  font-size: 11px; line-height: 16px; font-weight: 700;
+  letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted);
+}
 
 .kicker {
   font-size: 13px;
@@ -526,3 +531,46 @@ h2.kicker,
 @keyframes spin { to { transform: rotate(360deg); } }
 
 .flip { transform: rotate(180deg); }
+
+/* ——— Le point d’interrogation : l’aide se demande, elle ne s’impose pas ——— */
+.field-label,
+.titre-aide { display: inline-flex; align-items: center; gap: 6px; }
+.aide { position: relative; display: inline-flex; vertical-align: middle; }
+.aide-bouton {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font: 700 11px/1 var(--font-sans);
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  cursor: pointer;
+  transition: background var(--hover), color var(--hover), border-color var(--hover);
+}
+.aide-bouton:hover,
+.aide-bouton[aria-expanded='true'] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+.aide-bouton:focus-visible { outline: 2px solid var(--vt); outline-offset: 2px; }
+.aide-bulle {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: -8px;
+  z-index: 60;
+  width: max-content;
+  max-width: 300px;
+  background: var(--noir);
+  color: var(--blanc);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md) var(--radius-md) var(--radius-md) 4px;
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: left;
+  white-space: normal;
+  box-shadow: var(--shadow);
+}

@@ -1,7 +1,7 @@
 import { useState, type KeyboardEvent } from 'react';
 import { Icon } from '../../brand/icons';
 import type { Tache } from '../../core/models';
-import { ajouterTache, changerDuree, changerEcheance, changerPriorite, cocher, DUREES, libelleDuree, libellePriorite, lireDuree, ordonner, statutDe, supprimerTache } from '../../core/taches';
+import { ajouterTache, changerDuree, changerEcheance, changerPriorite, changerTete, cocher, DUREES, libelleDuree, libellePriorite, lireDuree, ordonner, statutDe, supprimerTache, tailleDe, TAILLES, TETES } from '../../core/taches';
 import { FicheTache, initiales } from './FicheTache';
 import { Tableau } from './Tableau';
 import { jouer } from '../../lib/sons';
@@ -57,8 +57,9 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
           >
             {libellePriorite(t.priorite ?? 2)}
           </button>
-          <button className={`tache-chip${reglage ? ' ouvert' : ''}`} title="Durée estimée" aria-expanded={reglage} onClick={() => setReglage((r) => !r)}>
-            {libelleDuree(t.duree)}
+          <button className={`tache-chip${reglage ? ' ouvert' : ''}`} title="Taille et énergie" aria-expanded={reglage} onClick={() => setReglage((r) => !r)}>
+            <span className="strong">{TAILLES.find((x) => x.id === tailleDe(t.duree))!.label}</span> · {libelleDuree(t.duree)}
+            {t.tete && <span className="tache-tete"> · tête {t.tete}</span>}
           </button>
           {date ? (
             <input
@@ -85,8 +86,8 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
         </button>
       )}
       {reglage && !t.fait && (
-        <div className="tache-reglage" role="group" aria-label="Durée de la tâche">
-          <span className="tiny muted">Durée :</span>
+        <div className="tache-reglage" role="group" aria-label="Taille de la tâche">
+          <span className="tiny muted">Taille :</span>
           {DUREES.map((m) => (
             <button
               key={m}
@@ -96,7 +97,22 @@ export function LigneTache({ t, actions = true }: { t: Tache; actions?: boolean 
                 void changerDuree(t, m).then(recharger);
               }}
             >
-              {libelleDuree(m)}
+              {TAILLES.find((x) => x.minutes === m)!.label} · {libelleDuree(m)}
+            </button>
+          ))}
+          <span className="tiny muted">Tête :</span>
+          {TETES.map((x) => (
+            <button
+              key={x.id}
+              className={`chip${t.tete === x.id ? ' actif' : ''}`}
+              aria-pressed={t.tete === x.id}
+              title={x.detail}
+              onClick={() => {
+                setReglage(false);
+                void changerTete(t, t.tete === x.id ? null : x.id).then(recharger);
+              }}
+            >
+              {x.label.replace('Tête ', '')}
             </button>
           ))}
           <input

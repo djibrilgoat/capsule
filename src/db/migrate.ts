@@ -10,6 +10,7 @@ import m008 from './migrations/008_priorites.sql?raw';
 import m009 from './migrations/009_grilles.sql?raw';
 import m010 from './migrations/010_projet_autonome.sql?raw';
 import m011 from './migrations/011_rituel.sql?raw';
+import m012 from './migrations/012_habitudes.sql?raw';
 
 /** Migrations numérotées, appliquées dans l'ordre, en local comme en ligne. */
 export const MIGRATIONS: { version: string; sql: string }[] = [
@@ -24,6 +25,7 @@ export const MIGRATIONS: { version: string; sql: string }[] = [
   { version: '009_grilles', sql: m009 },
   { version: '010_projet_autonome', sql: m010 },
   { version: '011_rituel', sql: m011 },
+  { version: '012_habitudes', sql: m012 },
 ];
 
 export async function migrate(db: Db): Promise<string[]> {

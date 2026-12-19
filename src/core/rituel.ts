@@ -2,7 +2,7 @@
  * Le rituel (cycle 3) : la Reprise, le bilan du lundi et la pause.
  * Tout se calcule avec les données déjà là (fil d'activité, Journal, tâches), sans IA.
  */
-import type { Activite, EntreeJournal, Note, Personne, Projet, Tache, TypeJournal } from './models';
+import type { Activite, EntreeJournal, Note, NoteSortie, Personne, Projet, Tache, TypeJournal } from './models';
 import { getReglage, insert, setReglage, update } from './repo';
 import { ajouterTache } from './taches';
 import { noterJournal } from './memoire';
@@ -26,8 +26,21 @@ export const ecrireRituel = (r: ReglagesRituel) => setReglage('rituel', r);
 /** Un projet est en pause tant que sa date de réveil n'est pas atteinte. */
 export const enPause = (p: Pick<Projet, 'pause'>, now = new Date()) => !!p.pause && p.pause > dayKey(now);
 
-export async function mettreEnPause(p: Projet, jusquau: string, now = new Date()): Promise<void> {
-  await update('projets', p.id, { pause: jusquau, pause_debut: dayKey(now) });
+/** Une note de sortie compte si au moins une case est remplie. Les cases vides sont ignorées. */
+export function nettoyerNote(n: Omit<NoteSortie, 'date'>, now = new Date()): NoteSortie | null {
+  const propre = { ou: n.ou.trim(), decide: n.decide.trim(), bloque: n.bloque.trim(), action: n.action.trim(), previent: n.previent.trim() };
+  return Object.values(propre).some(Boolean) ? { ...propre, date: now.toISOString() } : null;
+}
+
+/** La note de sortie à relire : celle écrite pour la dernière pause, pas une plus ancienne. */
+export function noteARelire(p: Pick<Projet, 'note_sortie' | 'pause_debut'>): NoteSortie | null {
+  const n = p.note_sortie;
+  if (!n || !p.pause_debut) return null;
+  return dayKey(new Date(n.date)) >= p.pause_debut ? n : null;
+}
+
+export async function mettreEnPause(p: Projet, jusquau: string, now = new Date(), note: NoteSortie | null = null): Promise<void> {
+  await update('projets', p.id, { pause: jusquau, pause_debut: dayKey(now), note_sortie: note });
   await insert('activites', {
     date: nowIso(),
     type: 'autre',
