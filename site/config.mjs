@@ -30,5 +30,25 @@ export default {
   },
 
   // Date affichée en bas des pages légales.
-  majLegal: { fr: '30 novembre 2026', en: 'November 30, 2026' },
+  majLegal: { fr: '20 décembre 2026', en: 'December 20, 2026' },
+
+  // Équipage fondateur : les cent premiers ont leur nom dans les crédits.
+  // Mets à jour « restantes » à la main. 0 : la section affiche « Complet ». actif: false la masque.
+  // Masquée pour l'instant : il n'existe pas encore d'endroit où afficher les noms.
+  fondateurs: { actif: false, total: 100, restantes: 100 },
+
+  // Phrase de saison, vraie, sans nommer les examens. Vide : la ligne disparaît. À changer en septembre, janvier et mai.
+  saison: {
+    fr: 'Janvier arrive vite. Installe Capsule avant, écris ta note de sortie, et ton projet t’attendra.',
+    en: 'January comes fast. Install Capsule before, write your exit note, and your project will wait for you.',
+  },
+
+  // Le guide offert. Les fichiers sont dans static/guide/.
+  guide: {
+    titre: 'Un projet à 100K',
+    pages: 62,
+    telephone: '/guide/un-projet-a-100k-telephone.pdf',
+    a5: '/guide/un-projet-a-100k-a5.pdf',
+    valeur: 1000,
+  },
 };

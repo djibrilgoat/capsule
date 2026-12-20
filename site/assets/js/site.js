@@ -1,96 +1,17 @@
-// Accueil : capsule interactive (inclinaison, parallaxe, rotation au glisser) et retour après téléchargement.
+// Site : bouton de téléchargement, pile de valeur, formulaire du guide, barre du bas, onglets, contact, apparitions.
 (function () {
   'use strict';
 
   var racine = document.documentElement;
   var calme = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-  /* ---------- Capsule interactive (port du design d'origine) ---------- */
-  var scene = document.querySelector('[data-scene]');
-  if (scene) {
-    var svg = scene.querySelector('svg');
-    var plans = {
-      etoiles: scene.querySelector('[data-plan="etoiles"]'),
-      orbite: scene.querySelector('[data-plan="orbite"]'),
-      capsule: scene.querySelector('[data-plan="capsule"]'),
-    };
-    var orbite = scene.querySelector('[data-orbite]');
-    var capsule = scene.querySelector('[data-capsule]');
-    var nx = 0, ny = 0, angle = -45, saisie = false, dernierX = 0, vitesse = 0, image = 0, elan = 0;
-
-    var decale = function (k) {
-      return 'translate(' + (nx * k).toFixed(1) + 'px, ' + (ny * k).toFixed(1) + 'px)';
-    };
-
-    var dessiner = function () {
-      image = 0;
-      if (!calme.matches) {
-        svg.style.transform = 'rotateX(' + (-ny * 5).toFixed(2) + 'deg) rotateY(' + (nx * 7).toFixed(2) + 'deg)';
-        plans.etoiles.style.transform = decale(-6);
-        plans.orbite.style.transform = decale(8);
-        plans.capsule.style.transform = decale(12);
-      }
-      orbite.setAttribute('transform', 'rotate(' + ((angle + 45) * 0.25).toFixed(2) + ' 600 290)');
-      capsule.setAttribute('transform', 'translate(600 290) rotate(' + angle.toFixed(2) + ') scale(3.1) translate(-60 -24)');
-    };
-    var planifier = function () {
-      if (!image) image = window.requestAnimationFrame(dessiner);
-    };
-
-    var lancer = function () {
-      window.cancelAnimationFrame(elan);
-      var pas = function () {
-        if (saisie || Math.abs(vitesse) < 0.05) return;
-        vitesse *= 0.97;
-        angle += vitesse;
-        dessiner();
-        elan = window.requestAnimationFrame(pas);
-      };
-      elan = window.requestAnimationFrame(pas);
-    };
-
-    scene.addEventListener('pointermove', function (e) {
-      var r = scene.getBoundingClientRect();
-      nx = (e.clientX - r.left) / r.width - 0.5;
-      ny = (e.clientY - r.top) / r.height - 0.5;
-      if (saisie) {
-        var d = e.clientX - dernierX;
-        dernierX = e.clientX;
-        vitesse = Math.max(-1.2, Math.min(1.2, d * 0.12));
-        angle += d * 0.12;
-      }
-      planifier();
-    });
-    scene.addEventListener('pointerdown', function (e) {
-      saisie = true;
-      dernierX = e.clientX;
-      vitesse = 0;
-      window.cancelAnimationFrame(elan);
-      if (scene.setPointerCapture) scene.setPointerCapture(e.pointerId);
-      scene.classList.add('est-saisie');
-    });
-    var relacher = function () {
-      if (!saisie) return;
-      saisie = false;
-      scene.classList.remove('est-saisie');
-      lancer();
-    };
-    scene.addEventListener('pointerup', relacher);
-    scene.addEventListener('pointercancel', relacher);
-    scene.addEventListener('pointerleave', function () {
-      if (saisie) return;
-      nx = 0;
-      ny = 0;
-      planifier();
-    });
-  }
+  racine.classList.add('js'); // les bulles « ? » de la pile ne se replient qu'avec JavaScript
 
   /* ---------- Après un clic sur Télécharger ---------- */
   var statut = document.querySelector('[data-statut]');
   document.querySelectorAll('[data-cible]').forEach(function (lien) {
     lien.addEventListener('click', function () {
       var cible = lien.getAttribute('data-cible');
-      if (statut && !lien.closest('.final')) statut.textContent = statut.getAttribute('data-' + cible);
+      if (statut && !lien.closest('.fin, .barre')) statut.textContent = statut.getAttribute('data-' + cible);
       var libelle = lien.querySelector('.cta__libelle');
       if (libelle && statut) {
         var initial = libelle.textContent;
@@ -100,20 +21,77 @@
     });
   });
 
-  /* ---------- Avant / après : l'interrupteur range les fenêtres ---------- */
-  var interrupteur = document.querySelector('[data-interrupteur]');
-  var scenePlan = document.querySelector('[data-ap]');
-  var legende = document.querySelector('[data-legende]');
-  var lignes = document.querySelector('[data-ap-lignes]');
-  if (interrupteur && scenePlan) {
-    interrupteur.addEventListener('click', function () {
-      var avec = interrupteur.getAttribute('aria-checked') !== 'true';
-      var mode = avec ? 'avec' : 'sans';
-      interrupteur.setAttribute('aria-checked', String(avec));
-      scenePlan.setAttribute('data-mode', mode);
-      if (lignes) lignes.setAttribute('data-mode-lignes', mode);
-      if (legende) legende.textContent = legende.getAttribute('data-' + mode);
+  /* ---------- Pile : les bulles « D'où vient ce montant » ---------- */
+  // Sans JavaScript, chaque justification reste affichée sous sa ligne.
+  var questions = Array.prototype.slice.call(document.querySelectorAll('[data-pourquoi]'));
+  var fermerBulles = function (sauf) {
+    questions.forEach(function (q) {
+      if (q === sauf) return;
+      q.setAttribute('aria-expanded', 'false');
+      var b = document.getElementById(q.getAttribute('aria-controls'));
+      if (b) b.classList.remove('est-ouverte');
     });
+  };
+  questions.forEach(function (q) {
+    q.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var ouvert = q.getAttribute('aria-expanded') === 'true';
+      fermerBulles(q);
+      q.setAttribute('aria-expanded', String(!ouvert));
+      var b = document.getElementById(q.getAttribute('aria-controls'));
+      if (b) b.classList.toggle('est-ouverte', !ouvert);
+    });
+  });
+  if (questions.length) {
+    document.addEventListener('click', function (e) {
+      if (!e.target.closest('.pile-v2__pop')) fermerBulles(null);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Escape') return;
+      var ouverte = questions.filter(function (q) { return q.getAttribute('aria-expanded') === 'true'; })[0];
+      fermerBulles(null);
+      if (ouverte) ouverte.focus();
+    });
+  }
+
+  /* ---------- Guide offert : envoi sans recharger, puis page merci ---------- */
+  // Sans JavaScript, le formulaire part en POST classique et la fonction redirige.
+  var guide = document.querySelector('[data-guide]');
+  if (guide && window.fetch && window.FormData) {
+    var debutGuide = guide.querySelector('[data-debut]');
+    if (debutGuide) debutGuide.value = String(Date.now());
+    var boutonGuide = guide.querySelector('[data-guide-bouton]');
+    var etatGuide = guide.querySelector('[data-guide-statut]');
+    var texteGuide = boutonGuide.textContent;
+    guide.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!guide.checkValidity()) { guide.reportValidity(); return; }
+      boutonGuide.disabled = true;
+      boutonGuide.textContent = guide.getAttribute('data-envoi');
+      etatGuide.textContent = '';
+      fetch(guide.action, { method: 'POST', body: new FormData(guide), headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+        .then(function (rep) {
+          if (rep.page) { window.location.href = rep.page; return; }
+          throw new Error('envoi');
+        })
+        .catch(function () {
+          etatGuide.textContent = guide.getAttribute('data-erreur');
+          boutonGuide.disabled = false;
+          boutonGuide.textContent = texteGuide;
+        });
+    });
+  }
+
+  /* ---------- Barre du bas : après le héros, jusqu'à la section finale ---------- */
+  var barre = document.querySelector('[data-barre]');
+  var heros = document.getElementById('heros');
+  var fin = document.getElementById('final');
+  if (barre && heros && fin && 'IntersectionObserver' in window) {
+    var herosVu = true, finVue = false;
+    var majBarre = function () { barre.hidden = herosVu || finVue; };
+    new IntersectionObserver(function (e) { herosVu = e[e.length - 1].isIntersecting; majBarre(); }).observe(heros);
+    new IntersectionObserver(function (e) { finVue = e[e.length - 1].isIntersecting; majBarre(); }).observe(fin);
   }
 
   /* ---------- Pour qui : onglets de profils (flèches, Début, Fin) ---------- */
@@ -207,9 +185,9 @@
   // Ajoutées seulement par JavaScript : sans lui (ou avec « réduire les animations »), tout reste visible.
   if (!calme.matches && 'IntersectionObserver' in window) {
     var cibles = document.querySelectorAll(
-      '.bloc__titre, .surtitre--vert, .bloc__intro, .schema-cadre, .trois > li, .ap-tete .interrupteur, .ap-scene, .ap-legende, .ap-lignes > li, ' +
-      '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .pilier__points > li, .maison > li, .aussi > li, .comparatif, .comparatif__phrase, .pile > li, .partage__image, .partage__liste, .partage__garanties > li, .pas > li, .signature, .local, .faq details, ' +
-      '.final > *, .article > *, .reseaux > li, .formulaire .champ, .formulaire__pied'
+      '.bloc__titre, .surtitre--vert, .bloc__intro, .trois > li, .cycle > li, .garanties > li, .pile-v2 > li, .aussi-v2 > li, .faq-v2 details, .pq > div, .duo, .dessin-grand, ' +
+      '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .pilier__points > li, .maison > li, .aussi > li, .comparatif, .comparatif__phrase, .partage__image, .partage__liste, .partage__garanties > li, .pas > li, .signature, .local, .faq details, ' +
+      '.article > *, .reseaux > li, .formulaire .champ, .formulaire__pied'
     );
     var vue = new IntersectionObserver(function (entrees) {
       entrees.forEach(function (en) {

@@ -23,7 +23,12 @@ Tout ce qui change se trouve dans `config.mjs` :
 - `reseaux.instagram`, `reseaux.linkedin` : colle l'adresse du compte. Tant qu'elle est vide, la page Réseaux affiche « Bientôt », sans lien ;
 - `siteUrl` : l'adresse publique du site (sitemap, canonical, hreflang). La variable d'environnement `SITE_URL` la remplace ;
 - `email` : vide par défaut, le contact passe alors par le formulaire (voir plus bas). Pour afficher une adresse, prends-en une **dédiée** (jamais ta boîte perso) et adapte le paragraphe « Quand tu me contactes » de la page Confidentialité ;
-- `majLegal` : date des pages légales.
+- `majLegal` : date des pages légales ;
+- `guide` : titre, nombre de pages, chemins des deux PDF (dans `static/guide/`) et valeur affichée dans la pile ;
+- `saison` : la phrase de saison (FR/EN), à changer en septembre, janvier et mai. Vide : elle disparaît ;
+- `fondateurs` : l'Équipage fondateur. `actif: false` masque la section (c'est le cas tant qu'il n'existe pas d'endroit où afficher les noms) ; `restantes` se met à jour à la main.
+
+Les montants de la pile de valeur sont dans `src/accueil-textes.mjs` : le total est calculé, et le build vérifie qu'il correspond à la somme.
 
 Les liens de téléchargement ne changent jamais : le workflow `.github/workflows/release.yml` publie toujours `Capsule-Windows.exe` et `Capsule-macOS.dmg`.
 
@@ -35,15 +40,18 @@ site/
   build.mjs           générateur et contrôles
   serve.mjs           aperçu local, au plus près de Cloudflare Pages
   src/gabarit.mjs     <head>, en-tête, pied de page, adresses des pages
-  src/accueil-donnees.mjs  textes FR/EN de l'accueil, profils, fenêtres de l'avant/après
+  src/accueil-textes.mjs   textes FR/EN de l'accueil (DA V2), pile de valeur, FAQ
+  src/fonctions-textes.mjs textes FR/EN de la page Fonctions (piliers, profils, comparatif)
   src/pages/          contenu FR et EN de chaque page
   assets/             CSS, JS, polices (Inter, Caveat, licence OFL), images WebP
-  static/             copié tel quel : _headers, favicon, apple-touch-icon, og.png
+  static/             copié tel quel : _headers, favicon, apple-touch-icon, og.png, guide/ (les PDF)
 ```
 
 | Page | Français | Anglais |
 |---|---|---|
 | Accueil | `/` | `/en/` |
+| Fonctions | `/fonctions/` | `/en/features/` |
+| Guide : merci, erreur (non indexées) | `/guide/merci/`, `/guide/erreur/` | `/en/guide/thanks/`, `/en/guide/error/` |
 | Confidentialité (RGPD) | `/confidentialite/` | `/en/privacy/` |
 | CGU et mentions légales | `/cgu/` | `/en/terms/` |
 | Contact | `/contact/` | `/en/contact/` |
@@ -95,3 +103,18 @@ Pour le brancher (une fois) :
 Sans domaine vérifié, Resend envoie depuis `onboarding@resend.dev` et seulement vers l'adresse du compte : c'est exactement ce qu'il faut ici. Pour répondre, clique simplement sur « Répondre » : le mail part vers la personne.
 
 Test en local : `RESEND_API_KEY=... CONTACT_TO=... node serve.mjs`, puis envoie le formulaire sur http://localhost:8788/contact/.
+
+## Guide offert
+
+**Attention : sans domaine vérifié dans Resend, le guide ne part par e-mail qu'à l'adresse du compte Resend.** L'expéditeur de test `onboarding@resend.dev` ne peut écrire qu'à toi. Tant que le domaine n'est pas vérifié, rien ne casse : la page merci donne toujours les liens directs vers les deux PDF, l'e-mail n'est qu'une copie.
+
+Le formulaire de la section « Le guide offert » poste vers `functions/api/guide.js`. Il envoie le guide (texte simple, FR ou EN) et, seulement si la case des prochains tomes est cochée, ajoute la personne dans Resend. Sans la case, l'adresse n'est gardée nulle part. Il redirige toujours vers `/guide/merci/`, sauf adresse invalide (`/guide/erreur/`).
+
+Variables du projet Cloudflare (`capsule-desktop`, **Settings**, **Variables and Secrets**) :
+
+- `RESEND_API_KEY` : déjà là pour le contact ;
+- `GUIDE_FROM` : l'expéditeur, par exemple `Capsule <guide@ton-domaine.fr>`, sur un domaine vérifié dans Resend (sinon `CONTACT_FROM`, sinon `onboarding@resend.dev`) ;
+- `RESEND_SEGMENT_ID` : l'identifiant du segment Resend des abonnés aux prochains tomes (Resend a renommé les « Audiences » en « Segments » ; `RESEND_AUDIENCE_ID` est accepté aussi). Vide : personne n'est ajouté ;
+- `GUIDE_KV` (facultatif) : un espace KV lié au projet (**Settings**, **Bindings**, *KV namespace*, nom `GUIDE_KV`). Il limite à 5 demandes par heure et par IP (hachée, jamais en clair) et compte les demandes par semaine sous `inscrits:AAAA-SS`. Aucune adresse e-mail n'y est stockée.
+
+Les PDF sont dans `static/guide/`. Le build vérifie qu'ils existent et pèsent moins de 25 Mo.

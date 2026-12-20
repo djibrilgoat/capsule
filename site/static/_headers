@@ -13,3 +13,14 @@
 # Fichiers avec empreinte dans le nom : ils ne changent jamais, le navigateur peut les garder un an.
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Le guide offert : lu dans le navigateur, gardé une semaine en cache.
+/guide/un-projet-a-100k-telephone.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline; filename="un-projet-a-100k-telephone.pdf"
+  Cache-Control: public, max-age=604800
+
+/guide/un-projet-a-100k-a5.pdf
+  Content-Type: application/pdf
+  Content-Disposition: inline; filename="un-projet-a-100k-a5.pdf"
+  Cache-Control: public, max-age=604800

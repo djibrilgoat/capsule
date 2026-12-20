@@ -2,14 +2,17 @@
 //   node build.mjs              construit et vérifie les liens internes
 //   node build.mjs --externes   vérifie aussi que chaque lien externe répond
 import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { dirname, join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import config from './config.mjs';
 import { page, routes, nonIndexables } from './src/gabarit.mjs';
-import accueil from './src/pages/accueil.mjs';
+import accueil, { IMAGES } from './src/pages/accueil.mjs';
+import fonctions from './src/pages/fonctions.mjs';
+import { guideMerci, guideErreur } from './src/pages/guide.mjs';
+import { T as textesAccueil, totalPile } from './src/accueil-textes.mjs';
 import confidentialite from './src/pages/confidentialite.mjs';
 import cgu from './src/pages/cgu.mjs';
 import contact from './src/pages/contact.mjs';
@@ -17,12 +20,11 @@ import reseaux from './src/pages/reseaux.mjs';
 import introuvable from './src/pages/introuvable.mjs';
 import rejoindre from './src/pages/rejoindre.mjs';
 import { merci, erreur } from './src/pages/contact.mjs';
-import { cssAvantApres } from './src/accueil-donnees.mjs';
 
 const ici = dirname(fileURLToPath(import.meta.url));
 const dist = join(ici, 'dist');
 const langues = ['fr', 'en'];
-const pages = [accueil, confidentialite, cgu, contact, reseaux, introuvable, merci, erreur, rejoindre];
+const pages = [accueil, fonctions, confidentialite, cgu, contact, reseaux, introuvable, merci, erreur, rejoindre, guideMerci, guideErreur];
 
 const empreinte = (contenu) => createHash('sha256').update(contenu).digest('hex').slice(0, 10);
 
@@ -47,6 +49,14 @@ const minifierCss = (css) =>
     .replace(/;}/g, '}')
     .trim();
 
+async function copier(source, cible) {
+  await mkdir(cible, { recursive: true });
+  for (const e of await readdir(source, { withFileTypes: true })) {
+    if (e.isDirectory()) await copier(join(source, e.name), join(cible, e.name));
+    else await copyFile(join(source, e.name), join(cible, e.name));
+  }
+}
+
 async function construire() {
   await rm(dist, { recursive: true, force: true });
   await mkdir(dist, { recursive: true });
@@ -54,7 +64,7 @@ async function construire() {
   // Ressources avec empreinte
   const fichiers = {};
   const polices = {};
-  for (const police of ['inter-900-latin.woff2', 'inter-latin.woff2', 'caveat-latin.woff2']) {
+  for (const police of ['inter-900-latin.woff2', 'inter-latin-800-normal.woff2', 'inter-latin.woff2', 'caveat-latin.woff2']) {
     polices[police] = await publier('fonts', police, await readFile(join(ici, 'assets/fonts', police)));
   }
   fichiers.titre = polices['inter-900-latin.woff2'];
@@ -62,14 +72,16 @@ async function construire() {
 
   let css = await readFile(join(ici, 'assets/css/site.css'), 'utf8');
   for (const [police, url] of Object.entries(polices)) css = css.replaceAll(`../fonts/${police}`, url);
-  css += '\n' + cssAvantApres();
   fichiers.css = await publier('css', 'site.css', minifierCss(css));
   fichiers.os = await publier('js', 'os.js', await readFile(join(ici, 'assets/js/os.js')));
   fichiers.js = await publier('js', 'site.js', await readFile(join(ici, 'assets/js/site.js')));
   fichiers.avatar = await publier('img', 'avatar-capsule.webp', await readFile(join(ici, 'assets/img/avatar-capsule.webp')));
+  // Dessins et pages du guide (WebP), avec empreinte.
+  fichiers.img = {};
+  for (const nom of Object.keys(IMAGES)) fichiers.img[nom] = await publier('img', nom + '.webp', await readFile(join(ici, 'assets/img', nom + '.webp')));
 
-  // Fichiers servis tels quels à la racine (_headers, favicon, image de partage)
-  for (const f of await readdir(join(ici, 'static'))) await copyFile(join(ici, 'static', f), join(dist, f));
+  // Fichiers servis tels quels (_headers, favicon, image de partage, PDF du guide), sous-dossiers compris.
+  await copier(join(ici, 'static'), dist);
 
   // Pages
   for (const p of pages) {
@@ -80,8 +92,9 @@ async function construire() {
         cle: p.cle,
         titre: v.titre,
         description: v.description,
-        corps: typeof v.corps === 'function' ? v.corps(fichiers) : v.corps,
+        corps: v.corps,
         donnees: v.donnees,
+        bandeau: v.bandeau,
         scripts: Boolean(p.scripts),
         fichiers,
       });
@@ -148,10 +161,12 @@ async function verifier({ externes }) {
     if ((source.match(/<title>/g) || []).length !== 1) signaler('il faut exactement un <title>');
     if (!/<meta name="description" content="[^"]{50,}">/.test(source)) signaler('meta description absente ou trop courte');
     if ((source.match(/<h1[ >]/g) || []).length !== 1) signaler('il faut exactement un <h1>');
-    for (const img of source.match(/<img\b[^>]*>/g) || []) if (!/\salt="[^"]+"/.test(img)) signaler(`image sans texte alternatif : ${img}`);
+    for (const img of source.match(/<img\b[^>]*>/g) || []) if (!/\salt="[^"]*"/.test(img)) signaler(`image sans attribut alt (vide si décorative) : ${img}`);
     // Un seul CTA : tous les boutons verts mènent au téléchargement de l'app, rien d'autre.
     const cibles = new Set(Object.values(config.telechargements));
     for (const [, href] of source.matchAll(/<a class="cta[ "][^>]*href="([^"]+)"/g)) if (!cibles.has(href)) signaler(`CTA vers autre chose que le téléchargement : ${href}`);
+    // Et l'inverse : les boutons blancs ou en contour ne mènent jamais au téléchargement.
+    for (const [, href] of source.matchAll(/<a class="btn-(?:blanc|contour)[ "][^>]*href="([^"]+)"/g)) if (cibles.has(href)) signaler(`bouton secondaire vers le téléchargement : ${href}`);
 
     // Ton de marque : ni point d'exclamation ni emoji dans le texte visible.
     const texte = source
@@ -160,6 +175,13 @@ async function verifier({ externes }) {
       .replace(/<[^>]+>/g, ' ');
     if (texte.includes('!')) signaler('point d’exclamation dans le texte');
     if (/\p{Extended_Pictographic}/u.test(texte.replace(/[©®™]/g, ''))) signaler('emoji dans le texte');
+
+    // L'accueil et les pages du guide parlent à tous les porteurs de projet : aucun mot d'école.
+    if (/^\/(en\/)?(index\.html|guide\/)/.test(ici)) {
+      const propre = texte.replace(/\ben cours\b/gi, '');
+      const ecole = propre.match(/(?<![\p{L}\p{N}])(étudiants?|étudiantes?|partiels?|examens?|contrôles? continus?|cours|ENT|tuteurs?|semestres?|students?|exams?|semesters?|tutors?)(?![\p{L}\p{N}])/iu);
+      if (ecole) signaler(`mot d’école sur une page grand public : « ${ecole[0]} »`);
+    }
 
     for (const [, attr, url] of source.matchAll(/\s(href|src|content)="([^"]+)"/g)) {
       if (attr === 'content' && !url.startsWith(config.siteUrl)) continue;
@@ -198,6 +220,24 @@ async function verifier({ externes }) {
 
   for (const f of ['sitemap.xml', 'robots.txt', 'favicon.ico', '404.html', 'en/404.html', '_headers', 'og.png']) {
     if (!existsSync(join(dist, f))) erreurs.push(`fichier manquant : ${f}`);
+  }
+
+  // Le guide offert : les deux PDF existent et restent légers.
+  for (const url of [config.guide.telephone, config.guide.a5]) {
+    const f = join(dist, url);
+    if (!existsSync(f)) erreurs.push(`PDF du guide manquant : ${url}`);
+    else if (statSync(f).size > 25 * 1024 * 1024) erreurs.push(`PDF du guide trop lourd (plus de 25 Mo) : ${url}`);
+  }
+
+  // La pile : le total affiché est bien la somme des montants, et la ligne du guide vaut config.guide.valeur.
+  for (const l of langues) {
+    const lignes = textesAccueil[l].pile.lignes;
+    const somme = lignes.reduce((s, x) => s + x[3], 0);
+    if (somme !== totalPile(l)) erreurs.push(`pile ${l} : total faux`);
+    const g = lignes.find((x) => x[5] === 'guide');
+    if (!g || g[3] !== config.guide.valeur) erreurs.push(`pile ${l} : la ligne du guide ne vaut pas ${config.guide.valeur}`);
+    const accueilHtml = contenus.get(join(dist, l === 'fr' ? 'index.html' : 'en/index.html')) || '';
+    if (!accueilHtml.includes(`data-total="${somme}"`)) erreurs.push(`pile ${l} : le total ${somme} n’est pas affiché`);
   }
 
   if (externes) {

@@ -25,6 +25,10 @@ const fr = article({
       `<p>Les fichiers d’installation sont hébergés sur GitHub. Quand tu cliques sur Télécharger, ton navigateur se connecte à GitHub, qui traite ton adresse IP pour te servir le fichier, selon sa ${externe('https://docs.github.com/fr/site-policy/privacy-policies/github-general-privacy-statement', 'déclaration de confidentialité')}.</p>`,
     ],
     [
+      'Le guide offert',
+      `<p>Quand tu demandes le guide, ton adresse e-mail sert à t’envoyer le guide, une seule fois. Elle n’est gardée que si tu coches la case des prochains tomes : elle est alors enregistrée chez Resend, notre service d’envoi, et tu reçois un e-mail par nouveau tome, avec un lien de désinscription. Tu peux demander sa suppression à tout moment depuis la page ${contact('fr')}. Le site ne compte que le nombre de demandes par semaine, sans garder aucune adresse.</p>`,
+    ],
+    [
       'Quand tu me contactes',
       `<p>Le formulaire de contact recueille ton e-mail, ton message et, si tu le donnes, ton prénom. Ils me sont transmis par e-mail via Resend, un service d’envoi d’e-mails, puis arrivent dans ma messagerie. Je les utilise seulement pour te répondre et suivre ta demande (base légale : intérêt légitime). Je les garde au plus 3 ans après notre dernier échange. Ton adresse n’est jamais publiée ni ajoutée à une liste. Resend traite ces données selon sa ${externe('https://resend.com/legal/privacy-policy', 'politique de confidentialité')}.</p>`,
     ],
@@ -84,6 +88,10 @@ const en = article({
     [
       'When you download the app',
       `<p>The installers are hosted on GitHub. When you click Download, your browser connects to GitHub, which processes your IP address to serve the file, according to its ${externe('https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement', 'privacy statement')}.</p>`,
+    ],
+    [
+      'The free guide',
+      `<p>When you ask for the guide, your email address is used to send you the guide, once. It is kept only if you tick the box for the next volumes: it is then stored at Resend, our email service, and you get one email per new volume, with an unsubscribe link. You can ask for it to be deleted at any time from the ${contact('en')} page. The site only counts the number of requests per week, without keeping any address.</p>`,
     ],
     [
       'When you contact me',

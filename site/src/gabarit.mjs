@@ -13,12 +13,18 @@ export const routes = {
   contactMerci: { fr: '/contact/merci/', en: '/en/contact/thanks/' },
   contactErreur: { fr: '/contact/erreur/', en: '/en/contact/error/' },
   rejoindre: { fr: '/rejoindre/', en: '/en/join/' },
+  fonctions: { fr: '/fonctions/', en: '/en/features/' },
+  guideMerci: { fr: '/guide/merci/', en: '/en/guide/thanks/' },
+  guideErreur: { fr: '/guide/erreur/', en: '/en/guide/error/' },
 };
 
 // Pages techniques : hors sitemap, non indexées.
-export const nonIndexables = new Set(['introuvable', 'contactMerci', 'contactErreur', 'rejoindre']);
+export const nonIndexables = new Set(['introuvable', 'contactMerci', 'contactErreur', 'rejoindre', 'guideMerci', 'guideErreur']);
 
 export const lien = (cle, langue, ancre = '') => routes[cle][langue] + (ancre ? `#${ancre}` : '');
+
+// Liens d'en-tête : les ancres de l'accueil, puis la page Fonctions.
+const accueilAncre = (l, a) => lien('accueil', l, a);
 
 const textes = {
   fr: {
@@ -27,17 +33,25 @@ const textes = {
     accueil: 'Capsule, accueil',
     autreLangue: { code: 'en', libelle: 'English' },
     navSections: 'Sections',
-    sections: [['Aujourd’hui', 'orbite'], ['Constellations', 'constellation'], ['Contrôle', 'controle'], ['Pour qui', 'pour-qui'], ['Comparer', 'comparatif'], ['FAQ', 'faq']],
+    sections: [
+      ['Comment ça marche', accueilAncre('fr', 'cycle')],
+      ['Ce que tu reçois', accueilAncre('fr', 'pile')],
+      ['Le guide offert', accueilAncre('fr', 'guide')],
+      ['Questions', accueilAncre('fr', 'faq')],
+      ['Fonctions', lien('fonctions', 'fr')],
+    ],
     telecharger: 'Télécharger',
     navPied: 'Liens utiles',
     pied: [
-      ['FAQ', lien('accueil', 'fr', 'faq')],
+      ['Fonctions', lien('fonctions', 'fr')],
       ['Confidentialité', lien('confidentialite', 'fr')],
       ['CGU et mentions légales', lien('cgu', 'fr')],
       ['Réseaux', lien('reseaux', 'fr')],
       ['Contact', lien('contact', 'fr')],
+      ['Code sur GitHub', config.depot],
     ],
-    ogAlt: 'Le logo Capsule, une gélule blanche et verte, sur fond noir.',
+    concu: `Conçu par ${config.auteur} · Sans cookie ni traceur`,
+    ogAlt: 'Un projet à 100K : le guide offert avec Capsule, sur fond noir.',
   },
   en: {
     locale: 'en_US',
@@ -45,17 +59,25 @@ const textes = {
     accueil: 'Capsule, home',
     autreLangue: { code: 'fr', libelle: 'Français' },
     navSections: 'Sections',
-    sections: [['Aujourd’hui', 'orbite'], ['Constellations', 'constellation'], ['Contrôle', 'controle'], ['Who it is for', 'pour-qui'], ['Compare', 'comparatif'], ['FAQ', 'faq']],
+    sections: [
+      ['How it works', accueilAncre('en', 'cycle')],
+      ['What you get', accueilAncre('en', 'pile')],
+      ['The free guide', accueilAncre('en', 'guide')],
+      ['Questions', accueilAncre('en', 'faq')],
+      ['Features', lien('fonctions', 'en')],
+    ],
     telecharger: 'Download',
     navPied: 'Useful links',
     pied: [
-      ['FAQ', lien('accueil', 'en', 'faq')],
+      ['Features', lien('fonctions', 'en')],
       ['Privacy', lien('confidentialite', 'en')],
       ['Terms and legal notice', lien('cgu', 'en')],
       ['Social', lien('reseaux', 'en')],
       ['Contact', lien('contact', 'en')],
+      ['Code on GitHub', config.depot],
     ],
-    ogAlt: 'The Capsule logo, a white and green capsule, on a black background.',
+    concu: `Designed by ${config.auteur} · No cookies, no trackers`,
+    ogAlt: 'Un projet à 100K: the free guide that comes with Capsule, on a black background.',
   },
 };
 
@@ -84,7 +106,7 @@ export function typographie(html) {
  * @param {boolean} [p.scripts]   charge les scripts de l'accueil
  * @param {string} [p.donnees]    JSON-LD
  */
-export function page({ langue, cle, titre, description, corps, fichiers, scripts = false, donnees = '' }) {
+export function page({ langue, cle, titre, description, corps, fichiers, scripts = false, donnees = '', bandeau = '' }) {
   const t = textes[langue];
   const autre = t.autreLangue.code;
   const indexable = !nonIndexables.has(cle);
@@ -128,7 +150,9 @@ export function page({ langue, cle, titre, description, corps, fichiers, scripts
     donnees ? `<script type="application/ld+json">${donnees}</script>` : '',
   ].filter(Boolean);
 
-  const pied = t.pied.map(([texte, href]) => `<li><a href="${href}">${texte}</a></li>`).join('');
+  const pied = t.pied.map(([texte, href]) => `<li><a href="${href}"${href.startsWith('http') ? ' rel="noopener"' : ''}>${texte}</a></li>`).join('');
+  const contenu = typeof corps === 'function' ? corps(fichiers) : corps;
+  const { windows, mac } = config.telechargements;
 
   const html = `<!doctype html>
 <html lang="${langue}" data-os="windows">
@@ -137,20 +161,23 @@ ${tetes.join('\n')}
 </head>
 <body>
 <a class="evitement" href="#contenu">${t.evitement}</a>
+${bandeau}
 <header class="entete">
-<a class="marque" href="${routes.accueil[langue]}" aria-label="${t.accueil}">${symbole(28)}<span class="marque__nom" aria-hidden="true">CAPSULE</span><span class="marque__version" aria-hidden="true">v${config.version}</span></a>
-<nav class="entete__nav" aria-label="${t.navSections}"><ul>${t.sections.map(([texte, ancre]) => `<li><a href="${routes.accueil[langue]}#${ancre}">${texte}</a></li>`).join('')}</ul></nav>
+<a class="marque" href="${routes.accueil[langue]}" aria-label="${t.accueil}">${symbole(28)}<span class="marque__nom" aria-hidden="true">Capsule</span></a>
+<nav class="entete__nav" aria-label="${t.navSections}"><ul>${t.sections.map(([texte, href]) => `<li><a href="${href}">${texte}</a></li>`).join('')}</ul></nav>
 <div class="entete__actions">
 <a class="langue" href="${versAutre}" hreflang="${autre}" lang="${autre}" aria-label="${t.autreLangue.code.toUpperCase()}, ${t.autreLangue.libelle}">${t.autreLangue.code.toUpperCase()}</a>
-<a class="entete__telecharger" href="${routes.accueil[langue]}#telecharger">${t.telecharger}</a>
+<a class="cta cta--entete seulement-windows" href="${windows}" data-cible="windows">${t.telecharger}</a>
+<a class="cta cta--entete seulement-mac" href="${mac}" data-cible="mac">${t.telecharger}</a>
 </div>
 </header>
 <main id="contenu" tabindex="-1">
-${corps}
+${contenu}
 </main>
 <footer class="pied">
-<p>© 2026 Capsule · <a href="${lien('contact', langue)}">${config.auteur.toUpperCase()}</a></p>
+<p class="pied__marque">${symbole(22)}<span>© 2026 Capsule · v${config.version}</span></p>
 <nav aria-label="${t.navPied}"><ul>${pied}</ul></nav>
+<p class="pied__concu">${t.concu}</p>
 </footer>
 </body>
 </html>
