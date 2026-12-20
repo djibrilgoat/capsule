@@ -1443,3 +1443,11 @@ mark.hl {
 .pour-autres-bloc .seulement-linux { display: none; }
 [data-os='mobile'] .pour-autres-bloc .seulement-mobile,
 [data-os='linux'] .pour-autres-bloc .seulement-linux { display: inline-flex; }
+
+/* Titre du premier écran : plus mesuré */
+.heros-v2__titre { font-size: clamp(32px, 4.4vw, 62px); line-height: 1; }
+.heros-v2 .h2s { font-size: clamp(17px, 1.6vw, 21px); }
+@media (max-width: 700px) {
+  .heros-v2__titre { font-size: 31px; }
+  .heros-v2 .h2s { font-size: 16px; }
+}
