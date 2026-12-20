@@ -948,12 +948,15 @@ a, .entete__nav a, .pied li a, .langue, .entete__telecharger, .heros__suite, .bo
 }
 
 /* Bandeau du haut (accueil seulement) */
-.bandeau { display: flex; justify-content: center; align-items: center; gap: 14px; padding: 9px 20px; background: var(--vert); color: var(--noir); font-size: 14px; }
+.bandeau { position: sticky; top: 0; z-index: 22; display: flex; justify-content: center; align-items: center; gap: 14px; padding: 9px 20px; background: var(--vert); color: var(--noir); font-size: 14px; }
 .bandeau a { color: var(--noir); font-weight: 700; }
 .bandeau a:hover { color: var(--noir); text-decoration-thickness: 2px; }
 .bandeau__tag { flex: none; padding: 3px 10px; border-radius: 99px; background: var(--noir); color: var(--vert); font-size: 10px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
 
-/* En-tête V2 : marque en phrase, bouton vert compact */
+/* En-tête V2 : marque en phrase, bouton vert compact.
+   Sur l'accueil, l'en-tête défile avec la page : seul le bandeau du guide reste en haut. */
+body:has(.bandeau) .entete { position: relative; }
+body:has(.bandeau) [id] { scroll-margin-top: 56px; }
 .entete { border-bottom: 1px solid var(--ligne); }
 .marque__nom { text-transform: none; letter-spacing: -0.01em; font-size: 19px; }
 .entete__nav a { color: var(--clair); font-weight: 500; }
@@ -1215,16 +1218,9 @@ mark.hl {
 .fin .symbole { display: block; margin: 0 auto; }
 .s .fin__titre { margin: 24px auto 6px; font-size: 64px; line-height: 0.98; letter-spacing: -0.035em; text-transform: uppercase; }
 
-/* Barre fixe du bas */
-.barre { position: fixed; left: 0; right: 0; bottom: 0; z-index: 15; display: flex; justify-content: center; align-items: center; gap: 22px; padding: 10px; border-top: 1px solid var(--ligne); background: rgba(11, 13, 12, 0.96); font-size: 14px; }
-.barre[hidden] { display: none; }
-.barre__texte { color: var(--clair); }
-.barre__texte b { color: var(--blanc); }
-
 /* Pied V2 */
 .pied__marque { display: inline-flex; align-items: center; gap: 10px; }
 .pied__concu { width: 100%; font-size: 13px; color: var(--gris); }
-body:has(.barre) .pied { padding-bottom: 90px; }
 
 /* Page Fonctions : tête */
 .fonctions-tete { max-width: 1080px; margin: 0 auto; padding: clamp(56px, 8vw, 96px) var(--gouttiere) 0; }
@@ -1275,11 +1271,55 @@ body:has(.barre) .pied { padding-bottom: 90px; }
   .guide-form { grid-template-columns: 1fr; }
   .s .fin__titre { font-size: 38px; }
   .phrase { font-size: 21px; }
-  .barre__texte { display: none; }
   .retour-guide__titre, .introuvable-v2__titre { font-size: 40px; }
   .retour-guide, .introuvable-v2 { padding-top: 72px; padding-bottom: 72px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .faq-v2 summary .icone { transition: none; }
+}
+
+/* Carte du guide offert, posée dans la page (pas de fenêtre qui s'ouvre) */
+.offre-s { padding-top: 0; }
+.offre {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 40px;
+  align-items: center;
+  overflow: hidden;
+  padding: 56px 56px 48px;
+  border-radius: 28px;
+  background: radial-gradient(120% 140% at 100% 0%, #1c2a10 0%, var(--noir) 55%);
+  color: var(--blanc);
+  box-shadow: 0 30px 80px rgba(11, 13, 12, 0.25);
+}
+.offre__tag { display: inline-block; padding: 8px 20px; border: 1.5px solid var(--vert); border-radius: 99px; background: #1c2a10; color: var(--vert); font-size: 13px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; }
+.s .offre__titre { margin: 22px 0 12px; font-size: 54px; line-height: 1; letter-spacing: -0.035em; }
+.offre__fil { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 24px; font-weight: 800; font-style: italic; letter-spacing: -0.01em; color: var(--clair); }
+.offre__sep { color: var(--gris); font-style: normal; }
+.offre__liste { list-style: none; margin: 24px 0 30px; padding: 0; }
+.offre__liste li { position: relative; padding: 7px 0 7px 26px; font-size: 18px; font-weight: 500; }
+.offre__liste li::before { content: ''; position: absolute; left: 0; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--vert); }
+.papier .offre .btn-blanc.offre__bouton { width: 100%; max-width: 520px; min-height: 64px; justify-content: center; background: var(--blanc); color: var(--noir); font-size: 19px; font-weight: 800; }
+.papier .offre .btn-blanc.offre__bouton:hover { background: #fff; color: var(--noir); }
+.offre__passer { max-width: 520px; margin-top: 14px; text-align: center; font-size: 15px; }
+.papier .offre__passer a { color: var(--gris-clair); }
+.papier .offre__passer a:hover { color: var(--blanc); }
+.offre :focus-visible { outline-color: var(--vert); }
+.offre__visuel { position: relative; height: 440px; }
+.offre__couverture { position: absolute; left: 22%; top: 0; width: 56%; height: auto; border-radius: 6px; box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6); transform: rotate(-4deg); }
+.offre__page { position: absolute; width: 42%; height: auto; border: 3px solid var(--vert); border-radius: 8px; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5); }
+.offre__page--1 { left: 0; top: 90px; transform: rotate(-9deg); }
+.offre__page--2 { right: 0; top: 70px; transform: rotate(7deg); }
+.offre__badges { position: absolute; left: 50%; bottom: 0; display: flex; gap: 12px; margin: 0; padding: 0; list-style: none; transform: translateX(-50%); }
+.offre__badges li { min-width: 150px; padding: 10px 16px; border: 1px solid var(--filet); border-radius: 12px; background: var(--blanc); color: var(--noir); box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
+.offre__badges span { display: block; font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--vert-texte); }
+.offre__badges b { display: block; font-size: 17px; font-weight: 800; line-height: 1.15; }
+@media (max-width: 700px) {
+  .offre { grid-template-columns: 1fr; gap: 28px; padding: 36px 22px 32px; border-radius: 22px; }
+  .s .offre__titre { font-size: 36px; }
+  .offre__fil { font-size: 19px; }
+  .offre__liste li { font-size: 16px; }
+  .offre__visuel { height: 330px; order: -1; }
+  .offre__badges li { min-width: 0; }
 }

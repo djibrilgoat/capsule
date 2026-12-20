@@ -1,4 +1,4 @@
-// Site : bouton de téléchargement, pile de valeur, formulaire du guide, barre du bas, onglets, contact, apparitions.
+// Site : bouton de téléchargement, pile de valeur, formulaire du guide, onglets, contact, apparitions.
 (function () {
   'use strict';
 
@@ -11,7 +11,7 @@
   document.querySelectorAll('[data-cible]').forEach(function (lien) {
     lien.addEventListener('click', function () {
       var cible = lien.getAttribute('data-cible');
-      if (statut && !lien.closest('.fin, .barre')) statut.textContent = statut.getAttribute('data-' + cible);
+      if (statut && !lien.closest('.fin')) statut.textContent = statut.getAttribute('data-' + cible);
       var libelle = lien.querySelector('.cta__libelle');
       if (libelle && statut) {
         var initial = libelle.textContent;
@@ -81,17 +81,6 @@
           boutonGuide.textContent = texteGuide;
         });
     });
-  }
-
-  /* ---------- Barre du bas : après le héros, jusqu'à la section finale ---------- */
-  var barre = document.querySelector('[data-barre]');
-  var heros = document.getElementById('heros');
-  var fin = document.getElementById('final');
-  if (barre && heros && fin && 'IntersectionObserver' in window) {
-    var herosVu = true, finVue = false;
-    var majBarre = function () { barre.hidden = herosVu || finVue; };
-    new IntersectionObserver(function (e) { herosVu = e[e.length - 1].isIntersecting; majBarre(); }).observe(heros);
-    new IntersectionObserver(function (e) { finVue = e[e.length - 1].isIntersecting; majBarre(); }).observe(fin);
   }
 
   /* ---------- Pour qui : onglets de profils (flèches, Début, Fin) ---------- */
@@ -185,7 +174,7 @@
   // Ajoutées seulement par JavaScript : sans lui (ou avec « réduire les animations »), tout reste visible.
   if (!calme.matches && 'IntersectionObserver' in window) {
     var cibles = document.querySelectorAll(
-      '.bloc__titre, .surtitre--vert, .bloc__intro, .trois > li, .cycle > li, .garanties > li, .pile-v2 > li, .aussi-v2 > li, .faq-v2 details, .pq > div, .duo, .dessin-grand, ' +
+      '.bloc__titre, .surtitre--vert, .bloc__intro, .trois > li, .cycle > li, .garanties > li, .pile-v2 > li, .aussi-v2 > li, .faq-v2 details, .pq > div, .duo, .dessin-grand, .offre, ' +
       '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .pilier__points > li, .maison > li, .aussi > li, .comparatif, .comparatif__phrase, .partage__image, .partage__liste, .partage__garanties > li, .pas > li, .signature, .local, .faq details, ' +
       '.article > *, .reseaux > li, .formulaire .champ, .formulaire__pied'
     );

@@ -103,6 +103,22 @@ export const T = {
       },
     },
 
+    offre: {
+      tag: 'Offert',
+      titre: ['Un projet à 100K,', 'le guide offert.'],
+      fil: ['Habitudes', 'Plan', 'Fiches', 'Lancé.'],
+      liste: [
+        '62 pages à lire sur ton téléphone ou à imprimer en A5',
+        'Un plan de 12 semaines, semaine par semaine',
+        '13 fiches à remplir, dont la note de sortie',
+        'Rien à payer, même si tu n’installes jamais Capsule',
+      ],
+      bouton: 'Je veux le guide',
+      passer: 'Plus tard, je continue ma lecture',
+      badges: [['Plan', '12 semaines'], ['Fiches', '13 à remplir']],
+      alt: 'La couverture du guide Un projet à 100K et deux de ses pages',
+    },
+
     pile: {
       surtitre: 'Ce que tu reçois',
       titre: 'Tout ça. Gratuitement.',
@@ -229,7 +245,6 @@ export const T = {
       meta: (v) => `Version ${v} · Windows 10 et 11 · macOS 11 et plus (puces Apple)`,
     },
 
-    barre: { texte: '<b>Capsule</b> · gratuit · dix minutes pour démarrer', telecharger: 'Télécharger', guide: 'Recevoir le guide' },
   },
 
   en: {
@@ -330,6 +345,22 @@ export const T = {
         ],
         absence: 'While you were away: 2 commits from Léa, 1 note added.',
       },
+    },
+
+    offre: {
+      tag: 'Free',
+      titre: ['Un projet à 100K,', 'the free guide.'],
+      fil: ['Habits', 'Plan', 'Worksheets', 'Launched.'],
+      liste: [
+        '62 pages to read on your phone or print in A5',
+        'A 12-week plan, one week at a time',
+        '13 worksheets to fill in, including the exit note',
+        'Nothing to pay, even if you never install Capsule. The guide is in French.',
+      ],
+      bouton: 'I want the guide',
+      passer: 'Later, I will keep reading',
+      badges: [['Plan', '12 weeks'], ['Worksheets', '13 to fill in']],
+      alt: 'The cover of the guide Un projet à 100K and two of its pages',
     },
 
     pile: {
@@ -458,7 +489,6 @@ export const T = {
       meta: (v) => `Version ${v} · Windows 10 and 11 · macOS 11 and later (Apple chips)`,
     },
 
-    barre: { texte: '<b>Capsule</b> · free · ten minutes to get started', telecharger: 'Download', guide: 'Get the guide' },
   },
 };
 

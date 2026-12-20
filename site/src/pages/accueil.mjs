@@ -120,6 +120,28 @@ ${surtitre(a.surtitre, 'c')}
 </section>`;
 }
 
+// Le guide mis en avant, à la manière d'une fenêtre d'offre, mais posé dans la page : aucune fenêtre qui s'ouvre.
+function offre(x, f) {
+  const o = x.offre;
+  const fil = o.fil.map((m, i) => (i === o.fil.length - 1 ? `<b class="v">${m}</b>` : `<span>${m}</span>`)).join('<span class="offre__sep" aria-hidden="true">→</span>');
+  return `<section class="s papier offre-s" id="offre" aria-labelledby="offre-titre">
+<div class="offre">
+<div class="offre__texte">
+<p class="offre__tag">${o.tag}</p>
+<h2 id="offre-titre" class="offre__titre">${o.titre[0]}<br>${o.titre[1]}</h2>
+<p class="offre__fil">${fil}</p>
+<ul class="offre__liste">${o.liste.map((li) => `<li>${li}</li>`).join('')}</ul>
+<a class="btn-blanc offre__bouton" href="#guide">${o.bouton}</a>
+<p class="offre__passer"><a href="#avant-apres">${o.passer}</a></p>
+</div>
+<div class="offre__visuel" role="img" aria-label="${o.alt}">
+${img(f, 'guide-page-9', '', 'offre__page offre__page--1')}${img(f, 'guide-page-20', '', 'offre__page offre__page--2')}${img(f, 'guide-couverture', '', 'offre__couverture')}
+<ul class="offre__badges" aria-hidden="true">${o.badges.map(([k, v]) => `<li><span>${k}</span><b>${v}</b></li>`).join('')}</ul>
+</div>
+</div>
+</section>`;
+}
+
 function pile(x, l) {
   const p = x.pile, t = x.telechargement;
   const total = totalPile(l);
@@ -250,23 +272,13 @@ ${note(fi.note, 'c')}
 </section>`;
 }
 
-// Barre fixe du bas : apparaît après le héros, disparaît sur la section finale (site.js).
-function barre(x) {
-  const b = x.barre;
-  return `<div class="barre" data-barre hidden>
-<p class="barre__texte pour-ordi">${b.texte}</p>
-<a class="cta cta--petit seulement-windows" href="${windows}" data-cible="windows">${icones.telecharger()}<span class="cta__libelle">${b.telecharger}</span></a>
-<a class="cta cta--petit seulement-mac" href="${mac}" data-cible="mac">${icones.telecharger()}<span class="cta__libelle">${b.telecharger}</span></a>
-<a class="btn-blanc btn-blanc--petit pour-autres" href="#guide">${b.guide}</a>
-</div>`;
-}
-
 function corps(l, f) {
   const x = T[l];
   return [
     heros(x, l),
     probleme(x, f),
     cycle(x, f),
+    offre(x, f),
     dansApp(x),
     pile(x, l),
     guide(x, l, f),
@@ -276,7 +288,6 @@ function corps(l, f) {
     aussi(x, l),
     faq(x, l),
     fin(x),
-    barre(x),
   ].filter(Boolean).join('\n\n');
 }
 
