@@ -4,6 +4,7 @@ import config from '../../config.mjs';
 import { icones, symbole, cadre, fleche } from '../icones.mjs';
 import { lien } from '../gabarit.mjs';
 import { T, totalPile } from '../accueil-textes.mjs';
+import { icone } from '../fonctions-textes.mjs';
 
 const { windows, mac } = config.telechargements;
 
@@ -243,8 +244,8 @@ function aussi(x, l) {
   return `<section class="s papier papier--fonce" id="aussi" aria-labelledby="aussi-titre">
 ${surtitre(a.surtitre, 'kick--fonce c')}
 <h2 id="aussi-titre" class="c">${a.titre}</h2>
-<ul class="aussi-v2">${a.liste.map(([t, d]) => `<li><b>${t}</b><span>${d}</span></li>`).join('')}</ul>
-<p class="c lien-fort"><a href="${lien('fonctions', l)}">${a.lien}</a></p>
+<ul class="vehicules">${a.liste.map(([k, t, d]) => `<li><span class="vehicules__icone">${icone(k, 22)}</span><h3>${t}</h3><p>${d}</p></li>`).join('')}</ul>
+<div class="ctas c"><a class="btn-blanc" href="${lien('fonctions', l)}">${a.lien}<span aria-hidden="true">→</span></a></div>
 </section>`;
 }
 
@@ -280,12 +281,12 @@ function corps(l, f) {
     cycle(x, f),
     offre(x, f),
     dansApp(x),
+    aussi(x, l),
     pile(x, l),
     guide(x, l, f),
     garanties(x, l),
     equipage(x, l),
     pourQui(x),
-    aussi(x, l),
     faq(x, l),
     fin(x),
   ].filter(Boolean).join('\n\n');

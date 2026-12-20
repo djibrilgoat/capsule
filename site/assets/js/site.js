@@ -174,7 +174,7 @@
   // Ajoutées seulement par JavaScript : sans lui (ou avec « réduire les animations »), tout reste visible.
   if (!calme.matches && 'IntersectionObserver' in window) {
     var cibles = document.querySelectorAll(
-      '.bloc__titre, .surtitre--vert, .bloc__intro, .trois > li, .cycle > li, .garanties > li, .pile-v2 > li, .aussi-v2 > li, .faq-v2 details, .pq > div, .duo, .dessin-grand, .offre, ' +
+      '.bloc__titre, .surtitre--vert, .bloc__intro, .trois > li, .cycle > li, .garanties > li, .pile-v2 > li, .vehicules > li, .faq-v2 details, .pq > div, .duo, .dessin-grand, .offre, ' +
       '.profils__onglets, .profil__texte, .profil__orbite, .fonctions > li, .pilier__points > li, .maison > li, .aussi > li, .comparatif, .comparatif__phrase, .partage__image, .partage__liste, .partage__garanties > li, .pas > li, .signature, .local, .faq details, ' +
       '.article > *, .reseaux > li, .formulaire .champ, .formulaire__pied'
     );

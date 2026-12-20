@@ -1323,3 +1323,11 @@ mark.hl {
   .offre__visuel { height: 330px; order: -1; }
   .offre__badges li { min-width: 0; }
 }
+
+/* Ce qui fait avancer ton projet : les véhicules, avant le lien vers la page Fonctions */
+.vehicules { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin: 44px auto 0; padding: 0; }
+.vehicules li { padding: 26px; border: 1px solid var(--filet); border-radius: 20px; background: #fff; }
+.vehicules__icone { width: 46px; height: 46px; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 16px; border-radius: 14px; background: var(--noir); }
+.vehicules p { font-size: 15px; line-height: 1.5; color: var(--encre); }
+@media (max-width: 900px) { .vehicules { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 700px) { .vehicules { grid-template-columns: 1fr; } }
