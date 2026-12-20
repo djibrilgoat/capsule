@@ -1331,3 +1331,115 @@ mark.hl {
 .vehicules p { font-size: 15px; line-height: 1.5; color: var(--encre); }
 @media (max-width: 900px) { .vehicules { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 700px) { .vehicules { grid-template-columns: 1fr; } }
+
+/* =====================================================================
+   Téléphone, version minimaliste : tout centré, un titre, une phrase, un bouton pleine largeur.
+   Les détails restent sur ordinateur ; ici on ne garde que l'essentiel de chaque section.
+   ===================================================================== */
+@media (max-width: 700px) {
+  .s { padding: 56px 22px; text-align: center; }
+  .s h2 { font-size: 30px; line-height: 1.08; }
+  .kick { margin-bottom: 10px; }
+  .corps { margin-left: auto; margin-right: auto; font-size: 16px; }
+  .note { font-size: 24px; }
+  .ctas { flex-direction: column; align-items: stretch; }
+  .ctas .cta, .ctas .btn-blanc, .ctas .btn-contour, .telecharger .btn-blanc { width: 100%; justify-content: center; }
+
+  /* Héros : centré, une phrase, un bouton */
+  .heros-v2 { padding: 44px 22px 52px; gap: 36px; text-align: center; }
+  .heros-v2__titre { font-size: 38px; margin-bottom: 16px; }
+  .h2s { font-size: 18px; margin: 0 0 14px; }
+  .lead { margin: 0 auto 26px; font-size: 16px; }
+  .heros-v2 .meta { display: none; }
+  .mob-t { font-size: 14px; }
+  .app__corps { padding: 14px; }
+  .projet { padding: 18px; text-align: left; }
+
+  /* Problème : le titre, une phrase, le dessin */
+  .deux { gap: 28px; }
+  #probleme .corps + .corps, .bulles, #probleme .note { display: none; }
+  .dessin-grand figcaption { text-align: left; }
+
+  /* Cycle : quatre cartes en deux colonnes, dessin et titre seulement */
+  .cycle { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+  .cycle .cadre { padding: 14px 12px; }
+  .carte-dessin img { height: 64px; margin: 2px 0 8px; }
+  .carte-dessin p { display: none; }
+  .cycle h3 { font-size: 15px; }
+  .cycle .etiquette { font-size: 9px; padding: 2px 8px; }
+  #cycle > .note { display: none; }
+
+  /* Carte du guide */
+  .offre-s { padding-top: 0; }
+  .offre { padding: 28px 20px; text-align: left; }
+  .offre__visuel { height: 260px; }
+  .offre__badges { display: none; }
+  .offre__fil { font-size: 17px; }
+  .offre__liste { margin: 18px 0 22px; }
+  .offre__liste li:nth-child(n + 3) { display: none; }
+
+  /* Dans l'app : seulement l'écran du résultat */
+  .duo { margin-top: 28px; text-align: left; }
+  .duo > .ecran:first-child, .duo__fleche { display: none; }
+
+  /* Outils : deux colonnes, icône et titre */
+  .vehicules { grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 28px; }
+  .vehicules li { padding: 16px 12px; border-radius: 16px; }
+  .vehicules__icone { width: 40px; height: 40px; margin-bottom: 10px; border-radius: 12px; }
+  .vehicules h3 { font-size: 15px; }
+  .vehicules p { display: none; }
+
+  /* Pile : le nom et le montant, la justification derrière le « ? » */
+  #pile > .corps { display: none; }
+  .pile-v2 { margin-top: 28px; text-align: left; }
+  .pile-v2__ligne { grid-template-columns: 1fr auto; gap: 4px 12px; padding: 14px 0; }
+  .pile-v2__nom span, .pile-v2__desc { display: none; }
+  .pile-v2__nom b { font-size: 16px; }
+  .pile-v2__montant { font-size: 18px; }
+  .pile-v2__ligne--guide { padding: 14px; }
+  .total { justify-content: center; }
+
+  /* Guide */
+  .guide-v2 { text-align: left; }
+  .guide-v2__visuel { height: 300px; }
+  .gelules li:nth-child(n + 3) { display: none; }
+
+  /* Garanties, pour qui, questions */
+  .garanties { gap: 14px; margin-top: 28px; text-align: left; }
+  .phrase { font-size: 19px; margin-top: 32px; }
+  .pq { text-align: left; margin-top: 28px; }
+  .faq-v2 { margin-top: 24px; text-align: left; }
+  .faq-v2 summary { font-size: 16px; }
+  .fin { padding-top: 72px; padding-bottom: 72px; }
+}
+
+/* Premier écran épuré (ordinateur et téléphone) : la phrase principale, une phrase secondaire, les boutons. Tout centré. */
+.heros-v2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100svh - 110px);
+  padding: 96px 24px 110px;
+  text-align: center;
+}
+.heros-v2 > * { max-width: 1000px; }
+.heros-v2__titre { margin: 0 auto 24px; font-size: clamp(40px, 6.4vw, 88px); line-height: 0.96; }
+.heros-v2 .h2s { margin: 0 auto 40px; font-size: clamp(19px, 2vw, 26px); }
+.heros-v2 .telecharger { width: 100%; }
+.heros-v2 .ctas.c { margin-top: 0; }
+.heros-v2 .statut, .heros-v2 .note-os { margin: 16px auto 0; max-width: 520px; }
+.pour-autres-bloc { display: none; }
+[data-os='mobile'] .pour-autres-bloc,
+[data-os='linux'] .pour-autres-bloc { display: flex; }
+@media (max-width: 700px) {
+  .heros-v2 { min-height: calc(100svh - 120px); padding: 48px 22px 56px; }
+  .heros-v2__titre { font-size: 40px; }
+  .heros-v2__titre br { display: none; }
+  .heros-v2 .h2s { margin-bottom: 30px; font-size: 18px; }
+  .heros-v2 .ctas { width: 100%; }
+}
+.pour-autres-bloc .seulement-mobile,
+.pour-autres-bloc .seulement-linux { display: none; }
+[data-os='mobile'] .pour-autres-bloc .seulement-mobile,
+[data-os='linux'] .pour-autres-bloc .seulement-linux { display: inline-flex; }

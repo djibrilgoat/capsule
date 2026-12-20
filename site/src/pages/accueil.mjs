@@ -37,40 +37,20 @@ const ctas = (t, libelle) =>
 
 const surtitre = (texte, classe = '') => `<p class="kick${classe ? ' ' + classe : ''}">${texte}</p>`;
 
+// Premier écran : la phrase principale, une phrase secondaire et les boutons, centrés. Rien d'autre.
 function heros(x, l) {
-  const h = x.heros, f = h.fenetre, t = x.telechargement;
+  const h = x.heros, t = x.telechargement;
   return `<section class="s sombre heros-v2" id="heros" aria-labelledby="titre">
-<div class="heros-v2__texte">
 <h1 id="titre" class="heros-v2__titre">${h.h1[0]} <br>${h.h1[1]} <br><span class="v">${h.h1[2]}</span></h1>
 <p class="h2s">${h.h2s}</p>
-<p class="lead">${h.lead}</p>
 <div class="telecharger" id="telecharger">
-<div class="ctas pour-ordi">
+<div class="ctas c pour-ordi">
 ${ctas(t)}
 <a class="btn-contour" href="#guide">${h.guide}</a>
 </div>
-<div class="seulement-mobile"><p class="mob-t">${h.mobile}</p><a class="btn-blanc" href="#guide">${h.mobileBtn}</a></div>
-<div class="seulement-linux"><p class="mob-t">${h.linux}</p><a class="btn-blanc" href="#guide">${h.linuxBtn}</a></div>
+<div class="ctas c pour-autres-bloc"><a class="btn-blanc seulement-mobile" href="#guide">${h.mobileBtn}</a><a class="btn-blanc seulement-linux" href="#guide">${h.linuxBtn}</a></div>
 <p class="statut" role="status" data-statut data-windows="${t.lanceWindows}" data-mac="${t.lanceMac}" data-lance="${t.lance}"></p>
 <p class="note-os note-intel" data-intel hidden>${t.intel}</p>
-<p class="meta">${h.meta}</p>
-</div>
-</div>
-<div class="heros-v2__visuel">
-<p class="note note--heros">${h.note}${fleche('fleche')}</p>
-<div class="app" role="img" aria-label="${f.alt}">
-<div class="app__barre" aria-hidden="true"><span></span><span></span><span></span><b>Capsule</b></div>
-<div class="app__corps" aria-hidden="true">
-<div class="projet">
-<p class="projet__k">${f.surtitre}</p>
-<p class="projet__t">${f.projet}</p>
-<ol class="projet__etapes">${f.etapes.map(([e, k]) => `<li${k ? ` class="est-${k}"` : ''}>${e}</li>`).join('')}</ol>
-<div class="projet__arrivee"><span>${f.arrivee}</span><b>${f.compte} <i>${f.compteTexte}</i></b></div>
-<div class="projet__jauge"><span></span></div>
-<div class="projet__cartes"><div><span>${f.semaine}</span><b>${f.action}</b><em>${f.taille}</em></div><div><span>${f.bilan}</span><b>${f.bilanEtat}</b><em>${f.bilanQui}</em></div></div>
-</div>
-</div>
-</div>
 </div>
 </section>`;
 }
