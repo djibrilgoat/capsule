@@ -174,6 +174,8 @@ async function verifier({ externes }) {
       .replace(/<!doctype[^>]*>/i, '')
       .replace(/<[^>]+>/g, ' ');
     if (texte.includes('!')) signaler('point d’exclamation dans le texte');
+    // Pas de points médians entre les mots : on écrit des phrases.
+    if (texte.includes('·')) signaler('point médian « · » dans le texte');
     if (/\p{Extended_Pictographic}/u.test(texte.replace(/[©®™]/g, ''))) signaler('emoji dans le texte');
 
     // L'accueil et les pages du guide parlent à tous les porteurs de projet : aucun mot d'école.

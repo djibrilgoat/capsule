@@ -46,7 +46,7 @@ function profils(x) {
 <div class="profil__orbite">
 <div class="profil__orbite-tete"><p>ORBITE</p><span>${p.semaine}</span></div>
 <ul>${pr.items.map(([quand, quoi, alerte]) => `<li${alerte ? ' class="est-alerte"' : ''}><span>${quand}</span><span>${quoi}</span></li>`).join('')}</ul>
-<p class="profil__brief"><strong>Contrôle · </strong>${pr.brief}</p>
+<p class="profil__brief"><strong>Contrôle : </strong>${pr.brief}</p>
 </div>
 </div>`)
     .join('\n');
@@ -122,7 +122,7 @@ ${points(p.points)}
 
 function maquettePlan(m) {
   return `<div class="maquette plan" role="img" aria-label="${m.alt}" data-anime>
-<div class="maquette__tete"><span><b>ORBITE</b> · ${m.tete}</span><span>${m.jour}</span></div>
+<div class="maquette__tete"><span><b>ORBITE</b> ${m.tete}</span><span>${m.jour}</span></div>
 <ol class="plan__liste">
 ${m.lignes.map(([h, t, d, type]) => `<li class="plan__ligne plan__ligne--${type}"><span class="plan__heure">${h}</span><span class="plan__bloc"><strong>${t}</strong>${d ? `<span>${d}</span>` : ''}</span></li>`).join('\n')}
 </ol>
@@ -151,7 +151,7 @@ ${astres}
 
 function maquetteBriefing(m) {
   return `<div class="maquette brief" role="img" aria-label="${m.alt}" data-anime>
-<div class="maquette__tete"><span><b>CONTRÔLE</b> · ${m.tete}</span></div>
+<div class="maquette__tete"><span><b>CONTRÔLE</b> ${m.tete}</span></div>
 <p class="brief__resume">${m.resume}</p>
 <ul class="brief__points">${m.points.map(([t, src]) => `<li><span>${t}</span><em>${src}</em></li>`).join('')}</ul>
 <p class="brief__question">${m.question}<span class="brief__curseur"></span></p>

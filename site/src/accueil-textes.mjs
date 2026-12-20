@@ -24,7 +24,7 @@ export const T = {
       h2s: 'Avance comme un fondateur, avant d’en être un.',
       lead: 'Capsule est l’app gratuite qui fait avancer ton projet chaque semaine, même avec trois heures devant toi. Le lundi, tu sais quoi faire. Chaque tâche est à ta taille. Et rien ne se perd d’une séance à l’autre.',
       guide: 'Recevoir le guide offert',
-      meta: 'Gratuit · Windows et Mac · Tes données restent sur ton ordinateur · Code public',
+      meta: 'Gratuit, sur Windows et Mac. Tes données restent sur ton ordinateur, et le code est public.',
       mobile: 'Capsule s’installe sur ordinateur. Reçois le guide maintenant, avec le lien de Capsule pour ton ordi.',
       mobileBtn: 'Recevoir le guide et le lien',
       linux: 'Pas encore de version Linux. Le guide, lui, se lit partout.',
@@ -40,10 +40,10 @@ export const T = {
         compteTexte: '/ 20 personnes l’ont utilisé',
         semaine: 'Cette semaine',
         action: 'Écrire le texte de la page dons',
-        taille: 'S · 15 min · tête vide',
+        taille: '15 minutes, même la tête vide',
         bilan: 'Bilan du lundi',
         bilanEtat: 'Fait',
-        bilanQui: 'Léa · 2 actions',
+        bilanQui: 'Léa a 2 actions',
       },
     },
 
@@ -69,10 +69,10 @@ export const T = {
       titre: ['Un pas par semaine.', 'Au bout, un projet qu’on peut montrer.'],
       texte: 'Capsule découpe ton projet en semaines, et chaque semaine en actions qui tiennent dans tes soirées.',
       cartes: [
-        ['01 · Le lundi', 'semaine', 'Tu sais quoi faire · 3 min', 'Le bilan du lundi : ce qui a été fait, ce que vous avez décidé, la prochaine action de chacun. La semaine est réglée.'],
-        ['02 · La semaine', 'tailles', 'Des actions à ta taille', 'S, M ou L : 15 minutes, une heure ou trois. Même un soir où tu es vidé, il y a une tâche faite pour ce soir-là.'],
-        ['03 · Les coupures', 'hibernation', 'Rien ne se perd', 'Avant une semaine chargée, dix minutes pour noter où tu en es. Au retour, Capsule te remet dedans en dix minutes.'],
-        ['04 · Le résultat', 'porte', 'Quelque chose à montrer', 'Ta ligne d’arrivée se remplit. En un clic, une page montre où tu en es, pour un jury, un partenaire ou un recruteur.'],
+        ['Le lundi', 'semaine', 'Tu sais quoi faire en 3 minutes', 'Le bilan du lundi : ce qui a été fait, ce que vous avez décidé, la prochaine action de chacun. La semaine est réglée.'],
+        ['Pendant la semaine', 'tailles', 'Des actions à ta taille', 'S, M ou L : 15 minutes, une heure ou trois. Même un soir où tu es vidé, il y a une tâche faite pour ce soir-là.'],
+        ['Les coupures', 'hibernation', 'Rien ne se perd', 'Avant une semaine chargée, dix minutes pour noter où tu en es. Au retour, Capsule te remet dedans en dix minutes.'],
+        ['Le résultat', 'porte', 'Quelque chose à montrer', 'Ta ligne d’arrivée se remplit. En un clic, une page montre où tu en es, pour un jury, un partenaire ou un recruteur.'],
       ],
       note: 'et la semaine d’après, un pas de plus',
     },
@@ -83,17 +83,17 @@ export const T = {
       alt: 'Deux écrans de Capsule : le bilan du lundi avec la prochaine action de chacun, puis le point d’étape qui montre où en est le projet et sa ligne d’arrivée.',
       avant: {
         etiquette: 'Chaque lundi',
-        titre: 'Bilan du lundi · 3 minutes',
+        titre: 'Bilan du lundi, 3 minutes',
         lignes: [
           ['Fait cette semaine', 'Maquette de la page dons validée'],
           ['Décidé', 'Paiement via HelloAsso, pas de banque à brancher'],
-          ['Ta prochaine action', 'Écrire le texte de la page dons · S'],
-          ['Celle de Léa', 'Mettre la page en ligne · M'],
+          ['Ta prochaine action', 'Écrire le texte de la page dons, 15 minutes'],
+          ['Celle de Léa', 'Mettre la page en ligne, une heure'],
         ],
       },
       apres: {
         etiquette: 'Quand tu veux le montrer',
-        titre: 'Point d’étape · Site de l’asso',
+        titre: 'Point d’étape du site de l’asso',
         lignes: [
           ['Où on en est', 'Prototype, étape 3 sur 4'],
           ['Ligne d’arrivée', '12 personnes sur 20 l’ont déjà utilisé', true],
@@ -162,7 +162,7 @@ export const T = {
       piege: 'Ne remplis pas ce champ',
       apres: 'Tu le reçois tout de suite, et une copie par e-mail. Pas de spam.',
       lienConf: 'Comment on utilise ton e-mail',
-      note: 'tome 1 · le temps',
+      note: 'tome 1, sur le temps',
     },
 
     garanties: {
@@ -242,7 +242,7 @@ export const T = {
       note: 'un pas par semaine',
       texte: 'Capsule et le guide, gratuits. Dix minutes pour démarrer.',
       guide: 'Recevoir le guide offert',
-      meta: (v) => `Version ${v} · Windows 10 et 11 · macOS 11 et plus (puces Apple)`,
+      meta: (v) => `Version ${v}, pour Windows 10 et 11, et macOS 11 et plus sur puce Apple`,
     },
 
   },
@@ -268,7 +268,7 @@ export const T = {
       h2s: 'Move like a founder, before you are one.',
       lead: 'Capsule is the free app that moves your project forward every week, even with three hours to spare. On Monday, you know what to do. Every task is your size. And nothing gets lost between sessions.',
       guide: 'Get the free guide',
-      meta: 'Free · Windows and Mac · Your data stays on your computer · Open source',
+      meta: 'Free, on Windows and Mac. Your data stays on your computer, and the code is public.',
       mobile: 'Capsule installs on a computer. Get the guide now, with the Capsule link for your computer.',
       mobileBtn: 'Get the guide and the link',
       linux: 'No Linux version yet. The guide works everywhere.',
@@ -284,10 +284,10 @@ export const T = {
         compteTexte: '/ 20 people have used it',
         semaine: 'This week',
         action: 'Write the donation page text',
-        taille: 'S · 15 min · low energy',
+        taille: '15 minutes, even when you are drained',
         bilan: 'Monday review',
         bilanEtat: 'Done',
-        bilanQui: 'Léa · 2 actions',
+        bilanQui: 'Léa a 2 actions',
       },
     },
 
@@ -313,10 +313,10 @@ export const T = {
       titre: ['One step a week.', 'In the end, a project you can show.'],
       texte: 'Capsule breaks your project into weeks, and each week into actions that fit your evenings.',
       cartes: [
-        ['01 · Monday', 'semaine', 'You know what to do · 3 min', 'The Monday review: what got done, what you decided, everyone’s next action. The week is set.'],
-        ['02 · The week', 'tailles', 'Actions your size', 'S, M or L: 15 minutes, one hour or three. Even on an evening when you are drained, there is a task made for that evening.'],
-        ['03 · The breaks', 'hibernation', 'Nothing gets lost', 'Before a busy week, ten minutes to note where you are. When you return, Capsule gets you back in within ten minutes.'],
-        ['04 · The result', 'porte', 'Something to show', 'Your finish line fills up. In one click, a page shows where you are, for a jury, a partner or a recruiter.'],
+        ['Monday', 'semaine', 'You know what to do in 3 minutes', 'The Monday review: what got done, what you decided, everyone’s next action. The week is set.'],
+        ['During the week', 'tailles', 'Actions your size', 'S, M or L: 15 minutes, one hour or three. Even on an evening when you are drained, there is a task made for that evening.'],
+        ['The breaks', 'hibernation', 'Nothing gets lost', 'Before a busy week, ten minutes to note where you are. When you return, Capsule gets you back in within ten minutes.'],
+        ['The result', 'porte', 'Something to show', 'Your finish line fills up. In one click, a page shows where you are, for a jury, a partner or a recruiter.'],
       ],
       note: 'and the week after, one more step',
     },
@@ -327,17 +327,17 @@ export const T = {
       alt: 'Two Capsule screens: the Monday review with everyone’s next action, then the progress page showing where the project is and its finish line.',
       avant: {
         etiquette: 'Every Monday',
-        titre: 'Monday review · 3 minutes',
+        titre: 'Monday review, 3 minutes',
         lignes: [
           ['Done this week', 'Donation page mockup approved'],
           ['Decided', 'Payments through HelloAsso, no bank to connect'],
-          ['Your next action', 'Write the donation page text · S'],
-          ['Léa’s', 'Put the page online · M'],
+          ['Your next action', 'Write the donation page text, 15 minutes'],
+          ['Léa’s', 'Put the page online, one hour'],
         ],
       },
       apres: {
         etiquette: 'When you want to show it',
-        titre: 'Progress page · The club website',
+        titre: 'Progress page for the club website',
         lignes: [
           ['Where we are', 'Prototype, stage 3 of 4'],
           ['Finish line', '12 people out of 20 have already used it', true],
@@ -406,7 +406,7 @@ export const T = {
       piege: 'Do not fill in this field',
       apres: 'You get it right away, plus a copy by email. No spam.',
       lienConf: 'How we use your email',
-      note: 'volume 1 · time',
+      note: 'volume 1, about time',
     },
 
     garanties: {
@@ -486,7 +486,7 @@ export const T = {
       note: 'one step a week',
       texte: 'Capsule and the guide, free. Ten minutes to get started.',
       guide: 'Get the free guide',
-      meta: (v) => `Version ${v} · Windows 10 and 11 · macOS 11 and later (Apple chips)`,
+      meta: (v) => `Version ${v}, for Windows 10 and 11, and macOS 11 and later on Apple chips`,
     },
 
   },

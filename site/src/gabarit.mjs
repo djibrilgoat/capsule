@@ -50,7 +50,7 @@ const textes = {
       ['Contact', lien('contact', 'fr')],
       ['Code sur GitHub', config.depot],
     ],
-    concu: `Conçu par ${config.auteur} · Sans cookie ni traceur`,
+    concu: `Conçu par ${config.auteur}. Sans cookie ni traceur.`,
     ogAlt: 'Un projet à 100K : le guide offert avec Capsule, sur fond noir.',
   },
   en: {
@@ -76,7 +76,7 @@ const textes = {
       ['Contact', lien('contact', 'en')],
       ['Code on GitHub', config.depot],
     ],
-    concu: `Designed by ${config.auteur} · No cookies, no trackers`,
+    concu: `Designed by ${config.auteur}. No cookies, no trackers.`,
     ogAlt: 'Un projet à 100K: the free guide that comes with Capsule, on a black background.',
   },
 };
@@ -175,7 +175,7 @@ ${bandeau}
 ${contenu}
 </main>
 <footer class="pied">
-<p class="pied__marque">${symbole(22)}<span>© 2026 Capsule · v${config.version}</span></p>
+<p class="pied__marque">${symbole(22)}<span>© 2026 Capsule, version ${config.version}</span></p>
 <nav aria-label="${t.navPied}"><ul>${pied}</ul></nav>
 <p class="pied__concu">${t.concu}</p>
 </footer>

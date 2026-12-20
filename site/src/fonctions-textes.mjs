@@ -44,7 +44,7 @@ export const T = {
     description:
       'App gratuite pour Windows et Mac : tes apps de travail dans une fenêtre, tes tâches placées dans ton agenda, un briefing chaque matin. Tout reste chez toi.',
     scene: 'Le logo Capsule, une gélule qui s’ouvre, en orbite.',
-    surtitre: 'PROJETS · CLIENTS · JOB · ÉTUDES',
+    surtitre: 'PROJETS, CLIENTS, JOB, ÉTUDES',
     h1: ['TOUT TON TRAVAIL.', 'AU MÊME ENDROIT.'],
     intro:
       'Tu ouvres Capsule, ta journée est déjà rangée. Tes apps de travail dans une seule fenêtre, tes tâches posées dans les trous de ton agenda, et un briefing chaque matin par une IA qui ne quitte pas ton ordinateur.',
@@ -52,8 +52,8 @@ export const T = {
     ctaMac: 'Télécharger pour Mac',
     metaWindows: 'Windows 10 et 11, 64 bits',
     metaMac: 'macOS 11 et plus, puces Apple Silicon (M1 et suivantes)',
-    gratuit: `Gratuit · Version ${v}`,
-    finMeta: `Gratuit · Version ${v} · Windows et Mac`,
+    gratuit: `Gratuit, version ${v}`,
+    finMeta: `Gratuit, version ${v}, pour Windows et Mac`,
     aussiMac: 'Aussi sur Mac (Apple Silicon)',
     aussiWindows: 'Aussi sur Windows',
     mobile: 'Capsule s’installe sur ordinateur. Ouvre cette page depuis ton Windows ou ton Mac.',
@@ -70,8 +70,8 @@ export const T = {
       texte: 'Une app de bureau qui réunit tes apps de travail dans une seule fenêtre et relie leurs infos entre elles. Tu gardes tes outils. Capsule t’évite de courir de l’un à l’autre.',
       schema: 'Tes apps séparées entrent dans Capsule et ressortent en un seul écran : ta semaine.',
       semaine: 'TA SEMAINE',
-      lignes: ['Lun · Appel client 14h', 'Mar · Livrable + rendez-vous le même jour', 'Jeu · Facture n°12 à relancer'],
-      objectif: 'Objectif du lancement · 3 sur 5',
+      lignes: ['Lun, Appel client 14h', 'Mar, Livrable + rendez-vous le même jour', 'Jeu, Facture n°12 à relancer'],
+      objectif: 'Objectif du lancement, 3 sur 5',
       etapes: [
         ['Tu gardes tes apps', 'Tes mails, ton agenda, tes docs, tes outils clients ou de cours. Tu ne changes rien à ce que tu utilises déjà.'],
         ['Capsule les ouvre et les relie', 'Chaque app s’ouvre dans Capsule, dans la même fenêtre. Un mail, un fichier et une échéance qui parlent du même projet se retrouvent ensemble.'],
@@ -88,7 +88,7 @@ export const T = {
       onglets: '+19 onglets',
       recherche: 'Rechercher partout',
       bonjour: 'Bonjour. Mardi, trois choses comptent aujourd’hui.',
-      puces: ['10:00 · Point avec ton associé', '14:00 · Appel client Boulangerie', '18:00 · Dossier de financement à déposer, à finir ce matin'],
+      puces: ['10:00, Point avec ton associé', '14:00, Appel client Boulangerie', '18:00, Dossier de financement à déposer, à finir ce matin'],
       postit: 'Le devis du client, je l’ai envoyé ou pas ?',
       bulle: 'Il est où, le brief du client ?',
       notifs: ['Relance : facture n°12 toujours impayée', '27 messages non lus dans le groupe du projet', 'Rendez-vous à la banque dans 1 h'],
@@ -115,7 +115,7 @@ export const T = {
         titre: 'Ton projet, tes partenaires et ce qui reste à faire, sur une seule page.',
         texte: 'Que tu lances une boîte, une asso ou un projet perso, Capsule rassemble les mails, les fichiers, les tâches et les échéances du projet. Constellation montre tout ce qui s’y rattache, Objectifs te dit où tu en es.',
         apps: [['mail', 'Mails'], ['notes', 'Docs'], ['tableur', 'Tableur'], ['agenda', 'Agenda'], ['chat', 'Messagerie']],
-        items: [['Lun 10h', 'Point avec ton associé', 0], ['Mar', 'Dossier de financement à compléter', 0], ['Jeu 17h', 'Dépôt du dossier et rendez-vous banque le même jour', 1], ['Ven', 'Objectif du lancement · 2 étapes sur 4', 0]],
+        items: [['Lun 10h', 'Point avec ton associé', 0], ['Mar', 'Dossier de financement à compléter', 0], ['Jeu 17h', 'Dépôt du dossier et rendez-vous banque le même jour', 1], ['Ven', 'Objectif du lancement, 2 étapes sur 4', 0]],
         brief: 'Termine le dossier mercredi soir. Jeudi, garde ta journée pour préparer le rendez-vous.' },
       { cle: 'etudiant', label: 'Étudiant',
         titre: 'Tes cours, tes rendus et ton job étudiant dans la même semaine.',
@@ -127,13 +127,13 @@ export const T = {
         titre: 'Chaque client a son espace, avec ses mails, ses fichiers et ses factures.',
         texte: 'Tu ouvres le projet et tu vois le dernier échange, la maquette en cours et ce qui reste à facturer. Avant un appel, tout tient sur une page.',
         apps: [['mail', 'Mails'], ['design', 'Design'], ['facture', 'Factures'], ['visio', 'Visio'], ['agenda', 'Agenda']],
-        items: [['Lun', 'Boulangerie · maquette v2 envoyée', 0], ['Mer 14h', 'Appel de validation avec la Boulangerie', 0], ['Jeu', 'Facture n°12 en attente depuis 9 jours', 1], ['Ven', 'Devis à envoyer au nouveau client', 0]],
+        items: [['Lun', 'Boulangerie, maquette v2 envoyée', 0], ['Mer 14h', 'Appel de validation avec la Boulangerie', 0], ['Jeu', 'Facture n°12 en attente depuis 9 jours', 1], ['Ven', 'Devis à envoyer au nouveau client', 0]],
         brief: 'Relance la facture n°12 avant l’appel de mercredi. Le client sera en ligne, autant en parler.' },
       { cle: 'salarie', label: 'Salarié',
         titre: 'Tes réunions, tes dossiers et tes objectifs, sans jongler entre les outils de la boîte.',
         texte: 'Chaque matin, Contrôle te dit ce qui t’attend et ce qui a bougé depuis la veille. Le lundi, le point sur la semaine est prêt pour ta réunion d’équipe.',
         apps: [['mail', 'Mails'], ['agenda', 'Agenda'], ['tableur', 'Tableur'], ['chat', 'Messagerie'], ['visio', 'Visio']],
-        items: [['Lun 9h30', 'Point d’équipe hebdo', 0], ['Mar', 'Dossier fournisseur à relire', 0], ['Mer 11h', 'Deux réunions au même créneau', 1], ['Ven', 'Objectif du trimestre · 3 sur 5', 0]],
+        items: [['Lun 9h30', 'Point d’équipe hebdo', 0], ['Mar', 'Dossier fournisseur à relire', 0], ['Mer 11h', 'Deux réunions au même créneau', 1], ['Ven', 'Objectif du trimestre, 3 sur 5', 0]],
         brief: 'Mercredi 11h, deux réunions se chevauchent. Décale celle qui n’a pas encore d’ordre du jour.' },
       { cle: 'hybride', label: 'Un peu tout ça',
         titre: 'Salarié la journée, ton projet le soir ? Capsule mélange les profils.',
@@ -148,17 +148,17 @@ export const T = {
       titre: 'CE QUE FAIT CAPSULE.',
       liste: [
         ['accueil', 'Accueil', 'Toutes tes apps sur un écran. Tu cliques, l’app s’ouvre dans Capsule, au lieu d’un énième onglet.'],
-        ['orbite', 'Aujourd’hui · ta journée', 'Le briefing de Contrôle, tes prochaines actions et ton agenda. Tout ce qui a une date, sur une page.'],
-        ['constel', 'Constellations · tes projets', 'Choisis un projet. Capsule affiche les mails, fichiers, tâches et personnes qui s’y rattachent. Et tu peux le partager.'],
+        ['orbite', 'Aujourd’hui, ta journée', 'Le briefing de Contrôle, tes prochaines actions et ton agenda. Tout ce qui a une date, sur une page.'],
+        ['constel', 'Constellations, tes projets', 'Choisis un projet. Capsule affiche les mails, fichiers, tâches et personnes qui s’y rattachent. Et tu peux le partager.'],
         ['jauge', 'Objectifs', 'Lancer ton projet, signer 3 clients, valider ton année. Tu fixes le cap, Capsule suit où tu en es.'],
-        ['controle', 'Contrôle · ton assistant', 'Une IA qui tourne sur ton ordinateur. Briefing le matin, bilan le vendredi, et une réponse à « sur quoi je me concentre ? ».'],
+        ['controle', 'Contrôle, ton assistant', 'Une IA qui tourne sur ton ordinateur. Briefing le matin, bilan le vendredi, et une réponse à « sur quoi je me concentre ? ».'],
         ['recherche', 'Le Menu', 'Le bouton au centre du dock : toutes tes apps, la recherche et une question à Contrôle.'],
         ['hublots', 'Côte à côte', 'Deux à quatre apps dans la même fenêtre, et tes dispositions enregistrées.'],
       ],
     },
 
     partage: {
-      surtitre: 'NOUVEAU · PARTAGE DE CONSTELLATION',
+      surtitre: 'NOUVEAU : LE PARTAGE DE CONSTELLATION',
       titre: ['UN PROJET,', 'À DEUX.'],
       texte: 'Une Constellation, c’est un projet et tout ce qui y est relié : le dépôt GitHub, la page Notion, le dossier Drive, les échéances, les devis. Partage-la avec ton binôme : chacun l’a dans sa propre Capsule, et les modifications passent de l’un à l’autre.',
       image: 'Deux Capsule reliées par un lien chiffré, un cadenas au milieu.',
@@ -240,7 +240,7 @@ export const T = {
     description:
       'Free app for Windows and Mac: your work apps in one window, your tasks placed in your calendar, a briefing every morning. Everything stays on your computer.',
     scene: 'The Capsule logo, a capsule opening, in orbit.',
-    surtitre: 'PROJECTS · CLIENTS · JOB · STUDIES',
+    surtitre: 'PROJECTS, CLIENTS, JOB, STUDIES',
     h1: ['ALL YOUR WORK.', 'IN ONE PLACE.'],
     intro:
       'You open Capsule and your day is already in order. Your work apps in one window, your tasks placed in the gaps of your calendar, and a briefing every morning from an AI that never leaves your computer.',
@@ -248,8 +248,8 @@ export const T = {
     ctaMac: 'Download for Mac',
     metaWindows: 'Windows 10 and 11, 64-bit',
     metaMac: 'macOS 11 and later, Apple Silicon chips (M1 and newer)',
-    gratuit: `Free · Version ${v}`,
-    finMeta: `Free · Version ${v} · Windows and Mac`,
+    gratuit: `Free, version ${v}`,
+    finMeta: `Free, version ${v}, for Windows and Mac`,
     aussiMac: 'Also on Mac (Apple Silicon)',
     aussiWindows: 'Also on Windows',
     mobile: 'Capsule installs on a computer. Open this page on your Windows PC or your Mac.',
@@ -266,8 +266,8 @@ export const T = {
       texte: 'A desktop app that brings your work apps into one window and links their information together. You keep your tools. Capsule saves you from running between them.',
       schema: 'Your separate apps go into Capsule and come out as one screen: your week.',
       semaine: 'YOUR WEEK',
-      lignes: ['Mon · Client call 2pm', 'Tue · Deliverable + meeting the same day', 'Thu · Invoice #12 to chase'],
-      objectif: 'Launch goal · 3 of 5',
+      lignes: ['Mon, Client call 2pm', 'Tue, Deliverable + meeting the same day', 'Thu, Invoice #12 to chase'],
+      objectif: 'Launch goal, 3 of 5',
       etapes: [
         ['You keep your apps', 'Your mail, calendar, docs, client or class tools. You change nothing about what you already use.'],
         ['Capsule opens and links them', 'Each app opens inside Capsule, in the same window. An email, a file and a deadline about the same project end up together.'],
@@ -284,7 +284,7 @@ export const T = {
       onglets: '+19 tabs',
       recherche: 'Search everywhere',
       bonjour: 'Good morning. Tuesday, three things matter today.',
-      puces: ['10:00 · Check-in with your partner', '14:00 · Bakery client call', '18:00 · Funding application due, finish it this morning'],
+      puces: ['10:00, Check-in with your partner', '14:00, Bakery client call', '18:00, Funding application due, finish it this morning'],
       postit: 'The client quote, did I send it or not?',
       bulle: 'Where is the client brief?',
       notifs: ['Reminder: invoice #12 still unpaid', '27 unread messages in the project group', 'Bank meeting in 1 hour'],
@@ -311,7 +311,7 @@ export const T = {
         titre: 'Your project, your partners and what is left to do, on one page.',
         texte: 'Whether you are launching a company, a non-profit or a side project, Capsule gathers the project’s emails, files, tasks and deadlines. Constellation shows everything linked to it, Objectifs tells you where you stand.',
         apps: [['mail', 'Mail'], ['notes', 'Docs'], ['tableur', 'Spreadsheet'], ['agenda', 'Calendar'], ['chat', 'Messaging']],
-        items: [['Mon 10am', 'Check-in with your partner', 0], ['Tue', 'Funding application to complete', 0], ['Thu 5pm', 'Application due and bank meeting the same day', 1], ['Fri', 'Launch goal · 2 of 4 steps', 0]],
+        items: [['Mon 10am', 'Check-in with your partner', 0], ['Tue', 'Funding application to complete', 0], ['Thu 5pm', 'Application due and bank meeting the same day', 1], ['Fri', 'Launch goal, 2 of 4 steps', 0]],
         brief: 'Finish the application Wednesday evening. Keep Thursday free to prepare the meeting.' },
       { cle: 'etudiant', label: 'Student',
         titre: 'Your classes, your assignments and your student job in the same week.',
@@ -323,13 +323,13 @@ export const T = {
         titre: 'Each client has its own space, with its emails, files and invoices.',
         texte: 'You open the project and see the last exchange, the current mockup and what is left to invoice. Before a call, everything fits on one page.',
         apps: [['mail', 'Mail'], ['design', 'Design'], ['facture', 'Invoices'], ['visio', 'Video calls'], ['agenda', 'Calendar']],
-        items: [['Mon', 'Bakery · mockup v2 sent', 0], ['Wed 2pm', 'Sign-off call with the Bakery', 0], ['Thu', 'Invoice #12 pending for 9 days', 1], ['Fri', 'Quote to send to the new client', 0]],
+        items: [['Mon', 'Bakery, mockup v2 sent', 0], ['Wed 2pm', 'Sign-off call with the Bakery', 0], ['Thu', 'Invoice #12 pending for 9 days', 1], ['Fri', 'Quote to send to the new client', 0]],
         brief: 'Chase invoice #12 before Wednesday’s call. The client will be on the line, you might as well bring it up.' },
       { cle: 'salarie', label: 'Employee',
         titre: 'Your meetings, your files and your goals, without juggling the company’s tools.',
         texte: 'Every morning, Contrôle tells you what is ahead and what changed since yesterday. On Monday, the weekly review is ready for your team meeting.',
         apps: [['mail', 'Mail'], ['agenda', 'Calendar'], ['tableur', 'Spreadsheet'], ['chat', 'Messaging'], ['visio', 'Video calls']],
-        items: [['Mon 9:30am', 'Weekly team meeting', 0], ['Tue', 'Supplier file to review', 0], ['Wed 11am', 'Two meetings in the same slot', 1], ['Fri', 'Quarter goal · 3 of 5', 0]],
+        items: [['Mon 9:30am', 'Weekly team meeting', 0], ['Tue', 'Supplier file to review', 0], ['Wed 11am', 'Two meetings in the same slot', 1], ['Fri', 'Quarter goal, 3 of 5', 0]],
         brief: 'Wednesday 11am, two meetings overlap. Move the one that has no agenda yet.' },
       { cle: 'hybride', label: 'A bit of everything',
         titre: 'Employee by day, your project at night? Capsule mixes profiles.',
@@ -344,17 +344,17 @@ export const T = {
       titre: 'WHAT CAPSULE DOES.',
       liste: [
         ['accueil', 'Home', 'All your apps on one screen. You click, the app opens inside Capsule, instead of yet another tab.'],
-        ['orbite', 'Aujourd’hui · your day', 'Contrôle’s briefing, your next actions and your calendar. Everything that has a date, on one page.'],
-        ['constel', 'Constellations · your projects', 'Pick a project. Capsule shows the emails, files, tasks and people linked to it. And you can share it.'],
+        ['orbite', 'Aujourd’hui, your day', 'Contrôle’s briefing, your next actions and your calendar. Everything that has a date, on one page.'],
+        ['constel', 'Constellations, your projects', 'Pick a project. Capsule shows the emails, files, tasks and people linked to it. And you can share it.'],
         ['jauge', 'Objectifs', 'Launch your project, sign 3 clients, pass your year. You set the course, Capsule tracks where you stand.'],
-        ['controle', 'Contrôle · your assistant', 'An AI that runs on your computer. Morning briefing, Friday review, and an answer to “what should I focus on?”.'],
+        ['controle', 'Contrôle, your assistant', 'An AI that runs on your computer. Morning briefing, Friday review, and an answer to “what should I focus on?”.'],
         ['recherche', 'The Menu', 'The button in the middle of the dock: all your apps, search, and a question for Contrôle.'],
         ['hublots', 'Côte à côte', 'Two to four apps side by side in the same window, with your layouts saved.'],
       ],
     },
 
     partage: {
-      surtitre: 'NEW · CONSTELLATION SHARING',
+      surtitre: 'NEW: CONSTELLATION SHARING',
       titre: ['ONE PROJECT,', 'TWO PEOPLE.'],
       texte: 'A Constellation is a project and everything linked to it: the GitHub repo, the Notion page, the Drive folder, the deadlines, the quotes. Share it with your teammate: each of you has it in your own Capsule, and changes travel from one to the other.',
       image: 'Two Capsule apps joined by an encrypted link, a padlock in the middle.',
@@ -438,7 +438,7 @@ export const T2 = {
     noteHeros: 'dix minutes, et c’est rangé',
     orbite: {
       note: 'il s’est rempli tout seul',
-      surtitre: 'AUJOURD’HUI · TA JOURNÉE',
+      surtitre: 'AUJOURD’HUI, TA JOURNÉE',
       titre: ['TA JOURNÉE,', 'DÉJÀ ORGANISÉE.'],
       texte: 'Aujourd’hui répond à une seule question : où j’en suis aujourd’hui ? Capsule pose tes tâches dans les trous de ton vrai agenda, et ne touche jamais à un cours, une réunion ou une heure de travail.',
       points: [
@@ -452,8 +452,8 @@ export const T2 = {
         tete: 'Plan du jour',
         jour: 'Mardi',
         lignes: [
-          ['08:00', 'Cours · Droit des affaires', 'Agenda', 'fixe'],
-          ['10:15', 'Maquette du site Boulangerie', '1 h 30 · haute', 'bloc'],
+          ['08:00', 'Cours, Droit des affaires', 'Agenda', 'fixe'],
+          ['10:15', 'Maquette du site Boulangerie', '1 h 30, haute', 'bloc'],
           ['12:00', 'Pause', '', 'pause'],
           ['13:30', 'Fiche de révision, chapitre 4', '45 min', 'bloc'],
           ['15:00', 'Service au café', 'Agenda', 'fixe'],
@@ -465,7 +465,7 @@ export const T2 = {
 
     constellation: {
       note: 'tout le projet, sur une page',
-      surtitre: 'CONSTELLATION · TES PROJETS',
+      surtitre: 'CONSTELLATION, TES PROJETS',
       titre: ['ÉCLATÉ DANS 6 APPS.', 'RÉUNI SUR UNE PAGE.'],
       texte: 'Notion range des pages, Drive des fichiers, GitHub du code. Aucun ne relie le mail, le commit, la facture et le rendez-vous d’un même projet. Tu choisis un projet, et Constellation met tout ce qui le concerne sur un écran, juste avant ton appel ou ton rendu.',
       points: [
@@ -484,7 +484,7 @@ export const T2 = {
 
     controle: {
       note: 'à lire avec ton café',
-      surtitre: 'CONTRÔLE · TON ASSISTANT',
+      surtitre: 'CONTRÔLE, TON ASSISTANT',
       titre: ['UN BRIEFING CHAQUE MATIN.', 'SANS QUITTER TA MACHINE.'],
       texte: 'Contrôle est l’IA de Capsule. Elle lit ce que Capsule sait de ton travail et te dit par quoi commencer. Elle tourne sur ton ordinateur : tes clients, tes factures et tes notes restent chez toi.',
       points: [
@@ -521,13 +521,13 @@ export const T2 = {
         nom: 'Grille',
         entetes: ['Client', 'Montant', 'Statut'],
         lignes: [['Boulangerie', '1 800 €', 'Payé', 'ok'], ['Studio Nord', '950 €', 'En attente', 'attente'], ['Asso Vélo', '400 €', 'Payé', 'ok']],
-        total: '=SOMME(B2:B4) · 3 150 €',
+        total: '=SOMME(B2:B4) = 3 150 €',
         texte: 'Un tableur avec SOMME, SI, NB.SI, en français ou en anglais, et des erreurs expliquées. Copier-coller avec Excel et Google Sheets, import et export en .xlsx, menus déroulants en pastilles de couleur. Une grille se relie à un projet.',
       },
       minuteur: {
         nom: 'Minuteur',
         temps: '25:00',
-        objectif: 'Révisions · 31 h sur 40',
+        objectif: 'Révisions, 31 h sur 40',
         texte: 'Des séances de 25 ou 50 minutes, lancées depuis un bloc du plan du jour. Le minuteur reste visible en haut de l’écran, et chaque séance fait avancer tes objectifs, comme 40 heures de révisions avant les partiels.',
       },
     },
@@ -584,7 +584,7 @@ export const T2 = {
     noteHeros: 'ten minutes, and it’s sorted',
     orbite: {
       note: 'it filled itself in',
-      surtitre: 'AUJOURD’HUI · YOUR DAY',
+      surtitre: 'AUJOURD’HUI, YOUR DAY',
       titre: ['YOUR DAY,', 'ALREADY PLANNED.'],
       texte: 'Aujourd’hui answers one question: where do I stand today? Capsule places your tasks in the gaps of your real calendar, and never touches a class, a meeting or a work shift.',
       points: [
@@ -598,8 +598,8 @@ export const T2 = {
         tete: 'Day plan',
         jour: 'Tuesday',
         lignes: [
-          ['08:00', 'Class · Business law', 'Calendar', 'fixe'],
-          ['10:15', 'Bakery website mockup', '1 h 30 · high', 'bloc'],
+          ['08:00', 'Class, Business law', 'Calendar', 'fixe'],
+          ['10:15', 'Bakery website mockup', '1 h 30, high', 'bloc'],
           ['12:00', 'Break', '', 'pause'],
           ['13:30', 'Revision sheet, chapter 4', '45 min', 'bloc'],
           ['15:00', 'Café shift', 'Calendar', 'fixe'],
@@ -611,7 +611,7 @@ export const T2 = {
 
     constellation: {
       note: 'the whole project, one page',
-      surtitre: 'CONSTELLATION · YOUR PROJECTS',
+      surtitre: 'CONSTELLATION, YOUR PROJECTS',
       titre: ['SPREAD ACROSS 6 APPS.', 'BROUGHT TOGETHER ON ONE PAGE.'],
       texte: 'Notion stores pages, Drive stores files, GitHub stores code. None of them links the email, the commit, the invoice and the meeting of the same project. Pick a project, and Constellation puts everything about it on one screen, right before your call or your hand-in.',
       points: [
@@ -630,7 +630,7 @@ export const T2 = {
 
     controle: {
       note: 'best read over coffee',
-      surtitre: 'CONTRÔLE · YOUR ASSISTANT',
+      surtitre: 'CONTRÔLE, YOUR ASSISTANT',
       titre: ['A BRIEFING EVERY MORNING.', 'WITHOUT LEAVING YOUR COMPUTER.'],
       texte: 'Contrôle is Capsule’s AI. It reads what Capsule knows about your work and tells you where to start. It runs on your computer: your clients, invoices and notes stay with you.',
       points: [
@@ -667,13 +667,13 @@ export const T2 = {
         nom: 'Grille',
         entetes: ['Client', 'Amount', 'Status'],
         lignes: [['Bakery', '€1,800', 'Paid', 'ok'], ['Studio Nord', '€950', 'Pending', 'attente'], ['Bike club', '€400', 'Paid', 'ok']],
-        total: '=SUM(B2:B4) · €3,150',
+        total: '=SUM(B2:B4) = €3,150',
         texte: 'A spreadsheet with SUM, IF, COUNTIF, in French or English, with errors explained. Copy and paste with Excel and Google Sheets, .xlsx import and export, dropdowns as colored pills. A sheet links to a project.',
       },
       minuteur: {
         nom: 'Timer',
         temps: '25:00',
-        objectif: 'Revision · 31 h of 40',
+        objectif: 'Revision, 31 h of 40',
         texte: 'Sessions of 25 or 50 minutes, started from a block of the day plan. The timer stays visible at the top, and each session moves your goals forward, like 40 hours of revision before exams.',
       },
     },
