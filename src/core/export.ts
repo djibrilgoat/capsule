@@ -12,7 +12,7 @@ export async function exporterDonnees(): Promise<number> {
     n += rows.length;
   }
   const blob = new Blob(
-    [JSON.stringify({ format: 'capsule-export', version: 1, exporte_le: new Date().toISOString(), utilisateur: getCurrentUser()?.email, donnees: data }, null, 2)],
+    [JSON.stringify({ format: 'capsule-export', version: 1, exporte_le: new Date().toISOString(), utilisateur: getCurrentUser()?.prenom, donnees: data }, null, 2)],
     { type: 'application/json' },
   );
   const a = document.createElement('a');

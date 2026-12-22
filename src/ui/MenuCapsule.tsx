@@ -1,12 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '../brand/icons';
 import { vueInterne } from '../core/catalogue';
-import { phraseSources, poserQuestion, type ReponseControle } from '../core/controle';
 import { GROUPES, rechercher, type Resultat } from '../core/recherche';
 import { ajouterTache } from '../core/taches';
-import { RefsChips } from '../screens/Orbite';
 import { NouveauProjet } from '../screens/projets/modales';
 import { FenetreSaisie, SaisieProjet } from './SaisieRapide';
+import { DonnerAvis } from './Avis';
 import { lireSaisie } from '../core/memoire';
 import { useNoyau } from '../state/noyau';
 import { demanderOngletProjet, useOverlay, useUi, type Vue } from '../state/ui';
@@ -19,10 +18,12 @@ import { demanderOngletProjet, useOverlay, useUi, type Vue } from '../state/ui';
 export function MenuCapsule() {
   const { palette, setPalette } = useUi();
   const [projet, setProjet] = useState(false);
+  const [avis, setAvis] = useState(false);
   return (
     <>
-      {palette && <Panneau onClose={() => setPalette(false)} onNouveauProjet={() => setProjet(true)} />}
+      {palette && <Panneau onClose={() => setPalette(false)} onNouveauProjet={() => setProjet(true)} onAvis={() => setAvis(true)} />}
       {projet && <NouveauProjet onClose={() => setProjet(false)} />}
+      {avis && <DonnerAvis onClose={() => setAvis(false)} />}
       <FenetreSaisie />
     </>
   );
@@ -34,16 +35,14 @@ type Ligne =
   | { k: 'decision'; texte: string }
   | { k: 'resultat'; r: Resultat };
 
-const QUESTION = /\?\s*$|^(pourquoi|comment|quand|quel|quelle|quels|quelles|qu[e’']|que|qui|combien|sur quoi|est-ce|où)\b/i;
+const QUESTION = /\?\s*$|^(pourquoi|comment|quand|quel|quelle|quels|quelles|qu[e’']|que|qui|combien|sur quoi|est-ce|où|salut|bonjour|bonsoir|coucou|hello|hey|merci|aide|aide-moi|peux-tu|tu peux|dis-moi|explique|conseille)\b/i;
 
-function Panneau({ onClose, onNouveauProjet }: { onClose: () => void; onNouveauProjet: () => void }) {
+function Panneau({ onClose, onNouveauProjet, onAvis }: { onClose: () => void; onNouveauProjet: () => void; onAvis: () => void }) {
   useOverlay(true);
   const n = useNoyau();
-  const { aller, accueil, ouvrirApp, toast, menuQuestion, lancerVisite } = useUi();
+  const { aller, accueil, ouvrirApp, toast, menuQuestion, lancerVisite, ouvrirControle } = useUi();
   const [q, setQ] = useState(menuQuestion ?? '');
   const [sel, setSel] = useState(0);
-  const [rep, setRep] = useState<ReponseControle | null>(null);
-  const [busy, setBusy] = useState(false);
   const [decision, setDecision] = useState<string | null>(null);
   const [genreDec, setGenreDec] = useState<'decision' | 'appris'>('decision');
   const input = useRef<HTMLInputElement>(null);
@@ -51,12 +50,9 @@ function Panneau({ onClose, onNouveauProjet }: { onClose: () => void; onNouveauP
 
   useEffect(() => {
     input.current?.focus();
-    if (menuQuestion?.trim()) void demander(menuQuestion);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   useEffect(() => {
     setSel(0);
-    setRep(null);
   }, [q]);
   useEffect(() => {
     liste.current?.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
@@ -110,14 +106,8 @@ function Panneau({ onClose, onNouveauProjet }: { onClose: () => void; onNouveauP
     return out;
   }, [q, res]);
 
-  async function demander(texte: string) {
-    setBusy(true);
-    try {
-      setRep(await poserQuestion(texte.trim(), n.noyau));
-    } finally {
-      setBusy(false);
-    }
-  }
+  // Une question part dans le panneau de Contrôle, où la conversation continue.
+  const demander = (texte: string) => ouvrirControle(texte);
 
   function choisir(r: Resultat) {
     onClose();
@@ -201,7 +191,7 @@ function Panneau({ onClose, onNouveauProjet }: { onClose: () => void; onNouveauP
             ref={input}
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Cherche, ou pose une question à Contrôle…"
+            placeholder="Cherche, ou écris à Contrôle…"
             role="combobox"
             aria-expanded={lignes.length > 0}
             aria-controls="menu-liste"
@@ -224,30 +214,6 @@ function Panneau({ onClose, onNouveauProjet }: { onClose: () => void; onNouveauP
 
         {decision !== null ? (
           <SaisieProjet texteInitial={decision} genreInitial={genreDec} onClose={onClose} />
-        ) : rep || busy ? (
-          <div className="menu-reponse" aria-live="polite">
-            {busy && !rep ? (
-              <p className="muted">Contrôle cherche dans tes données…</p>
-            ) : rep ? (
-              <>
-                <p className="kicker">Contrôle · l’assistant · « {rep.question} »</p>
-                <p style={{ fontSize: 17, fontWeight: 600 }}>{rep.intro}</p>
-                {rep.points.length > 0 && (
-                  <ol>
-                    {rep.points.map((p, i) => (
-                      <li key={i}>
-                        {p.texte}
-                        <RefsChips refs={p.refs} />
-                      </li>
-                    ))}
-                  </ol>
-                )}
-                <p className="small muted">
-                  {phraseSources(rep.sources)} Contrôle conseille, il ne fait rien sans toi.
-                </p>
-              </>
-            ) : null}
-          </div>
         ) : q.trim() ? (
           <div className="palette-list" id="menu-liste" role="listbox" ref={liste} aria-label="Résultats">
             {lignes.map((l, i) => {
@@ -312,12 +278,13 @@ function Panneau({ onClose, onNouveauProjet }: { onClose: () => void; onNouveauP
                   <Icon name="plus" size={18} />
                   <span className="strong">Créer un projet</span>
                 </button>
-                <button className="menu-pill" onClick={() => { setQ('Sur quoi devrais-je me concentrer ?'); void demander('Sur quoi devrais-je me concentrer ?'); }}>
+                <button className="menu-pill" onClick={() => ouvrirControle()}>
                   <Icon name="controle" size={18} />
-                  <span>
-                    <span className="strong">Contrôle</span>
-                    <span className="tiny muted"> · pose une question</span>
-                  </span>
+                  <span className="strong">Parler à Contrôle</span>
+                </button>
+                <button className="menu-pill" onClick={() => { onClose(); onAvis(); }}>
+                  <Icon name="messagerie" size={18} />
+                  <span className="strong">Donner mon avis</span>
                 </button>
                 <button className="menu-pill" onClick={() => lancerVisite('ancien')}>
                   <Icon name="lecture" size={18} />

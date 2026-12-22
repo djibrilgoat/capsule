@@ -56,3 +56,40 @@ export async function decryptBytes(keyHex: string, ivHex: string, data: ArrayBuf
   const out = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromHex(ivHex) }, await aesKey(keyHex), data);
   return new Uint8Array(out);
 }
+
+/**
+ * Enveloppe : la clé de la base, chiffrée par une autre clé (mot de passe ou clé de secours).
+ * Changer ou retirer le mot de passe ne touche donc jamais à la base elle-même.
+ */
+export interface Enveloppe {
+  salt: string;
+  iv: string;
+  data: string;
+}
+
+export async function envelopper(cleHex: string, secret: string): Promise<Enveloppe> {
+  const salt = randomHex(16);
+  const k = await deriveKeyHex(secret, salt);
+  const { iv, data } = await encryptBytes(k, fromHex(cleHex));
+  return { salt, iv, data: toHex(data) };
+}
+
+/** Renvoie la clé, ou null si le secret est faux. */
+export async function ouvrirEnveloppe(e: Enveloppe, secret: string): Promise<string | null> {
+  try {
+    const k = await deriveKeyHex(secret, e.salt);
+    return toHex(await decryptBytes(k, e.iv, fromHex(e.data).buffer));
+  } catch {
+    return null;
+  }
+}
+
+/** Clé de secours lisible : 6 groupes de 4 caractères, sans 0/O ni 1/I. */
+const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+export function codeSecours(): string {
+  const b = new Uint8Array(24);
+  crypto.getRandomValues(b);
+  const c = [...b].map((x) => ALPHABET[x % 32]).join('');
+  return c.match(/.{4}/g)!.join('-');
+}
+export const normaliserCode = (c: string) => c.toUpperCase().replace(/[^A-Z0-9]/g, '');

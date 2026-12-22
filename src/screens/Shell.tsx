@@ -72,7 +72,7 @@ export function Shell() {
  * Aujourd'hui, Menu (la grille de tout le reste) et Constellations ; Réglages et Verrouiller en bas.
  */
 function Dock() {
-  const { vue, aller, accueil, screen } = useUi();
+  const { vue, aller, accueil, screen, controle, ouvrirControle, fermerControle } = useUi();
   const { signOut } = useSession();
   const [aujourdhui, constellations] = VUES_CAPSULE;
   const surMenu = screen === 'home';
@@ -99,6 +99,7 @@ function Dock() {
       {entree({ id: 'aujourdhui', icone: aujourdhui.icone, nom: aujourdhui.nom, label: aujourdhui.label, titre: `${aujourdhui.nom} · ${aujourdhui.sens} (${MOD} 1)`, actif: !surMenu && vue === 'orbite', onClick: () => aller('orbite') })}
       {entree({ id: 'menu', icone: 'accueil', nom: 'Menu', label: 'Menu : toutes tes apps et tes outils', titre: 'Menu · toutes tes apps et tes outils', actif: surMenu, onClick: accueil })}
       {entree({ id: 'constellations', icone: constellations.icone, nom: constellations.nom, court: 'Projets', label: constellations.label, titre: `${constellations.nom} · ${constellations.sens} (${MOD} 2)`, actif: !surMenu && vue === 'constellation', onClick: () => aller('constellation') })}
+      {entree({ id: 'controle', icone: 'controle', nom: 'Contrôle', label: 'Contrôle : parler à ton assistant', titre: `Contrôle · ton assistant (${MOD} I)`, actif: controle.ouvert, onClick: () => (controle.ouvert ? fermerControle() : ouvrirControle()) })}
       <span className="spacer" style={{ flex: 1 }} />
       <span className="dock-sep" />
       {entree({ id: 'reglages', icone: 'reglages', nom: 'Réglages', label: 'Réglages', titre: 'Réglages', actif: !surMenu && vue === 'reglages', onClick: () => aller('reglages') })}
@@ -137,7 +138,6 @@ export function MenuProfil() {
         <>
           <div style={{ padding: '8px 14px 10px' }}>
             <p className="strong">{user.prenom}</p>
-            <p className="small muted">{user.email}</p>
           </div>
           <div className="menu-sep" />
           <MenuItem icon="reglages" onClick={() => { close(); aller('reglages'); }}>

@@ -42,13 +42,13 @@ export function nomVue(v: Vue, avecSens = false): string {
  */
 export function Home() {
   const { apps, alertes } = useNoyau();
-  const { aller, ouvrirApp, ouvrirMenu } = useUi();
+  const { aller, ouvrirApp, ouvrirMenu, ouvrirControle } = useUi();
   // Les outils faits maison déjà installés comme apps n'ont pas besoin d'une deuxième tuile.
   const vuesApps = new Set<string>(apps.filter((a) => a.etat !== 'masquee').map((a) => vueInterne(a.url) ?? ''));
   const tuilesCapsule: { vue: Vue | 'controle'; nom: string; sens: string; icone: string; label: string }[] = [
     ...VUES_CAPSULE,
     { vue: 'objectifs', nom: 'Objectifs', sens: 'ce que tu vises', icone: 'objectifs', label: 'Objectifs, ce que tu vises' },
-    { vue: 'controle', nom: 'Contrôle', sens: 'ton assistant', icone: 'controle', label: 'Contrôle, pose une question à ton assistant' },
+    { vue: 'controle', nom: 'Contrôle', sens: 'ton assistant', icone: 'controle', label: 'Contrôle, parle à ton assistant' },
     ...OUTILS_CAPSULE.filter((o) => o.vue !== 'objectifs' && !vuesApps.has(o.vue)).map((o) => ({ vue: o.vue, nom: o.nom, sens: o.sens, icone: o.icone, label: `${o.nom}, ${o.sens}` })),
   ];
   const { reordonner } = useAppActions();
@@ -82,7 +82,7 @@ export function Home() {
 
         <nav aria-label="Apps" className="tiles">
           {tuilesCapsule.map((v) => (
-            <button key={v.vue} className="tile" title={`${v.nom} · ${v.sens}`} onClick={() => (v.vue === 'controle' ? ouvrirMenu('') : aller(v.vue))} aria-label={v.label}>
+            <button key={v.vue} className="tile" title={`${v.nom} · ${v.sens}`} onClick={() => (v.vue === 'controle' ? ouvrirControle() : aller(v.vue))} aria-label={v.label}>
               <span className="tile-icon">
                 <Icon name={v.icone} size={38} stroke={1.6} />
               </span>

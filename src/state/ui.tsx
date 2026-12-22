@@ -49,6 +49,10 @@ interface UiValue {
   /** Ouvre le Menu, avec une question pour Contrôle si besoin. */
   ouvrirMenu: (question?: string) => void;
   menuQuestion: string | null;
+  /** Contrôle, l'assistant : un panneau de conversation, ouvert depuis n'importe quel écran. */
+  controle: { ouvert: boolean; question: string | null; n: number };
+  ouvrirControle: (question?: string) => void;
+  fermerControle: () => void;
   /** Saisie rapide : une tâche, une décision, un appris ou une idée, sans ouvrir le projet. */
   saisie: boolean;
   setSaisie: (o: boolean) => void;
@@ -96,6 +100,12 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [theme, setThemeState] = useState<Theme>(user.theme ?? 'nuit');
   const [palette, setPaletteState] = useState(false);
   const [menuQuestion, setMenuQuestion] = useState<string | null>(null);
+  const [controle, setControle] = useState<{ ouvert: boolean; question: string | null; n: number }>({ ouvert: false, question: null, n: 0 });
+  const ouvrirControle = useCallback((q?: string) => {
+    setPaletteState(false);
+    setControle((c) => ({ ouvert: true, question: q?.trim() || null, n: c.n + 1 }));
+  }, []);
+  const fermerControle = useCallback(() => setControle((c) => ({ ...c, ouvert: false, question: null })), []);
   const [visite, setVisite] = useState<'ancien' | 'nouveau' | null>(null);
   const [saisie, setSaisie] = useState(false);
   const setPalette = useCallback((o: boolean) => {
@@ -188,10 +198,10 @@ export function UiProvider({ children }: { children: ReactNode }) {
   );
 
   const aller = useCallback((v: Vue, opts?: { projetId?: string | null; question?: string | null }) => {
-    // Contrôle n'a plus de page : ses questions passent par le Menu.
+    // Contrôle n'a pas de page : c'est un panneau de conversation, par-dessus l'écran en cours.
     if (v === 'controle') {
-      setMenuQuestion(opts?.question ?? '');
-      setPaletteState(true);
+      setPaletteState(false);
+      setControle((c) => ({ ouvert: true, question: opts?.question?.trim() || null, n: c.n + 1 }));
       return;
     }
     setScreen('app');
@@ -275,6 +285,9 @@ export function UiProvider({ children }: { children: ReactNode }) {
         setPalette,
         ouvrirMenu,
         menuQuestion,
+        controle,
+        ouvrirControle,
+        fermerControle,
         saisie,
         setSaisie,
         visite,

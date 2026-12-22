@@ -2,11 +2,13 @@ import { activerSons, sonsActifs } from '../lib/sons';
 import { TitreAide } from '../ui/Aide';
 import { useEffect, useState } from 'react';
 import { Icon } from '../brand/icons';
-import { deleteAccount, getCurrentUser } from '../core/auth';
+import { deleteAccount, estVerrouille, getCurrentUser, profilCourant, retirerMotDePasse } from '../core/auth';
+import { ChoisirMotDePasse } from '../ui/Verrou';
+import { DonnerAvis } from '../ui/Avis';
 import { PROFILS } from '../core/catalogue';
 import { CONNECTEURS, connecteur } from '../core/connecteurs';
 import { enregistrerReglagesControle, reglagesControle, type ReglagesControle } from '../core/controle';
-import { MODELE_DEFAUT, etatOllama, prepareModele, type EtatMoteur } from '../core/controle/ollama';
+import { MODELES, etatOllama, prepareModele, type EtatMoteur } from '../core/controle/ollama';
 import { aExemple, chargerExemple, retirerExemple } from '../core/demo';
 import type { App, EspaceType } from '../core/models';
 import { deleteAppSecrets } from '../core/secrets';
@@ -16,7 +18,7 @@ import { telechargerCapture } from '../core/capture';
 import { configurerSauvegarde, disponible as sauvegardeDispo, sauvegarderMaintenant } from '../core/sauvegarde';
 import { insert, remove, update } from '../core/repo';
 import { fmtRelatif } from '../lib/dates';
-import { MOD, isTauri } from '../platform';
+import { MOD, isTauri, openExternal } from '../platform';
 import { chercherMiseAJour, type MiseAJour } from '../platform/updates';
 import { demarrageAuto } from '../platform/fenetre';
 import { useNoyau } from '../state/noyau';
@@ -108,7 +110,12 @@ export function Reglages() {
           ))}
         </nav>
         <div className="stack">
-          {section === 'profil' && <Profil />}
+          {section === 'profil' && (
+            <>
+              <Profil />
+              <Verrouillage />
+            </>
+          )}
           {section === 'outils' && <Outils />}
           {section === 'rituel' && <RituelReglages />}
           {section === 'espaces' && <Espaces />}
@@ -133,9 +140,6 @@ function Profil() {
       <div className="form-grid">
         <Field label="Prénom">
           <input className="input" value={prenom} onChange={(e) => { setPrenom(e.target.value); setOk(false); }} />
-        </Field>
-        <Field label="E-mail" hint="Identifie ton profil local. Les comptes en ligne arrivent avec la bêta.">
-          <input className="input" value={user.email} readOnly />
         </Field>
       </div>
       <div className="inline" style={{ justifyContent: 'space-between' }}>
@@ -400,6 +404,7 @@ function ControleReglages() {
   const [etat, setEtat] = useState<EtatMoteur | null>(null);
   const [prep, setPrep] = useState<{ pct: number; statut: string } | null>(null);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [autre, setAutre] = useState(false);
   const verifier = (m: string) => void etatOllama(m).then(setEtat);
   useEffect(() => {
     void reglagesControle().then((r) => {
@@ -411,16 +416,31 @@ function ControleReglages() {
   const save = async (r: ReglagesControle) => {
     setReg(r);
     await enregistrerReglagesControle(r);
+    verifier(r.modele);
+  };
+  const installe = (m: string) => !!etat?.modeles.some((x) => x === m || x === `${m}:latest`);
+  const preparer = async (m: string) => {
+    setErreur(null);
+    setPrep({ pct: 0, statut: 'démarrage' });
+    try {
+      await save({ ...reg, modele: m });
+      await prepareModele(m, (pct, statut) => setPrep({ pct, statut }));
+      setPrep(null);
+      verifier(m);
+    } catch (e) {
+      setPrep(null);
+      setErreur((e as Error).message);
+    }
   };
   return (
     <section className="card card-col">
-      <TitreAide niveau="h2" className="kicker" titre="Contrôle · IA locale" aide={"Contrôle tourne sur ton ordinateur : aucune donnée ne sort, aucun coût par utilisation. Les alertes sont calculées sans IA et restent actives dans tous les cas."} />
+      <TitreAide niveau="h2" className="kicker" titre="Contrôle · IA locale" aide={"Contrôle tourne sur ton ordinateur : aucune donnée ne sort, aucun coût par utilisation. Sans IA locale, il répond en mode simple. Les alertes marchent dans tous les cas."} />
       <div className="field">
         Moteur
         <div className="segmented" role="group" aria-label="Moteur" style={{ alignSelf: 'flex-start' }}>
           {(
             [
-              ['auto', 'Modèle local si présent'],
+              ['auto', 'IA locale si présente'],
               ['regles', 'Mode simple'],
               ['off', 'Désactivé'],
             ] as const
@@ -431,38 +451,63 @@ function ControleReglages() {
           ))}
         </div>
       </div>
-      <div className="form-grid">
-        <Field label="Modèle" hint="Un petit modèle ouvert de 3 à 4 milliards de paramètres (8 Go de mémoire conseillés).">
-          <input className="input" value={reg.modele} onChange={(e) => setReg({ ...reg, modele: e.target.value })} onBlur={() => { void save(reg); verifier(reg.modele); }} />
-        </Field>
-      </div>
       <div className="inline">
         <span className={`tag${etat?.pret ? ' soft' : etat?.disponible ? '' : ' outline'}`}>
-          {etat === null ? 'Vérification…' : etat.pret ? `Prêt · ${etat.modele}` : etat.disponible ? 'Ollama détecté · modèle absent' : 'Ollama non détecté'}
+          {etat === null ? 'Vérification…' : etat.utilise ? `Prêt · ${etat.utilise}` : etat.disponible ? 'Ollama détecté · aucun modèle' : 'Ollama non détecté'}
         </span>
         <button className="btn btn-sm" onClick={() => verifier(reg.modele)}>
           Vérifier
         </button>
-        {etat?.disponible && !etat.pret && !prep && (
-          <button
-            className="btn btn-sm btn-soft"
-            onClick={async () => {
-              setErreur(null);
-              setPrep({ pct: 0, statut: 'démarrage' });
-              try {
-                await prepareModele(reg.modele, (pct, statut) => setPrep({ pct, statut }));
-                setPrep(null);
-                verifier(reg.modele);
-              } catch (e) {
-                setPrep(null);
-                setErreur((e as Error).message);
-              }
-            }}
-          >
-            Préparer Contrôle (2 à 3 Go)
-          </button>
-        )}
       </div>
+      {etat && !etat.disponible && (
+        <div className="stack-sm">
+          <p className="small">L’IA locale passe par Ollama, un logiciel gratuit. Installe-le, puis reviens ici et clique sur Vérifier.</p>
+          <button className="btn btn-primary" style={{ alignSelf: 'flex-start' }} onClick={() => void openExternal('https://ollama.com/download')}>
+            <Icon name="externe" size={16} />
+            Installer Ollama
+          </button>
+        </div>
+      )}
+      {etat?.disponible && (
+        <div className="field">
+          Modèle
+          <div className="stack-sm">
+            {MODELES.map((m) => (
+              <div key={m.id} className="row" style={{ gap: 10 }}>
+                <span className="grow">
+                  <span className="strong">{m.nom}</span>
+                  <span className="small muted">
+                    {' '}
+                    · {m.id} · {m.poids}, {m.memoire}
+                  </span>
+                </span>
+                {installe(m.id) ? (
+                  reg.modele === m.id ? (
+                    <span className="tag soft">Choisi</span>
+                  ) : (
+                    <button className="btn btn-sm" onClick={() => void save({ ...reg, modele: m.id })}>
+                      Choisir
+                    </button>
+                  )
+                ) : (
+                  <button className="btn btn-sm btn-soft" disabled={!!prep} onClick={() => void preparer(m.id)}>
+                    Télécharger
+                  </button>
+                )}
+              </div>
+            ))}
+          </div>
+          {!autre ? (
+            <button className="btn-link small" style={{ alignSelf: 'flex-start' }} onClick={() => setAutre(true)}>
+              Un autre modèle
+            </button>
+          ) : (
+            <Field label="Nom du modèle Ollama" hint="Par exemple llama3.1:8b ou mistral. Capsule prend le meilleur modèle installé si celui-ci manque.">
+              <input className="input" value={reg.modele} onChange={(e) => setReg({ ...reg, modele: e.target.value })} onBlur={() => void save(reg)} />
+            </Field>
+          )}
+        </div>
+      )}
       {prep && (
         <div className="stack-sm">
           <p className="small strong">Contrôle se prépare… {prep.pct} %</p>
@@ -471,53 +516,74 @@ function ControleReglages() {
         </div>
       )}
       {erreur && <p className="field-error">{erreur}</p>}
-      {etat && !etat.disponible && (
-        <p className="small muted">
-          Pour des briefings rédigés par un modèle : installe Ollama (ollama.com), puis reviens ici et clique sur « Préparer Contrôle ». Modèle conseillé : {MODELE_DEFAUT}. Sans modèle, Contrôle rédige avec des règles fiables.
-        </p>
-      )}
     </section>
   );
 }
 
-/** Le mot de passe est redemandé : c'est lui qui chiffre la capture. */
-function ExporterCapture({ onClose }: { onClose: () => void }) {
+/** Verrouillage : un mot de passe facultatif, à ajouter, changer ou retirer. */
+function Verrouillage() {
   const { toast } = useUi();
-  const [mdp, setMdp] = useState('');
-  const [erreur, setErreur] = useState<string | null>(null);
-  const [occupe, setOccupe] = useState(false);
-  async function ok() {
-    setErreur(null);
-    setOccupe(true);
-    try {
-      const n = await telechargerCapture(mdp);
-      toast({ message: `Capture prête : ${n} éléments dans un fichier .capsule, rangé dans tes Téléchargements.`, son: 'succes' });
-      onClose();
-    } catch (e) {
-      setErreur((e as Error).message);
-      setOccupe(false);
-    }
-  }
+  const [, maj] = useState(0);
+  const [choix, setChoix] = useState(false);
+  const [retirer, setRetirer] = useState(false);
+  const p = profilCourant();
+  if (!p) return null;
+  const verrouille = estVerrouille(p);
   return (
-    <Modal
-      titre="Exporter une capture"
-      kicker="Pour un autre ordinateur"
-      onClose={onClose}
-      actions={
-        <>
-          <button className="btn" onClick={onClose}>
-            Annuler
+    <section className="card card-col">
+      <TitreAide niveau="h2" className="kicker" titre="Verrouillage" aide={"Avec un mot de passe, Capsule le demande à chaque ouverture et tes données restent illisibles sans lui. Une clé de secours te permet de rentrer si tu l’oublies."} />
+      <p className="small">
+        {verrouille ? 'Ta capsule est verrouillée par un mot de passe.' : 'Ta capsule s’ouvre sans mot de passe. Quelqu’un qui utilise cet ordinateur peut l’ouvrir.'}
+      </p>
+      <div className="inline">
+        <button className={`btn${verrouille ? '' : ' btn-primary'}`} onClick={() => setChoix(true)}>
+          <Icon name="cadenas" size={16} />
+          {verrouille ? 'Changer le mot de passe' : 'Choisir un mot de passe'}
+        </button>
+        {verrouille && (
+          <button className="btn btn-ghost" onClick={() => setRetirer(true)}>
+            Retirer le mot de passe
           </button>
-          <button className="btn btn-primary" disabled={occupe || !mdp} onClick={() => void ok()}>
-            {occupe ? 'Préparation…' : 'Exporter'}
-          </button>
-        </>
-      }
-    >
-      <Field label="Ton mot de passe" hint="Il chiffre le fichier. Sur l’autre ordinateur, c’est le même qui l’ouvrira." error={erreur}>
-        <input className="input" type="password" autoComplete="current-password" value={mdp} onChange={(e) => setMdp(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && mdp && void ok()} />
-      </Field>
-    </Modal>
+        )}
+      </div>
+      {choix && (
+        <ChoisirMotDePasse
+          titre={verrouille ? 'Changer le mot de passe' : 'Verrouiller ma capsule'}
+          onClose={() => setChoix(false)}
+          onDone={() => {
+            setChoix(false);
+            maj((n) => n + 1);
+            toast({ message: 'Mot de passe enregistré.', son: 'succes' });
+          }}
+        />
+      )}
+      {retirer && (
+        <Modal
+          titre="Retirer le mot de passe"
+          onClose={() => setRetirer(false)}
+          actions={
+            <>
+              <button className="btn" onClick={() => setRetirer(false)}>
+                Garder
+              </button>
+              <button
+                className="btn btn-danger"
+                onClick={() => {
+                  retirerMotDePasse();
+                  setRetirer(false);
+                  maj((n) => n + 1);
+                  toast({ message: 'Ta capsule s’ouvre maintenant sans mot de passe.' });
+                }}
+              >
+                Retirer
+              </button>
+            </>
+          }
+        >
+          <p>Capsule s’ouvrira sans rien demander, et la clé de secours ne servira plus.</p>
+        </Modal>
+      )}
+    </section>
   );
 }
 
@@ -540,7 +606,7 @@ function Sauvegarde() {
   };
   return (
     <section className="card card-col" data-visite="sauvegarde">
-      <TitreAide niveau="h2" className="kicker" titre="Sauvegarde automatique" aide={<>Chaque jour, à l’ouverture, Capsule range une copie chiffrée par ton mot de passe dans le dossier de ton choix, et garde les {r.garder} dernières. Sur un autre ordinateur, « Charger une capture » la remet en place.</>} />
+      <TitreAide niveau="h2" className="kicker" titre="Sauvegarde automatique" aide={<>Chaque jour, à l’ouverture, Capsule range une copie chiffrée dans le dossier de ton choix, et garde les {r.garder} dernières. Sur un autre ordinateur, « Charger une capture » la remet en place.</>} />
       {!sauvegardeDispo ? (
         <p className="small muted">Disponible dans l’app de bureau. Ici, utilise « Exporter une capture » juste en dessous.</p>
       ) : (
@@ -590,7 +656,7 @@ function Donnees() {
   return (
     <>
       <section className="card card-col">
-        <TitreAide niveau="h2" className="kicker" titre="Données et confidentialité" aide={<>Ton Noyau est stocké sur cet ordinateur, chiffré par ton mot de passe {isTauri ? '(SQLCipher)' : '(AES-GCM, mode navigateur)'}. Les jetons des connecteurs sont dans le {isTauri ? 'trousseau du système' : 'coffre chiffré de la base'}.</>} />
+        <TitreAide niveau="h2" className="kicker" titre="Données et confidentialité" aide={<>Ton Noyau est stocké sur cet ordinateur, chiffré {isTauri ? '(SQLCipher)' : '(AES-GCM, mode navigateur)'}. Les jetons des connecteurs sont dans le {isTauri ? 'trousseau du système' : 'coffre chiffré de la base'}.</>} />
         <div className="inline">
           <button
             className="btn"
@@ -625,13 +691,27 @@ function Donnees() {
       {importer && <ImporterProjet onClose={() => setImporter(false)} />}
       <Sauvegarde />
       <section className="card card-col">
-        <TitreAide niveau="h2" className="kicker" titre="Changer d’ordinateur" aide={"Une capture, c’est toute ta Capsule dans un seul fichier chiffré par ton mot de passe. Sur l’autre ordinateur, installe Capsule, puis « Charger une capture » sur l’écran de connexion. Les apps connectées (agenda, Notion, GitHub) seront à reconnecter, et les projets partagés à rejoindre de nouveau."} />
-        <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => setCapture(true)}>
+        <TitreAide niveau="h2" className="kicker" titre="Changer d’ordinateur" aide={"Une capture, c’est toute ta Capsule dans un seul fichier chiffré. Si ta capsule est verrouillée, il faudra son mot de passe pour l’ouvrir. Sur l’autre ordinateur, installe Capsule, puis « Charger une capture » sur l’écran de connexion. Les apps connectées (agenda, Notion, GitHub) seront à reconnecter, et les projets partagés à rejoindre de nouveau."} />
+        <button
+          className="btn"
+          style={{ alignSelf: 'flex-start' }}
+          disabled={capture}
+          onClick={async () => {
+            setCapture(true);
+            try {
+              const n = await telechargerCapture();
+              toast({ message: `Capture prête : ${n} éléments dans un fichier .capsule, rangé dans tes Téléchargements.`, son: 'succes' });
+            } catch (e) {
+              toast({ message: (e as Error).message });
+            } finally {
+              setCapture(false);
+            }
+          }}
+        >
           <Icon name="telecharger" size={16} />
           Exporter une capture
         </button>
       </section>
-      {capture && <ExporterCapture onClose={() => setCapture(false)} />}
       <section className="card card-col">
         <TitreAide niveau="h2" className="kicker" titre="Exemple" aide={"Un étudiant porteur de projet, pour découvrir Capsule. Il se retire d’un clic, sans toucher à tes données."} />
         {exemple !== null && (
@@ -696,7 +776,7 @@ function SupprimerCompte({ onClose, onDone }: { onClose: () => void; onDone: () 
         </>
       }
     >
-      <p>Toute ta capsule ({getCurrentUser()?.email}) sera effacée de cet ordinateur. Pense à exporter tes données avant.</p>
+      <p>Toute la capsule de {getCurrentUser()?.prenom} sera effacée de cet ordinateur. Pense à exporter tes données avant.</p>
       <Field label="Tape SUPPRIMER pour confirmer">
         <input className="input" value={txt} onChange={(e) => setTxt(e.target.value)} autoComplete="off" />
       </Field>
@@ -734,6 +814,7 @@ function Raccourcis() {
 }
 
 function APropos() {
+  const [avis, setAvis] = useState(false);
   const [etat, setEtat] = useState<string | null>(null);
   const [maj, setMaj] = useState<MiseAJour | null>(null);
   const [pct, setPct] = useState<number | null>(null);
@@ -773,6 +854,11 @@ function APropos() {
           {etat && <span className="small muted">{etat}{pct !== null ? ` ${pct} %` : ''}</span>}
         </div>
       )}
+      <button className="btn" style={{ alignSelf: 'flex-start' }} onClick={() => setAvis(true)}>
+        <Icon name="messagerie" size={16} />
+        Donner mon avis
+      </button>
+      {avis && <DonnerAvis onClose={() => setAvis(false)} />}
       <p className="muted">Tous tes outils dans un seul espace, reliés entre eux. Local d’abord, prêt pour le serveur.</p>
       <p className="small muted">
         {isTauri ? 'App de bureau (Tauri 2, cœur Rust, SQLCipher).' : 'Mode navigateur (développement) : base sql.js chiffrée dans IndexedDB.'} Police Inter, licence SIL OFL.

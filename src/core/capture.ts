@@ -1,11 +1,12 @@
 /**
  * Capture : toute ta Capsule dans un seul fichier chiffré, pour la recharger sur un autre ordinateur.
- * Le fichier est chiffré avec la clé de ton mot de passe : sans lui, il est illisible.
+ * Le fichier est chiffré avec la clé de ta capsule. Si elle est verrouillée, il faut son mot de passe
+ * (ou sa clé de secours) pour l'ouvrir. Sinon, il s'ouvre comme elle : sans rien demander.
  * Les accès aux apps connectées (jetons) ne sont jamais dedans : il faudra les reconnecter.
  */
 import { db, type SqlValue } from '../db';
-import { decryptBytes, deriveKeyHex, encryptBytes, verifierFor } from '../lib/crypto';
-import { AuthError, getCurrentUser, installerProfil, listProfils } from './auth';
+import { decryptBytes, deriveKeyHex, encryptBytes, envelopper, normaliserCode, ouvrirEnveloppe, verifierFor, type Enveloppe } from '../lib/crypto';
+import { AuthError, cleDeSession, getCurrentUser, installerProfil, profilCourant } from './auth';
 import { TABLES, type Table, type User } from './models';
 import { columns } from './repo';
 
@@ -18,16 +19,23 @@ interface Contenu {
 }
 export interface Capture {
   format: 'capsule-capture';
-  version: 1;
+  version: 1 | 2;
   cree_le: string;
   prenom: string;
-  email: string;
   user_id: string;
-  salt: string;
-  verifier: string;
   iv: string;
   data: string;
+  /** Version 2 : la clé en clair (capsule non verrouillée), ou ses enveloppes. */
+  cle?: string;
+  verrou?: Enveloppe;
+  secours?: Enveloppe;
+  /** Version 1 : clé = mot de passe dérivé. */
+  email?: string;
+  salt?: string;
+  verifier?: string;
 }
+
+export const captureVerrouillee = (c: Capture) => !c.cle;
 
 function versBase64(buf: ArrayBuffer): string {
   const b = new Uint8Array(buf);
@@ -42,25 +50,19 @@ function depuisBase64(s: string): ArrayBuffer {
   return out.buffer;
 }
 
-/** Prépare la capture de la Capsule ouverte. Le mot de passe est redemandé : c'est lui qui la protège. */
-export async function creerCapture(motDePasse: string): Promise<{ texte: string; nom: string; elements: number }> {
-  const u = getCurrentUser();
-  const profil = u && listProfils().find((p) => p.id === u.id);
-  if (!u || !profil) throw new AuthError('Aucune capsule ouverte.');
-  const key = await deriveKeyHex(motDePasse, profil.salt);
-  if ((await verifierFor(key)) !== profil.verifier) throw new AuthError('Mot de passe incorrect.');
+/** Prépare la capture de la Capsule ouverte, avec sa clé. */
+export async function creerCapture(): Promise<{ texte: string; nom: string; elements: number }> {
+  const key = cleDeSession();
+  if (!key) throw new AuthError('Aucune capsule ouverte.');
   return creerCaptureAvecCle(key);
 }
 
-/**
- * Même capture, avec la clé déjà dérivée (celle de la session ouverte).
- * Sert à la sauvegarde automatique : le fichier se recharge avec « Charger une capture ».
- */
+/** Même capture, avec une clé donnée (la sauvegarde automatique passe par ici). */
 export async function creerCaptureAvecCle(key: string): Promise<{ texte: string; nom: string; elements: number }> {
   const u = getCurrentUser();
-  const profil = u && listProfils().find((p) => p.id === u.id);
+  const profil = profilCourant();
   if (!u || !profil) throw new AuthError('Aucune capsule ouverte.');
-  if ((await verifierFor(key)) !== profil.verifier) throw new AuthError('Clé de session invalide.');
+  if (key !== cleDeSession()) throw new AuthError('Clé de session invalide.');
 
   const contenu: Contenu = { tables: {}, reglages: [] };
   let elements = 0;
@@ -75,26 +77,24 @@ export async function creerCaptureAvecCle(key: string): Promise<{ texte: string;
   const { iv, data } = await encryptBytes(key, new TextEncoder().encode(JSON.stringify(contenu)) as Uint8Array<ArrayBuffer>);
   const capture: Capture = {
     format: 'capsule-capture',
-    version: 1,
+    version: 2,
     cree_le: new Date().toISOString(),
     prenom: u.prenom,
-    email: u.email,
     user_id: u.id,
-    salt: profil.salt,
-    verifier: profil.verifier,
     iv,
     data: versBase64(data),
+    ...(profil.cle ? { cle: profil.cle } : { verrou: profil.verrou, secours: profil.secours }),
   };
   // Date locale : une sauvegarde par jour de l'utilisateur, pas par jour UTC.
   const d = new Date();
   const jour = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-  const prenom = u.prenom.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+  const prenom = u.prenom.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
   return { texte: JSON.stringify(capture), nom: `capsule-${prenom}-${jour}.capsule`, elements };
 }
 
 /** Télécharge la capture (fichier .capsule). */
-export async function telechargerCapture(motDePasse: string): Promise<number> {
-  const { texte, nom, elements } = await creerCapture(motDePasse);
+export async function telechargerCapture(): Promise<number> {
+  const { texte, nom, elements } = await creerCapture();
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([texte], { type: 'application/octet-stream' }));
   a.download = nom;
@@ -105,7 +105,7 @@ export async function telechargerCapture(motDePasse: string): Promise<number> {
   return elements;
 }
 
-/** Lit l'en-tête d'un fichier de capture (prénom, e-mail, date) sans le déchiffrer. */
+/** Lit l'en-tête d'un fichier de capture (prénom, date) sans le déchiffrer. */
 export function lireCapture(texte: string): Capture {
   let c: Capture;
   try {
@@ -113,23 +113,43 @@ export function lireCapture(texte: string): Capture {
   } catch {
     throw new AuthError('Ce fichier n’est pas une capture Capsule.');
   }
-  if (c?.format !== 'capsule-capture' || !c.data || !c.salt || !c.user_id) throw new AuthError('Ce fichier n’est pas une capture Capsule.');
-  if (c.version !== 1) throw new AuthError('Cette capture vient d’une version plus récente de Capsule : mets d’abord Capsule à jour.');
+  if (c?.format !== 'capsule-capture' || !c.data || !c.user_id) throw new AuthError('Ce fichier n’est pas une capture Capsule.');
+  if (c.version !== 1 && c.version !== 2) throw new AuthError('Cette capture vient d’une version plus récente de Capsule : mets d’abord Capsule à jour.');
   return c;
 }
 
-/** Recharge une capture sur cet ordinateur : la Capsule s'ouvre avec le même e-mail et le même mot de passe. */
-export async function chargerCapture(texte: string, motDePasse: string): Promise<User> {
+/** Retrouve la clé d'une capture : rien à demander, son mot de passe, ou sa clé de secours. */
+async function cleDeCapture(c: Capture, secret: string): Promise<string> {
+  if (c.version === 1) {
+    if (!c.salt || !c.verifier) throw new AuthError('Ce fichier n’est pas une capture Capsule.');
+    const key = await deriveKeyHex(secret, c.salt);
+    if ((await verifierFor(key)) !== c.verifier) throw new AuthError('Mot de passe incorrect pour cette capture.');
+    return key;
+  }
+  if (c.cle) return c.cle;
+  const key = (c.verrou && (await ouvrirEnveloppe(c.verrou, secret))) || (c.secours && (await ouvrirEnveloppe(c.secours, normaliserCode(secret))));
+  if (!key) throw new AuthError('Mot de passe incorrect pour cette capture.');
+  return key;
+}
+
+/** Recharge une capture sur cet ordinateur. Le mot de passe n'est demandé que si elle est verrouillée. */
+export async function chargerCapture(texte: string, motDePasse = ''): Promise<User> {
   const c = lireCapture(texte);
-  const key = await deriveKeyHex(motDePasse, c.salt);
-  if ((await verifierFor(key)) !== c.verifier) throw new AuthError('Mot de passe incorrect pour cette capture.');
+  const key = await cleDeCapture(c, motDePasse);
   let contenu: Contenu;
   try {
     contenu = JSON.parse(new TextDecoder().decode(await decryptBytes(key, c.iv, depuisBase64(c.data)))) as Contenu;
   } catch {
     throw new AuthError('Cette capture est abîmée : refais-la sur l’autre ordinateur.');
   }
-  return installerProfil({ id: c.user_id, prenom: c.prenom, email: c.email, salt: c.salt, verifier: c.verifier }, key, () => remplir(contenu));
+  // Une capture de l'ancien format devient une capsule verrouillée par le même mot de passe.
+  const enveloppes =
+    c.version === 1
+      ? { verrou: await envelopper(key, motDePasse) }
+      : c.cle
+        ? { cle: c.cle }
+        : { verrou: c.verrou, secours: c.secours };
+  return installerProfil({ id: c.user_id, prenom: c.prenom, ...enveloppes }, key, () => remplir(contenu));
 }
 
 /** Recopie les données dans la base neuve, table par table, dans l'ordre des dépendances. */

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { daysBetween } from '../lib/dates';
+import { MOD } from '../platform';
 import { getReglage, setReglage } from '../core/repo';
 import { configurerSauvegarde, disponible as sauvegardeDispo } from '../core/sauvegarde';
 import { useNoyau } from '../state/noyau';
@@ -11,7 +12,7 @@ import { NoteMain, Surligneur } from './main';
  * Une gélule éclaire un élément, une bulle explique. Entrée ou → avance, ← recule, Échap passe.
  * Les étapes « sauvegarde » et « import » font vraiment agir ; « Plus tard » laisse un rappel dans Aujourd'hui.
  */
-export const VERSION_VISITE = '0.15.0';
+export const VERSION_VISITE = '0.16.0';
 
 type Action = 'suivant' | 'plusTard' | 'menu' | 'sauvegarde' | 'import' | 'terminer' | 'commencer' | 'fermer';
 interface Etape {
@@ -38,7 +39,7 @@ const ETAPES: Etape[] = [
     cible: null,
     titre: 'Capsule a changé.',
     titreNouveau: 'Bienvenue dans Capsule.',
-    texte: 'Deux entrées, un bouton pour tout le reste, rien de supprimé. Fais le tour en une minute.',
+    texte: 'Contrôle est dans le dock et te répond comme quelqu’un. Le mot de passe devient facultatif. Fais le tour en une minute.',
     texteNouveau: 'Deux entrées, un bouton pour tout le reste. Fais le tour en une minute.',
     note: 'une minute, promis',
     boutons: [['commencer', 'Commencer'], ['fermer', 'Plus tard']],
@@ -64,7 +65,7 @@ const ETAPES: Etape[] = [
     cible: 'briefing',
     vue: 'orbite',
     titre: 'Lis le point du jour.',
-    texte: 'Contrôle cite ses sources et ne fait rien sans toi. Il n’a plus de page à lui.',
+    texte: 'Contrôle le prépare chaque matin et cite ses sources.',
     ancienSeulement: true,
     boutons: [['suivant', 'Suivant']],
   },
@@ -89,9 +90,17 @@ const ETAPES: Etape[] = [
     id: 'menu',
     cible: 'menu',
     titre: 'Ouvre le Menu pour tout le reste.',
-    texte: 'Tes apps, la recherche, une question à Contrôle, Objectifs, Budget, Grille ou Côte à côte, l’ancien Hublots.',
-    texteNouveau: 'Tes apps, la recherche, une question à Contrôle, Objectifs, Budget, Grille ou Côte à côte.',
+    texte: 'Tes apps, la recherche, Objectifs, Budget, Grille ou Côte à côte, l’ancien Hublots.',
+    texteNouveau: 'Tes apps, la recherche, Objectifs, Budget, Grille ou Côte à côte.',
     boutons: [['menu', 'Ouvrir le Menu'], ['suivant', 'Suivant']],
+  },
+  {
+    id: 'controle',
+    cible: 'controle',
+    titre: 'Parle à Contrôle.',
+    texte: 'Il est dans le dock, sur tous les écrans. Écris-lui comme à quelqu’un : il connaît tes projets, tes tâches et ton agenda.',
+    note: `${MOD} + I`,
+    boutons: [['suivant', 'Suivant']],
   },
   {
     id: 'sauvegarde',
@@ -129,6 +138,8 @@ export function Visite() {
     if (verifie.current) return;
     const t = setTimeout(() => {
       verifie.current = true;
+      // Ouverte avec la clé de secours : d'abord le nouveau mot de passe.
+      if (sessionStorage.getItem('capsule.nouveauMotDePasse')) return;
       void getReglage<string | null>('visite_vue', null).then((vue) => {
         if (vue !== VERSION_VISITE) lancerVisite(nouveau ? 'nouveau' : 'ancien');
       });

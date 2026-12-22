@@ -4,8 +4,8 @@ import { Icon } from '../brand/icons';
 import { Symbole } from '../brand/Logo';
 import { BarreFenetre } from '../ui/kit';
 import { Aide } from '../ui/Aide';
-import { AuthError, dernierEmail, listProfils, signIn, signUp } from '../core/auth';
-import { chargerCapture, lireCapture } from '../core/capture';
+import { AuthError, dernierProfil, estVerrouille, listProfils, ouvrir as ouvrirCapsule, ouvrirAvecSecours, signUp } from '../core/auth';
+import { captureVerrouillee, chargerCapture, lireCapture, type Capture } from '../core/capture';
 import { PROFILS } from '../core/catalogue';
 import type { ProfilId, User } from '../core/models';
 import { creerEspaces } from '../core/onboarding';
@@ -40,7 +40,7 @@ function Coins() {
 /** « Charger une capture » : la Capsule d'un autre ordinateur, avec son mot de passe. */
 function ChargerCapture({ onDone, onClose }: { onDone: (u: User) => void; onClose: () => void }) {
   const [texte, setTexte] = useState<string | null>(null);
-  const [entete, setEntete] = useState<{ prenom: string; email: string; cree_le: string } | null>(null);
+  const [entete, setEntete] = useState<Capture | null>(null);
   const [mdp, setMdp] = useState('');
   const [erreur, setErreur] = useState<string | null>(null);
   const [occupe, setOccupe] = useState(false);
@@ -102,12 +102,14 @@ function ChargerCapture({ onDone, onClose }: { onDone: (u: User) => void; onClos
         {entete && (
           <>
             <p className="small">
-              Capsule de <b>{entete.prenom}</b> ({entete.email}), capturée le {new Date(entete.cree_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.
+              Capsule de <b>{entete.prenom}</b>, capturée le {new Date(entete.cree_le).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })}.
             </p>
-            <label className="field">
-              Mot de passe de cette capsule
-              <input className="input" type="password" autoFocus value={mdp} onChange={(e) => setMdp(e.target.value)} required />
-            </label>
+            {captureVerrouillee(entete) && (
+              <label className="field">
+                Mot de passe de cette capsule
+                <input className="input" type="password" autoFocus value={mdp} onChange={(e) => setMdp(e.target.value)} required />
+              </label>
+            )}
           </>
         )}
         {erreur && (
@@ -119,7 +121,7 @@ function ChargerCapture({ onDone, onClose }: { onDone: (u: User) => void; onClos
           <button type="button" className="btn" onClick={onClose}>
             Annuler
           </button>
-          <button className="btn btn-primary" disabled={!entete || !mdp || occupe}>
+          <button className="btn btn-primary" disabled={!entete || (captureVerrouillee(entete) && !mdp) || occupe}>
             {occupe ? 'Ouverture…' : 'Ouvrir ma capsule'}
           </button>
         </div>
@@ -128,21 +130,27 @@ function ChargerCapture({ onDone, onClose }: { onDone: (u: User) => void; onClos
   );
 }
 
+/** L'accueil quand Capsule est fermée : on choisit sa capsule. Le mot de passe n'est demandé que si elle est verrouillée. */
 export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignup: () => void }) {
   const profils = listProfils();
-  const [email, setEmail] = useState(dernierEmail() || profils[0]?.email || '');
+  const [id, setId] = useState(dernierProfil() && profils.some((p) => p.id === dernierProfil()) ? dernierProfil() : profils[0]?.id ?? '');
   const [password, setPassword] = useState('');
+  const [secours, setSecours] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [ouvert, setOuvert] = useState(false);
   const [capture, setCapture] = useState(false);
+  const profil = profils.find((p) => p.id === id);
+  const verrouille = profil ? estVerrouille(profil) : false;
 
-  async function submit(e: FormEvent) {
-    e.preventDefault();
+  async function submit(e?: FormEvent) {
+    e?.preventDefault();
+    if (!profil) return;
     setErreur(null);
     setBusy(true);
     try {
-      const u = await signIn(email, password);
+      const u = secours ? await ouvrirAvecSecours(profil.id, password) : await ouvrirCapsule(profil.id, password);
+      if (secours) sessionStorage.setItem('capsule.nouveauMotDePasse', '1');
       jouer('ouverture');
       // La gélule s'ouvre (400 ms) avant d'entrer.
       setOuvert(true);
@@ -157,40 +165,77 @@ export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignu
     <div className="auth" data-theme="nuit">
       <BarreFenetre />
       <Coins />
-      <form className={`auth-pill${ouvert ? ' ouvert' : ''}`} onSubmit={submit} aria-label="Connexion">
+      <form className={`auth-pill${ouvert ? ' ouvert' : ''}`} onSubmit={submit} aria-label="Ouvrir Capsule">
         <Symbole size={88} ink="#F4F4EF" className={ouvert ? '' : 'respire'} ouvert={ouvert} />
         <h1 className="display display-caps" style={{ fontSize: 44, marginTop: 12, letterSpacing: '0.04em' }} aria-label="Capsule">
           CAPSULE
         </h1>
         <p className="muted" style={{ marginBottom: 10 }}>
-          {profils.length ? 'Bon retour.' : 'Aucune capsule sur cet ordinateur.'}
+          {profils.length ? (profil ? `Bon retour, ${profil.prenom}.` : 'Bon retour.') : 'Aucune capsule sur cet ordinateur.'}
         </p>
-        <label className="field" style={{ width: '100%' }}>
-          E-mail
-          <input className="input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
-        </label>
-        <label className="field" style={{ width: '100%' }}>
-          Mot de passe
-          <input
-            className="input"
-            type="password"
-            autoComplete="current-password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoFocus={!!email}
-          />
-        </label>
+        {profils.length > 1 && (
+          <div className="choix-ligne" role="group" aria-label="Choisir ta capsule" style={{ justifyContent: 'center' }}>
+            {profils.map((p) => (
+              <button
+                key={p.id}
+                type="button"
+                className={`chip${p.id === id ? ' actif' : ''}`}
+                aria-pressed={p.id === id}
+                onClick={() => {
+                  setId(p.id);
+                  setPassword('');
+                  setSecours(false);
+                  setErreur(null);
+                }}
+              >
+                {estVerrouille(p) && <Icon name="cadenas" size={13} />}
+                {p.prenom}
+              </button>
+            ))}
+          </div>
+        )}
+        {verrouille && (
+          <label className="field" style={{ width: '100%' }}>
+            {secours ? 'Clé de secours' : 'Mot de passe'}
+            <input
+              key={secours ? 'secours' : 'mdp'}
+              className="input"
+              type={secours ? 'text' : 'password'}
+              autoComplete={secours ? 'off' : 'current-password'}
+              placeholder={secours ? 'XXXX-XXXX-XXXX-XXXX-XXXX-XXXX' : undefined}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              required
+              autoFocus
+            />
+          </label>
+        )}
         {erreur && (
           <p className="field-error" role="alert" style={{ textAlign: 'center' }}>
             {erreur}
           </p>
         )}
-        <button className="btn btn-primary btn-lg btn-block" style={{ marginTop: 8 }} disabled={busy}>
-          {busy && !ouvert ? 'Ouverture…' : 'Ouvrir'}
-        </button>
+        {profil && (
+          <button className="btn btn-primary btn-lg btn-block" style={{ marginTop: 8 }} disabled={busy}>
+            {busy && !ouvert ? 'Ouverture…' : 'Ouvrir'}
+          </button>
+        )}
+        {verrouille && profil?.secours && (
+          <button
+            type="button"
+            className="btn btn-ghost"
+            style={{ color: '#9BA19D' }}
+            onClick={() => {
+              setSecours(!secours);
+              setPassword('');
+              setErreur(null);
+            }}
+          >
+            {secours ? 'J’ai retrouvé mon mot de passe' : 'Mot de passe oublié ?'}
+          </button>
+        )}
         <button type="button" className="btn btn-ghost" style={{ color: '#9BA19D' }} onClick={toSignup}>
-          Pas encore de compte ? <span className="vt strong">Créer ma capsule</span>
+          {profils.length ? 'Une autre personne ?' : 'Pas encore de capsule ?'} <span className="vt strong">Créer une capsule</span>
         </button>
       </form>
       <button type="button" className="btn btn-ghost auth-capture" onClick={() => setCapture(true)}>
@@ -201,6 +246,7 @@ export function Login({ onDone, toSignup }: { onDone: (u: User) => void; toSignu
   );
 }
 
+/** Créer sa capsule : un prénom, ce qu'on fait en plus, et c'est parti. Pas d'e-mail, pas de mot de passe. */
 export function Signup({
   onDone,
   toLogin,
@@ -211,12 +257,8 @@ export function Signup({
   onCapture?: (u: User) => void;
 }) {
   const [prenom, setPrenom] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [profils, setProfils] = useState<ProfilId[]>(['etudiant']);
-  const autre = '';
-  const [age, setAge] = useState(false);
-  const [consent, setConsent] = useState(false);
+  const [accord, setAccord] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [politique, setPolitique] = useState(false);
@@ -228,11 +270,10 @@ export function Signup({
   async function submit(e: FormEvent) {
     e.preventDefault();
     setErreur(null);
-    if (!age) return setErreur('Capsule est réservée aux 15 ans et plus.');
-    if (!consent) return setErreur('Accepte la politique de confidentialité pour continuer.');
+    if (!accord) return setErreur('Coche la case pour continuer.');
     setBusy(true);
     try {
-      const u = await signUp({ prenom, email, password, profils, autre });
+      const u = await signUp({ prenom, profils });
       jouer('ouverture');
       await creerEspaces(profils);
       onDone(u, profils);
@@ -254,48 +295,18 @@ export function Signup({
               Crée ta capsule
             </h1>
             <p className="muted" style={{ marginTop: 6 }}>
-              Deux minutes, et tout ton travail au même endroit.
+              Ton prénom, et c’est parti.
             </p>
           </div>
         </div>
-        <div className="form-grid">
-          <label className="field">
-            Prénom
-            <input className="input" autoComplete="given-name" value={prenom} onChange={(e) => setPrenom(e.target.value)} required autoFocus />
-          </label>
-          <label className="field">
-            E-mail
-            <input
-              className="input"
-              type="email"
-              autoComplete="email"
-              placeholder="toi@exemple.fr"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-            />
-          </label>
-        </div>
         <label className="field">
-          <span className="field-label">
-            Mot de passe
-            <Aide label="En savoir plus sur le mot de passe">Il chiffre tes données. Personne d’autre ne peut les lire.</Aide>
-          </span>
-          <input
-            className="input"
-            type="password"
-            autoComplete="new-password"
-            aria-label="Mot de passe"
-            placeholder="8 caractères minimum"
-            minLength={8}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          Prénom
+          <input className="input" autoComplete="given-name" value={prenom} onChange={(e) => setPrenom(e.target.value)} required autoFocus />
         </label>
         <fieldset style={{ border: 0, margin: '6px 0 0', padding: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
           <legend className="kicker" style={{ padding: 0, marginBottom: 10 }}>
             En plus de ton projet
+            <Aide label="À quoi ça sert">Capsule prépare un espace pour chaque activité. Tu pourras changer plus tard.</Aide>
           </legend>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: 10 }}>
             {PROFILS.filter((p) => p.id !== 'etudiant').map((p) => (
@@ -307,13 +318,9 @@ export function Signup({
           </div>
         </fieldset>
         <label className="check">
-          <input type="checkbox" checked={age} onChange={(e) => setAge(e.target.checked)} />
-          J’ai 15 ans ou plus.
-        </label>
-        <label className="check">
-          <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+          <input type="checkbox" checked={accord} onChange={(e) => setAccord(e.target.checked)} />
           <span>
-            J’accepte la{' '}
+            J’ai 15 ans ou plus et j’accepte la{' '}
             <button type="button" className="btn-link" onClick={() => setPolitique(true)}>
               politique de confidentialité
             </button>
@@ -328,9 +335,12 @@ export function Signup({
         <button className="btn btn-primary btn-lg" style={{ marginTop: 6 }} disabled={busy}>
           {busy ? 'Création…' : 'Créer ma capsule'}
         </button>
+        <p className="tiny muted" style={{ textAlign: 'center' }}>
+          Pas de mot de passe pour l’instant. Tu pourras verrouiller ta capsule quand tu veux.
+        </p>
         {toLogin && (
           <button type="button" className="btn btn-ghost" style={{ color: '#9BA19D' }} onClick={toLogin}>
-            Déjà une capsule ? <span className="vt strong">Se connecter</span>
+            Déjà une capsule ici ? <span className="vt strong">L’ouvrir</span>
           </button>
         )}
       </form>

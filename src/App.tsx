@@ -1,6 +1,6 @@
 import { jouer } from './lib/sons';
 import { useCallback, useEffect, useState } from 'react';
-import { listProfils, signOut } from './core/auth';
+import { capsuleAOuvrir, estVerrouille, listProfils, ouvrir, profilCourant, signOut } from './core/auth';
 import type { ProfilId, User } from './core/models';
 import { closeAllAppViews } from './platform/appviews';
 import { chercherMiseAJour } from './platform/updates';
@@ -16,23 +16,47 @@ import { UiProvider, useUi } from './state/ui';
 import { MenuCapsule } from './ui/MenuCapsule';
 import { Visite } from './ui/Visite';
 import { Toasts } from './ui/kit';
+import { ChoisirMotDePasse } from './ui/Verrou';
+import { Controle } from './ui/Controle';
 
-type Phase = { k: 'login' } | { k: 'signup' } | { k: 'onboarding'; user: User; profils: ProfilId[] } | { k: 'pret'; user: User };
+type Phase = { k: 'auto'; id: string } | { k: 'login' } | { k: 'signup' } | { k: 'onboarding'; user: User; profils: ProfilId[] } | { k: 'pret'; user: User };
 
 export function App() {
-  const [phase, setPhase] = useState<Phase>(() => (listProfils().length ? { k: 'login' } : { k: 'signup' }));
+  // Une capsule non verrouillée s'ouvre toute seule au lancement : rien à taper.
+  const [phase, setPhase] = useState<Phase>(() => {
+    const auto = capsuleAOuvrir();
+    if (auto) return { k: 'auto', id: auto.id };
+    return listProfils().length ? { k: 'login' } : { k: 'signup' };
+  });
+  const [demandeVerrou, setDemandeVerrou] = useState(false);
+
+  useEffect(() => {
+    if (phase.k !== 'auto') return;
+    ouvrir(phase.id)
+      .then((user) => setPhase({ k: 'pret', user }))
+      .catch(() => setPhase({ k: 'login' }));
+  }, [phase]);
 
   useEffect(() => {
     // L'écran de connexion est toujours sombre.
     if (phase.k !== 'pret') document.documentElement.dataset.theme = 'nuit';
   }, [phase.k]);
 
-  const verrouiller = useCallback(() => {
+  const fermer = useCallback(() => {
+    setDemandeVerrou(false);
     void closeAllAppViews();
     jouer('fermer');
     void signOut().then(() => setPhase(listProfils().length ? { k: 'login' } : { k: 'signup' }));
   }, []);
 
+  // Pas encore de mot de passe : « Verrouiller » propose d'en choisir un.
+  const verrouiller = useCallback(() => {
+    const p = profilCourant();
+    if (p && !estVerrouille(p)) setDemandeVerrou(true);
+    else fermer();
+  }, [fermer]);
+
+  if (phase.k === 'auto') return <div className="auth" data-theme="nuit" aria-busy="true" />;
   if (phase.k === 'login') return <Login onDone={(user) => setPhase({ k: 'pret', user })} toSignup={() => setPhase({ k: 'signup' })} />;
   if (phase.k === 'signup')
     return (
@@ -45,10 +69,11 @@ export function App() {
   if (phase.k === 'onboarding') return <Onboarding user={phase.user} profils={phase.profils} onDone={() => setPhase({ k: 'pret', user: phase.user })} />;
 
   return (
-    <SessionCtx.Provider value={{ signOut: verrouiller }}>
+    <SessionCtx.Provider value={{ signOut: verrouiller, fermer }}>
       <NoyauProvider user={phase.user}>
         <UiProvider>
           <Capsule />
+          {demandeVerrou && <ChoisirMotDePasse onClose={() => setDemandeVerrou(false)} onDone={fermer} />}
         </UiProvider>
       </NoyauProvider>
     </SessionCtx.Provider>
@@ -56,7 +81,7 @@ export function App() {
 }
 
 function Capsule() {
-  const { aller, setPalette, palette, theme, setTheme, toast, basculerPleinEcran, setSaisie } = useUi();
+  const { aller, setPalette, palette, theme, setTheme, toast, basculerPleinEcran, setSaisie, controle, ouvrirControle, fermerControle } = useUi();
   const { briefings, alertes } = useNoyau();
 
   // Notifications du système : briefing du matin (une fois par jour) et alertes graves nouvelles.
@@ -141,6 +166,7 @@ function Capsule() {
       const k = e.key.toLowerCase();
       const actions: Record<string, () => void> = {
         k: () => setPalette(!palette),
+        i: () => (controle.ouvert ? fermerControle() : ouvrirControle()),
         '1': () => aller('orbite'),
         '2': () => aller('constellation'),
         j: () => setTheme(theme === 'nuit' ? 'jour' : 'nuit'),
@@ -152,7 +178,7 @@ function Capsule() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [aller, setPalette, palette, theme, setTheme, basculerPleinEcran, setSaisie]);
+  }, [aller, setPalette, palette, theme, setTheme, basculerPleinEcran, setSaisie, controle.ouvert, ouvrirControle, fermerControle]);
 
   return (
     <>
@@ -161,8 +187,29 @@ function Capsule() {
       </a>
       <Shell />
       <MenuCapsule />
+      <Controle />
+      <NouveauMotDePasse />
       <Visite />
       <Toasts />
     </>
+  );
+}
+
+/** Ouverte avec la clé de secours : on choisit tout de suite un nouveau mot de passe. */
+function NouveauMotDePasse() {
+  const [ouvert, setOuvert] = useState(() => sessionStorage.getItem('capsule.nouveauMotDePasse') === '1');
+  if (!ouvert) return null;
+  const fin = () => {
+    sessionStorage.removeItem('capsule.nouveauMotDePasse');
+    setOuvert(false);
+  };
+  return (
+    <ChoisirMotDePasse
+      titre="Choisis un nouveau mot de passe"
+      kicker="Clé de secours utilisée"
+      intro="Ta capsule est ouverte. Choisis un nouveau mot de passe : une nouvelle clé de secours remplacera l’ancienne."
+      onClose={fin}
+      onDone={fin}
+    />
   );
 }

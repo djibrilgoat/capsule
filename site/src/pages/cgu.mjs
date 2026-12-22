@@ -39,7 +39,7 @@ const fr = article({
     ],
     [
       '5. Tes données et ton mot de passe',
-      `<p>Tes données sont stockées sur ton ordinateur et chiffrées par ton mot de passe. L’éditeur n’y a pas accès. Sans ton mot de passe, elles ne peuvent pas être récupérées : tu es responsable de ton mot de passe et de tes sauvegardes. Le traitement des données est détaillé dans la <a href="${lien('confidentialite', 'fr')}">politique de confidentialité</a>.</p>`,
+      `<p>Tes données sont stockées sur ton ordinateur, chiffrées. L’éditeur n’y a pas accès. Le mot de passe est facultatif : si tu verrouilles ta capsule, garde ta clé de secours. Sans mot de passe ni clé de secours, tes données ne peuvent pas être récupérées : tu es responsable de ton mot de passe, de ta clé de secours et de tes sauvegardes. Le traitement des données est détaillé dans la <a href="${lien('confidentialite', 'fr')}">politique de confidentialité</a>.</p>`,
     ],
     [
       '6. Services tiers',
@@ -109,7 +109,7 @@ const en = article({
     ],
     [
       '5. Your data and your password',
-      `<p>Your data is stored on your computer and encrypted with your password. The publisher has no access to it. Without your password, it cannot be recovered: you are responsible for your password and your backups. Data processing is detailed in the <a href="${lien('confidentialite', 'en')}">privacy policy</a>.</p>`,
+      `<p>Your data is stored on your computer, encrypted. The publisher has no access to it. A password is optional: if you lock your capsule, keep your recovery key. Without your password or recovery key, your data cannot be recovered: you are responsible for your password, your recovery key and your backups. Data processing is detailed in the <a href="${lien('confidentialite', 'en')}">privacy policy</a>.</p>`,
     ],
     [
       '6. Third-party services',

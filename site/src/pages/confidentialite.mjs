@@ -33,9 +33,13 @@ const fr = article({
       `<p>Le formulaire de contact recueille ton e-mail, ton message et, si tu le donnes, ton prénom. Ils me sont transmis par e-mail via Resend, un service d’envoi d’e-mails, puis arrivent dans ma messagerie. Je les utilise seulement pour te répondre et suivre ta demande (base légale : intérêt légitime). Je les garde au plus 3 ans après notre dernier échange. Ton adresse n’est jamais publiée ni ajoutée à une liste. Resend traite ces données selon sa ${externe('https://resend.com/legal/privacy-policy', 'politique de confidentialité')}.</p>`,
     ],
     [
+      'Quand tu donnes ton avis dans l’app',
+      `<p>« Donner mon avis » envoie seulement le texte que tu écris, la version de Capsule et ton système (Windows, macOS). Ni nom, ni e-mail, ni donnée de ta capsule. Le message m’est transmis par e-mail via Resend, et je le garde au plus 3 ans. Comme il est anonyme, je ne peux pas te répondre : pour un échange, passe par ${contact('fr')}.</p>`,
+    ],
+    [
       'Dans l’app Capsule',
       `<ul>
-<li><strong>Tes données restent sur ton ordinateur.</strong> Le Noyau (projets, personnes, échéances, documents, objectifs) est stocké dans une base locale chiffrée par ton mot de passe. Capsule n’a aucun serveur qui la reçoit, sauf pour un projet que tu choisis de partager (voir plus bas), et seulement sous forme chiffrée.</li>
+<li><strong>Tes données restent sur ton ordinateur.</strong> Le Noyau (projets, personnes, échéances, documents, objectifs) est stocké dans une base locale chiffrée. Pas d’e-mail ni de compte en ligne pour l’utiliser. Si tu verrouilles ta capsule, il faut ton mot de passe pour l’ouvrir. Capsule n’a aucun serveur qui la reçoit, sauf pour un projet que tu choisis de partager (voir plus bas), et seulement sous forme chiffrée.</li>
 <li><strong>Ton budget ne sort pas.</strong> Les relevés bancaires que tu importes dans l’app Budget sont lus sur ton ordinateur ; seules les opérations utiles sont gardées, dans ta base chiffrée. Capsule ne se connecte à aucune banque et n’envoie aucun relevé.</li>
 <li><strong>L’IA est locale.</strong> Contrôle tourne sur ta machine. Aucune question, aucun briefing n’est envoyé en ligne.</li>
 <li><strong>Tu choisis ce que Capsule voit.</strong> Un connecteur (agenda, Notion, GitHub, factures) ne lit que ce que tu relies, directement entre ton ordinateur et le service concerné. Les jetons d’accès sont rangés dans le trousseau du système et effacés quand tu déconnectes l’app.</li>
@@ -98,9 +102,13 @@ const en = article({
       `<p>The contact form collects your email, your message and, if you give it, your first name. They are sent to me by email through Resend, an email delivery service, then land in my mailbox. I only use them to answer you and follow up on your request (legal basis: legitimate interest). I keep them for at most 3 years after our last exchange. Your address is never published or added to a list. Resend processes this data according to its ${externe('https://resend.com/legal/privacy-policy', 'privacy policy')}.</p>`,
     ],
     [
+      'When you give feedback in the app',
+      `<p>“Donner mon avis” (give feedback) only sends the text you write, the Capsule version and your system (Windows, macOS). No name, no email, no data from your capsule. The message is sent to me by email through Resend, and I keep it for at most 3 years. As it is anonymous, I cannot reply: to talk, use ${contact('en')}.</p>`,
+    ],
+    [
       'In the Capsule app',
       `<ul>
-<li><strong>Your data stays on your computer.</strong> The Core (projects, people, deadlines, documents, goals) is stored in a local database encrypted with your password. Capsule has no server that receives it, except for a project you choose to share (see below), and only in encrypted form.</li>
+<li><strong>Your data stays on your computer.</strong> The Core (projects, people, deadlines, documents, goals) is stored in a local encrypted database. No email or online account is needed to use it. If you lock your capsule, your password is needed to open it. Capsule has no server that receives it, except for a project you choose to share (see below), and only in encrypted form.</li>
 <li><strong>Your budget stays put.</strong> The bank statements you import into the Budget app are read on your computer; only the useful transactions are kept, in your encrypted database. Capsule connects to no bank and sends no statement.</li>
 <li><strong>The AI is local.</strong> Contrôle runs on your machine. No question and no briefing is sent online.</li>
 <li><strong>You choose what Capsule sees.</strong> A connector (calendar, Notion, GitHub, invoices) only reads what you link, directly between your computer and the service. Access tokens are stored in your system keychain and erased when you disconnect the app.</li>

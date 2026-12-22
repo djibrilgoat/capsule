@@ -2,10 +2,10 @@ import { dayKey, fmtJourLong, startOfWeek } from '../../lib/dates';
 import type { Briefing, PointBriefing, Ref } from '../models';
 import { getReglage, insert, list, remove, setReglage } from '../repo';
 import { MODELE_DEFAUT, etatOllama, genererJson } from './ollama';
-import { briefingJour, briefingSemaine, repondre, type Redaction } from './regles';
+import { briefingJour, briefingSemaine, type Redaction } from './regles';
 import { construireResume, libelleSources, refsDisponibles, type DonneesNoyau, type Ligne, type Resume } from './resume';
 
-export { SUGGESTIONS } from './regles';
+export { preparerControle, repondreControle, type MessageControle } from './conversation';
 export { phraseSources } from './resume';
 
 export interface ReglagesControle {
@@ -97,13 +97,13 @@ async function rediger(
       try {
         const { texte, codes } = codifier(r);
         const brut = await genererJson<{ resume: string; points: { texte: string; refs: string[] }[] }>(
-          reg.modele,
+          etat.utilise!,
           SYSTEM,
           `Nous sommes ${fmtJourLong(r.now)}.\n${consigne}\n\n${texte}`,
           SCHEMA,
         );
         const v = valider(brut, codes, refsDisponibles(r));
-        if (v && v.points.length >= min) return { red: { ...v, points: v.points.slice(0, max) }, moteur: `ollama:${reg.modele}` };
+        if (v && v.points.length >= min) return { red: { ...v, points: v.points.slice(0, max) }, moteur: `ollama:${etat.utilise}` };
       } catch {
         // Modèle trop lent ou réponse invalide : les règles prennent le relais.
       }
@@ -146,51 +146,4 @@ export async function briefingsDuJour(d: DonneesNoyau, now = new Date()): Promis
     cree = true;
   }
   return cree;
-}
-
-export interface ReponseControle {
-  question: string;
-  intro: string;
-  points: PointBriefing[];
-  sources: string[];
-  moteur: string;
-}
-
-export async function poserQuestion(question: string, d: DonneesNoyau, now = new Date()): Promise<ReponseControle> {
-  const r = construireResume(d, now);
-  const reg = await reglagesControle();
-  if (reg.moteur === 'auto') {
-    const etat = await etatOllama(reg.modele);
-    if (etat.pret) {
-      try {
-        const { texte, codes } = codifier(r);
-        const brut = await genererJson<{ resume: string; points: { texte: string; refs: string[] }[] }>(
-          reg.modele,
-          SYSTEM,
-          `Nous sommes ${fmtJourLong(r.now)}.\nQuestion : « ${question} »\nRéponds en une phrase d’introduction (champ resume), puis 1 à 4 points courts.\n\n${texte}`,
-          SCHEMA,
-        );
-        const v = valider(brut, codes, refsDisponibles(r));
-        if (v) {
-          return {
-            question,
-            intro: v.resume,
-            points: v.points.slice(0, 4),
-            sources: libelleSources(v.points.flatMap((p) => p.refs)),
-            moteur: `ollama:${reg.modele}`,
-          };
-        }
-      } catch {
-        // repli sur les règles
-      }
-    }
-  }
-  const rep = repondre(question, r);
-  return {
-    question,
-    intro: rep.intro,
-    points: rep.points,
-    sources: libelleSources(rep.points.flatMap((p) => p.refs)),
-    moteur: 'regles',
-  };
 }

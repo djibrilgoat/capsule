@@ -5,7 +5,7 @@ export default {
   siteUrl: (process.env.SITE_URL || 'https://capsule-desktop.pages.dev').replace(/\/+$/, ''),
 
   // Version affichée à côté du bouton. À mettre à jour à chaque Release.
-  version: '0.15.0',
+  version: '0.16.0',
 
   // Liens stables : le workflow release.yml publie toujours ces deux noms de fichiers.
   telechargements: {
@@ -30,7 +30,7 @@ export default {
   },
 
   // Date affichée en bas des pages légales.
-  majLegal: { fr: '20 décembre 2026', en: 'December 20, 2026' },
+  majLegal: { fr: '22 décembre 2026', en: 'December 22, 2026' },
 
   // Équipage fondateur : les cent premiers ont leur nom dans les crédits.
   // Mets à jour « restantes » à la main. 0 : la section affiche « Complet ». actif: false la masque.

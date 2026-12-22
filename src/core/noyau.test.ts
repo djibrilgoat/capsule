@@ -7,7 +7,9 @@ import { migrate } from '../db/migrate';
 import { SqlJsDb } from '../db/sqljs';
 import { decryptBytes, deriveKeyHex, encryptBytes, verifierFor } from '../lib/crypto';
 import { calculerAlertes } from './alertes';
-import { briefingsDuJour, enregistrerReglagesControle, genererBriefing, poserQuestion, valider } from './controle';
+import { briefingsDuJour, enregistrerReglagesControle, genererBriefing, repondreControle, valider } from './controle';
+import { choisirModele } from './controle/ollama';
+import { nettoyer } from './controle/conversation';
 import { briefingJour, briefingSemaine, intention } from './controle/regles';
 import { construireResume, refsDisponibles, type DonneesNoyau } from './controle/resume';
 import { chargerExemple, retirerExemple } from './demo';
@@ -152,16 +154,31 @@ describe('Contrôle', () => {
     expect((await list('briefings', 'type = ?', ['jour'])).filter((x) => x.date === b.date)).toHaveLength(1);
   });
 
-  it('répond aux questions avec des sources', async () => {
+  it('converse en mode simple : salut, retards, priorités, et dit ce qu’il ne sait pas', async () => {
     await chargerExemple();
-    const d = await donnees();
+    await enregistrerReglagesControle({ moteur: 'regles', modele: 'gemma3:4b' });
+    const c = { prenom: 'Djibril', noyau: await donnees(), taches: await list('taches'), ecran: { nom: 'Aujourd’hui' } };
+    const dire = (texte: string) => repondreControle([{ role: 'moi', texte }], c, () => undefined);
     expect(intention('Qu’est-ce qui est en retard ?')).toBe('retard');
-    expect(intention('Sur quoi devrais-je me concentrer ?')).toBe('focus');
-    const r = await poserQuestion('Qu’est-ce qui est en retard ?', d);
-    expect(r.points.length).toBeGreaterThan(0);
-    expect(r.sources.length).toBeGreaterThan(0);
-    const f = await poserQuestion('Sur quoi devrais-je me concentrer ?', d);
-    expect(f.points.length).toBeGreaterThan(0);
+    expect((await dire('Salut')).texte).toMatch(/^Salut Djibril\./);
+    expect((await dire('coucou !')).texte).toMatch(/^Salut Djibril/);
+    expect((await dire('merci')).texte).toBe('Avec plaisir.');
+    expect((await dire('Qui es-tu ?')).texte).toMatch(/Contrôle/);
+    const r = await dire('Qu’est-ce qui est en retard ?');
+    expect(r.refs!.length).toBeGreaterThan(0);
+    expect(r.moteur).toBe('regles');
+    expect((await dire('Sur quoi devrais-je me concentrer ?')).texte).toMatch(/\n- /);
+    expect((await dire('Quel temps fait-il à Lyon ?')).texte).toMatch(/mode simple/);
+    for (const q of ['Salut', 'Qui es-tu ?', 'Quel temps fait-il ?']) expect((await dire(q)).texte).not.toMatch(/!/);
+  });
+
+  it('choisit le meilleur modèle installé et garde le ton de Capsule', () => {
+    expect(choisirModele('gemma3:4b', ['llama3.2:3b', 'gemma3:4b'])).toBe('gemma3:4b');
+    expect(choisirModele('gemma3:4b', ['llama3.2:3b', 'qwen2.5:7b'])).toBe('qwen2.5:7b');
+    expect(choisirModele('gemma3:4b', ['llama3.2:3b'])).toBe('llama3.2:3b');
+    expect(choisirModele('gemma3:4b', ['nomic-embed-text:latest'])).toBeNull();
+    expect(choisirModele('mistral', ['mistral:latest'])).toBe('mistral:latest');
+    expect(nettoyer('Salut ! 😊 Ton projet avance bien !!')).toBe('Salut. Ton projet avance bien.');
   });
 });
 

@@ -250,10 +250,3 @@ export function repondre(q: string, r: Resume): Reponse {
       };
   }
 }
-
-export const SUGGESTIONS = [
-  'Sur quoi devrais-je me concentrer ?',
-  'Qu’est-ce qui est en retard ?',
-  'Suis-je dans les temps pour mes objectifs ?',
-  'Qu’est-ce qui est prévu cette semaine ?',
-];

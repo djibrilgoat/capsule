@@ -208,7 +208,7 @@ export const T = {
     local: {
       surtitre: 'LOCAL D’ABORD',
       titre: ['TON TRAVAIL NE PART SUR AUCUN SERVEUR.', 'MÊME PAS LE NÔTRE.'],
-      texte: 'Capsule range tout sur ton ordinateur, dans une base chiffrée par ton mot de passe. Contrôle tourne sur ta machine, Budget lit tes relevés sans banque connectée. Seule exception, si tu la choisis : un projet que tu partages, chiffré avant de partir. Et le code est public sur GitHub, chacun peut vérifier ce qu’il fait.',
+      texte: 'Capsule range tout sur ton ordinateur, dans une base chiffrée, sans compte ni e-mail. Contrôle tourne sur ta machine, Budget lit tes relevés sans banque connectée. Seule exception, si tu la choisis : un projet que tu partages, chiffré avant de partir. Et le code est public sur GitHub, chacun peut vérifier ce qu’il fait.',
       image: 'Un ordinateur portable avec un cadenas : les données restent sur la machine.',
       legende: 'Chiffré sur cet ordinateur',
       lien: 'Lire la politique de confidentialité',
@@ -404,7 +404,7 @@ export const T = {
     local: {
       surtitre: 'LOCAL FIRST',
       titre: ['YOUR WORK GOES TO NO SERVER.', 'NOT EVEN OURS.'],
-      texte: 'Capsule stores everything on your computer, in a database encrypted with your password. Contrôle runs on your machine, Budget reads your statements with no bank connected. One exception, if you choose it: a project you share, encrypted before it leaves. And the code is public on GitHub, anyone can check what it does.',
+      texte: 'Capsule stores everything on your computer, in an encrypted database, with no account or email. Contrôle runs on your machine, Budget reads your statements with no bank connected. One exception, if you choose it: a project you share, encrypted before it leaves. And the code is public on GitHub, anyone can check what it does.',
       image: 'A laptop with a padlock: the data stays on the machine.',
       legende: 'Encrypted on this computer',
       lien: 'Read the privacy policy',

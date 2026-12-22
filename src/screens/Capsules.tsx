@@ -79,9 +79,6 @@ export function CapsuleOptions() {
               <span className="strong" style={{ display: 'block' }}>
                 {user.prenom}
               </span>
-              <span className="tiny muted ellipsis" style={{ display: 'block' }}>
-                {user.email}
-              </span>
             </span>
           </div>
           <div className="inline" style={{ gap: 8 }}>
@@ -131,7 +128,7 @@ export function CapsulesDroite({ minuteur }: { minuteur: ReactNode }) {
 
 /** En plein écran, le dock devient une capsule flottante en haut à gauche. */
 export function CapsuleDock({ compact = false }: { compact?: boolean }) {
-  const { vue, appId, aller, ouvrirMenu, apps } = { ...useUi(), apps: useNoyau().apps };
+  const { vue, appId, aller, ouvrirMenu, ouvrirControle, apps } = { ...useUi(), apps: useNoyau().apps };
   const { signOut } = useSession();
   const courant = vue === 'app' ? apps.find((a) => a.id === appId)?.nom : nomVue(vue, true);
   return (
@@ -154,6 +151,10 @@ export function CapsuleDock({ compact = false }: { compact?: boolean }) {
             <button className="dock-tuile" onClick={go(() => ouvrirMenu())}>
               <Icon name="accueil" />
               Menu
+            </button>
+            <button className="dock-tuile" onClick={go(() => ouvrirControle())}>
+              <Icon name="controle" />
+              Contrôle
             </button>
             <button className="dock-tuile" onClick={go(() => aller('reglages'))}>
               <Icon name="reglages" />

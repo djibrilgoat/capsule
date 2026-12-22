@@ -1,6 +1,6 @@
 [package]
 name = "capsule"
-version = "0.15.0"
+version = "0.16.0"
 description = "Capsule — tous tes outils dans un seul espace, reliés entre eux."
 authors = ["Capsule"]
 edition = "2021"
@@ -16,7 +16,8 @@ tauri-build = { version = "2", features = [] }
 [dependencies]
 # « unstable » : plusieurs webviews dans une même fenêtre (apps intégrées).
 tauri = { version = "2", features = ["unstable", "tray-icon"] }
-tauri-plugin-http = "2"
+# « unsafe-headers » : Contrôle se présente à Ollama comme localhost (Ollama refuse l'origine http://tauri.localhost).
+tauri-plugin-http = { version = "2", features = ["unsafe-headers"] }
 tauri-plugin-opener = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"

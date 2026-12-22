@@ -151,7 +151,7 @@ export function Orbite() {
 const capitaliser = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
 
 function BriefingCard({ briefings }: { briefings: Briefing[] }) {
-  const { ouvrirMenu } = useUi();
+  const { ouvrirControle } = useUi();
   const [type, setType] = useState<'jour' | 'semaine'>('jour');
   const now = new Date();
   const cle = type === 'jour' ? dayKey(now) : dayKey(startOfWeek(now));
@@ -189,8 +189,8 @@ function BriefingCard({ briefings }: { briefings: Briefing[] }) {
       ) : (
         <p className="muted">Ton briefing arrive.</p>
       )}
-      <button className="btn-link" style={{ alignSelf: 'flex-start' }} onClick={() => ouvrirMenu('Sur quoi devrais-je me concentrer ?')}>
-        Sur quoi me concentrer ?
+      <button className="btn-link" style={{ alignSelf: 'flex-start' }} onClick={() => ouvrirControle()}>
+        En parler avec Contrôle
       </button>
     </section>
   );
