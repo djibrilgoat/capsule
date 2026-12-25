@@ -3,9 +3,10 @@
  * On importe une fois, sans connexion permanente. Rien ne quitte l'ordinateur.
  * Export : les tâches en CSV et les notes en Markdown, lisibles par l'import (aller-retour sans perte).
  */
-import type { CaseTache, Note, Personne, Projet, StatutTache, Tache } from './models';
+import type { CaseTache, Note, Personne, Projet, StatutTache, Tache, Tete } from './models';
 import { insert, list } from './repo';
 import { ETAPES } from './projets';
+import { lireDuree } from './taches';
 
 export interface TacheImport {
   titre: string;
@@ -16,6 +17,9 @@ export interface TacheImport {
   description: string | null;
   priorite: number;
   cases: CaseTache[];
+  /** En minutes ; absente : une heure, comme une tâche ajoutée à la main. */
+  duree?: number | null;
+  tete?: Tete | null;
 }
 export interface ImportPrepare {
   source: 'notion-csv' | 'notion-md' | 'trello' | 'csv' | 'markdown';
@@ -28,6 +32,18 @@ export interface ImportPrepare {
 }
 
 /* ---------- CSV ---------- */
+
+/** Le texte d'un fichier, accents compris : Excel enregistre souvent ses CSV en Windows-1252 et non en UTF-8. */
+export function decoderTexte(octets: ArrayBuffer): string {
+  const b = new Uint8Array(octets);
+  if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder('utf-16le').decode(b);
+  if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder('utf-16be').decode(b);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(b);
+  } catch {
+    return new TextDecoder('windows-1252').decode(b);
+  }
+}
 
 /** CSV complet : guillemets, guillemets doublés, retours à la ligne dans une cellule, séparateur repéré tout seul. */
 export function lireCsvBrut(texte: string): string[][] {
@@ -72,17 +88,49 @@ export function ecrireCsvBrut(lignes: string[][]): string {
 
 const sansAccent = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
 
-const COLONNES: Record<keyof Omit<TacheImport, 'cases'> | 'cases' | 'projet', RegExp> = {
-  titre: /^(name|nom|title|titre|tache|task|card name|carte|intitule)$/,
+const COLONNES: Record<keyof TacheImport | 'projet', RegExp> = {
+  titre: /^(name|nom|title|titre|taches?|tasks?|mes taches|nom de la tache|task name|card name|carte|intitule|action|actions)$/,
   statut: /^(status|statut|etat|state|list|liste|colonne|stage)$/,
   responsable: /^(assign|assignee|assignees|assigned to|responsable|person|personne|owner|members|membres|qui)$/,
   debut: /^(start|start date|debut|date de debut|commence le)$/,
-  echeance: /^(due|due date|date|deadline|echeance|date limite|a finir avant le|end date)$/,
+  echeance: /^(due|due date|date|deadline|echeance|date d['’]echeance|date limite|date de fin|fin|a finir avant le|pour le|end date)$/,
   description: /^(description|desc|notes|details|contenu|content)$/,
   priorite: /^(priority|priorite|importance)$/,
   cases: /^(checklist|cases|sous-taches|subtasks|cases a cocher)$/,
   projet: /^(projet|project|board)$/,
+  duree: /^(duree|duree estimee|temps|temps estime|estimation|duration|estimate|taille|size)$/,
+  tete: /^(tete|energie|energy)$/,
 };
+
+/** « 45 min », « 1 h 30 », « 90 », ou une taille S, M, L. */
+export function dureeDepuis(texte: string | null | undefined): number | null {
+  const s = (texte ?? '').trim();
+  const taille = { s: 15, m: 60, l: 180 }[s.toLowerCase()];
+  return taille ?? lireDuree(s);
+}
+
+/**
+ * Une liste sans ligne de titres : la première ligne est déjà une tâche.
+ * On devine alors les colonnes d'après ce qu'elles contiennent.
+ */
+function enteteDevinee(lignes: string[][]): string[] | null {
+  const premiere = lignes[0] ?? [];
+  if (premiere.some((h) => Object.values(COLONNES).some((r) => r.test(sansAccent(h))))) return null;
+  const largeur = Math.max(...lignes.map((l) => l.length));
+  const estStatut = (x: string) => /^(a faire|en cours|bloquee?|faite?|termine|to ?do|doing|in progress|done|not started)$/.test(sansAccent(x));
+  const estPriorite = (x: string) => /^(haute|moyenne|basse|high|medium|low|urgent)$/.test(sansAccent(x));
+  // Plusieurs colonnes au nom inconnu : c'est une ligne de titres, sauf si elle contient déjà une date ou un statut.
+  if (largeur > 1 && !premiere.some((x) => dateDepuis(x) || estStatut(x) || estPriorite(x))) return null;
+  const pris = new Set<string>();
+  return Array.from({ length: largeur }, (_, i) => {
+    const valeurs = lignes.map((l) => (l[i] ?? '').trim()).filter(Boolean);
+    const tous = (f: (x: string) => unknown) => valeurs.length > 0 && valeurs.every((x) => !!f(x));
+    const genre = tous(dateDepuis) ? 'echeance' : tous(estStatut) ? 'statut' : tous(estPriorite) ? 'priorite' : pris.has('titre') ? 'description' : 'titre';
+    if (pris.has(genre)) return `colonne ${i + 1}`;
+    pris.add(genre);
+    return genre;
+  });
+}
 
 export function statutDepuis(texte: string | null | undefined): StatutTache {
   const s = sansAccent(texte ?? '');
@@ -116,7 +164,12 @@ export function dateDepuis(texte: string | null | undefined): string | null {
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (m) return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
   m = s.match(/^(\d{1,2})[/.](\d{1,2})[/.](\d{2,4})/);
-  if (m) return `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${pad(+m[2])}-${pad(+m[1])}`;
+  if (m) {
+    // Jour d'abord, sauf quand c'est impossible : « 12/25/2026 » est une date américaine.
+    const [jour, mois] = +m[2] > 12 ? [+m[2], +m[1]] : [+m[1], +m[2]];
+    if (jour < 1 || jour > 31 || mois < 1 || mois > 12) return null;
+    return `${m[3].length === 2 ? `20${m[3]}` : m[3]}-${pad(mois)}-${pad(jour)}`;
+  }
   m = s.match(/^([a-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/);
   if (m && MOIS[m[1]]) return `${m[3]}-${pad(MOIS[m[1]])}-${pad(+m[2])}`;
   m = s.match(/^(\d{1,2})(?:er)?\s+([a-z]+)\.?\s+(\d{4})/);
@@ -138,7 +191,12 @@ export function casesDepuis(texte: string | null | undefined): CaseTache[] {
 export const casesVersTexte = (c: CaseTache[]) => c.map((x) => `[${x.fait ? 'x' : ' '}] ${x.texte}`).join(' | ');
 
 export function depuisCsv(texte: string, nomFichier = 'Projet importé'): ImportPrepare {
-  const lignes = lireCsvBrut(texte);
+  // Excel ajoute parfois une ligne « sep=; » tout en haut.
+  let lignes = lireCsvBrut(texte.replace(/^\uFEFF?sep=.\r?\n/i, ''));
+  // Une simple liste, une tâche par ligne : une virgule dans une phrase n'est pas une colonne.
+  if (lignes[0]?.length === 1) lignes = lignes.map((l) => [l.join(',')]);
+  const devinee = lignes.length ? enteteDevinee(lignes) : null;
+  if (devinee) lignes.unshift(devinee);
   const entete = (lignes[0] ?? []).map((h) => sansAccent(h.replace(/^﻿/, '')));
   const col = (k: keyof typeof COLONNES) => entete.findIndex((h) => COLONNES[k].test(h));
   const ix = {
@@ -151,7 +209,14 @@ export function depuisCsv(texte: string, nomFichier = 'Projet importé'): Import
     priorite: col('priorite'),
     cases: col('cases'),
     projet: col('projet'),
+    duree: col('duree'),
+    tete: col('tete'),
   };
+  // Aucune colonne « Titre » reconnue : la première colonne inconnue porte le nom de la tâche.
+  if (col('titre') < 0) {
+    const prises = new Set(Object.entries(ix).filter(([k]) => k !== 'titre').map(([, i]) => i));
+    ix.titre = Math.max(0, entete.findIndex((_, i) => !prises.has(i)));
+  }
   const connus = new Set(Object.values(ix).filter((i) => i >= 0));
   const autres = entete.map((h, i) => ({ h: (lignes[0] ?? [])[i]?.trim() ?? h, i })).filter((x) => !connus.has(x.i) && x.h);
   const v = (l: string[], i: number) => (i >= 0 ? (l[i] ?? '').trim() : '');
@@ -166,17 +231,25 @@ export function depuisCsv(texte: string, nomFichier = 'Projet importé'): Import
     if (resp) personnes.add(resp);
     if (!nomProjet && v(l, ix.projet)) nomProjet = v(l, ix.projet);
     const plus = autres.map((a) => (v(l, a.i) ? `${a.h} : ${v(l, a.i)}` : '')).filter(Boolean);
-    const desc = [v(l, ix.description), ...plus].filter(Boolean).join('\n');
     const echeanceBrute = v(l, ix.echeance);
+    const echeance = dateDepuis(/→|->/.test(echeanceBrute) ? echeanceBrute.split(/→|->/)[1] : echeanceBrute);
+    const dureeBrute = v(l, ix.duree);
+    const duree = dureeDepuis(dureeBrute);
+    // Une date ou une durée illisible reste écrite dans la description : rien ne se perd en silence.
+    if (echeanceBrute && !echeance) plus.push(`Échéance : ${echeanceBrute}`);
+    if (dureeBrute && !duree) plus.push(`Durée : ${dureeBrute}`);
+    const desc = [v(l, ix.description), ...plus].filter(Boolean).join('\n');
     taches.push({
       titre,
       statut: statutDepuis(v(l, ix.statut)),
       responsable: resp,
       debut: dateDepuis(v(l, ix.debut)) ?? (ix.debut < 0 && /→|->/.test(echeanceBrute) ? dateDepuis(echeanceBrute) : null),
-      echeance: dateDepuis(/→|->/.test(echeanceBrute) ? echeanceBrute.split(/→|->/)[1] : echeanceBrute),
+      echeance,
       description: desc || null,
       priorite: prioriteDepuis(v(l, ix.priorite)),
       cases: casesDepuis(v(l, ix.cases)),
+      duree,
+      tete: /pleine|full/i.test(v(l, ix.tete)) ? 'pleine' : /vide|empty/i.test(v(l, ix.tete)) ? 'vide' : null,
     });
   }
   const notion = entete.some((h) => /^(assign|status|tags|created time|last edited time)$/.test(h));
@@ -278,6 +351,7 @@ export function preparerImport(nomFichier: string, texte: string): ImportPrepare
   if (ext === 'json') return depuisTrello(texte);
   if (ext === 'md' || ext === 'markdown' || ext === 'txt') return depuisMarkdown(texte, nomFichier);
   if (ext === 'csv' || ext === 'tsv') return depuisCsv(texte, nomFichier);
+  if (/^(xlsx?|ods|numbers)$/.test(ext ?? '')) throw new Error('Enregistre d’abord ce tableau en CSV (Fichier, Enregistrer sous, CSV), puis dépose-le ici.');
   throw new Error('Capsule lit les exports CSV, Markdown (.md) et Trello (.json).');
 }
 
@@ -294,8 +368,16 @@ export function fusionnerImports(liste: ImportPrepare[]): ImportPrepare {
   };
 }
 
+/** Les tâches du fichier déjà dans le projet : même titre et même échéance. Réimporter un fichier ne crée pas de doublon. */
+export function separerDoublons(taches: TacheImport[], existantes: Pick<Tache, 'titre' | 'echeance'>[]): { nouvelles: TacheImport[]; doublons: number } {
+  const cle = (t: { titre: string; echeance: string | null }) => `${sansAccent(t.titre)}|${t.echeance ?? ''}`;
+  const deja = new Set(existantes.map(cle));
+  const nouvelles = taches.filter((t) => !deja.has(cle(t)));
+  return { nouvelles, doublons: taches.length - nouvelles.length };
+}
+
 /** Écrit l'import dans un projet (nouveau ou existant). Les personnes rejoignent l'Équipage du projet. */
-export async function importer(prep: ImportPrepare, projetId: string | null): Promise<{ projet: Projet; taches: number; notes: number; personnes: number }> {
+export async function importer(prep: ImportPrepare, projetId: string | null): Promise<{ projet: Projet; taches: number; notes: number; personnes: number; doublons: number }> {
   const projet =
     (projetId ? (await list('projets', 'id = ?', [projetId]))[0] : null) ??
     (await insert('projets', {
@@ -325,7 +407,8 @@ export async function importer(prep: ImportPrepare, projetId: string | null): Pr
   }
   const existantes = await list('taches', 'projet_id = ?', [projet.id]);
   let position = existantes.reduce((m, t) => Math.max(m, t.position ?? 0), 0);
-  for (const [i, t] of prep.taches.entries()) {
+  const { nouvelles: aCreer, doublons } = separerDoublons(prep.taches, existantes);
+  for (const [i, t] of aCreer.entries()) {
     const fait = t.statut === 'faite';
     await insert('taches', {
       titre: t.titre,
@@ -334,7 +417,8 @@ export async function importer(prep: ImportPrepare, projetId: string | null): Pr
       // Une tâche déjà faite avant l'import ne compte pas comme faite aujourd'hui.
       fait_le: null,
       echeance: t.echeance,
-      duree: 60,
+      duree: t.duree ?? 60,
+      tete: t.tete ?? null,
       ordre: existantes.length + i,
       reporte_au: null,
       priorite: t.priorite,
@@ -348,12 +432,21 @@ export async function importer(prep: ImportPrepare, projetId: string | null): Pr
   }
   const pages = await list('notes', 'projet_id = ?', [projet.id]);
   for (const [i, n] of prep.notes.entries()) await insert('notes', { projet_id: projet.id, titre: n.titre, contenu: n.contenu, ordre: pages.length + i });
-  return { projet, taches: prep.taches.length, notes: prep.notes.length, personnes: nouvelles };
+  return { projet, taches: aCreer.length, notes: prep.notes.length, personnes: nouvelles, doublons };
 }
 
 /* ---------- Export ---------- */
 
-export const ENTETE_EXPORT = ['Titre', 'Statut', 'Responsable', 'Début', 'Échéance', 'Priorité', 'Description', 'Cases', 'Projet'];
+export const ENTETE_EXPORT = ['Titre', 'Statut', 'Responsable', 'Début', 'Échéance', 'Priorité', 'Description', 'Cases', 'Projet', 'Durée', 'Tête'];
+
+/** Un fichier d'exemple à remplir dans Excel ou Google Sheets. */
+export function modeleCsv(): string {
+  return ecrireCsvBrut([
+    ['Titre', 'Statut', 'Échéance', 'Priorité', 'Durée', 'Responsable', 'Description'],
+    ['Écrire à 5 étudiants', 'À faire', '15/01/2027', 'Haute', '15 min', '', 'Leur demander un quart d’heure d’appel'],
+    ['Préparer la maquette', 'En cours', '20/01/2027', 'Moyenne', '1 h 30', '', ''],
+  ]);
+}
 const LIBELLE_STATUT: Record<StatutTache, string> = { a_faire: 'À faire', en_cours: 'En cours', bloquee: 'Bloquée', faite: 'Faite' };
 const LIBELLE_PRIO: Record<number, string> = { 1: 'Basse', 2: 'Moyenne', 3: 'Haute' };
 
@@ -368,6 +461,8 @@ export function tachesVersCsv(taches: Tache[], projets: Projet[], personnes: Per
     t.description ?? '',
     casesVersTexte(t.cases ?? []),
     projets.find((p) => p.id === t.projet_id)?.nom ?? '',
+    t.duree ? `${t.duree} min` : '',
+    t.tete ?? '',
   ]);
   return ecrireCsvBrut([ENTETE_EXPORT, ...lignes]);
 }

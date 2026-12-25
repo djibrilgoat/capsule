@@ -410,7 +410,7 @@ export function Constellation() {
                 )}
                 <div className="menu-sep" />
                 <MenuItem icon="telecharger" onClick={() => { close(); setModale('importer'); }}>
-                  Importer (Notion, Trello, CSV)
+                  Importer des tâches (CSV, Notion, Trello)
                 </MenuItem>
                 <MenuItem icon="tableur" onClick={() => { close(); exporter.taches(projet); }}>
                   Exporter les tâches (CSV)

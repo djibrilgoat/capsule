@@ -4,6 +4,7 @@ import type { Tache } from '../../core/models';
 import { ajouterTache, changerDuree, changerEcheance, changerPriorite, changerTete, cocher, DUREES, libelleDuree, libellePriorite, lireDuree, ordonner, statutDe, supprimerTache, tailleDe, TAILLES, TETES } from '../../core/taches';
 import { FicheTache, initiales } from './FicheTache';
 import { Tableau } from './Tableau';
+import { ImporterProjet } from '../projets/importer';
 import { jouer } from '../../lib/sons';
 import { useNoyau } from '../../state/noyau';
 import { useUi } from '../../state/ui';
@@ -162,6 +163,8 @@ export function CarteTaches({ projetId }: { projetId: string }) {
   const [voirFaites, setVoirFaites] = useState(false);
   const [vue, setVue] = useState<'liste' | 'tableau'>(() => (localStorage.getItem('capsule.taches.vue') === 'tableau' ? 'tableau' : 'liste'));
   const [ouverte, setOuverte] = useState<Tache | null>(null);
+  const [importer, setImporter] = useState(false);
+  const projet = projets.find((p) => p.id === projetId);
   const choisirVue = (v: 'liste' | 'tableau') => {
     setVue(v);
     localStorage.setItem('capsule.taches.vue', v);
@@ -217,7 +220,15 @@ export function CarteTaches({ projetId }: { projetId: string }) {
         </ul>
       )}
       {ouverte && <FicheTache tache={liste.find((t) => t.id === ouverte.id) ?? ouverte} onClose={() => setOuverte(null)} />}
-      <AjoutTache projetId={projetId} placeholder={liste.length ? 'Ajouter une tâche' : 'Première tâche du projet'} />
+      <div className="inline" style={{ flexWrap: 'nowrap' }}>
+        <div className="grow">
+          <AjoutTache projetId={projetId} placeholder={liste.length ? 'Ajouter une tâche' : 'Première tâche du projet'} />
+        </div>
+        <button className="btn btn-ghost btn-sm" title="Importer une liste de tâches (CSV)" onClick={() => setImporter(true)}>
+          <Icon name="telecharger" size={14} /> Importer
+        </button>
+      </div>
+      {importer && projet && <ImporterProjet projet={projet} onClose={() => setImporter(false)} />}
       {faites.length > 0 && vue === 'liste' && (
         <>
           <button className="btn-link tiny" style={{ alignSelf: 'flex-start' }} onClick={() => setVoirFaites((v) => !v)}>

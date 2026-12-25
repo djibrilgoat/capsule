@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Note, Personne, Projet, Tache } from './models';
-import { casesDepuis, dateDepuis, depuisCsv, depuisMarkdown, depuisTrello, lireCsvBrut, notesVersMarkdown, statutDepuis, tachesVersCsv } from './importProjet';
+import { casesDepuis, dateDepuis, decoderTexte, depuisCsv, depuisMarkdown, depuisTrello, lireCsvBrut, modeleCsv, notesVersMarkdown, separerDoublons, statutDepuis, tachesVersCsv } from './importProjet';
 import { lireSaisie } from './memoire';
 import { positionEntre, prochainesActions, statutDe } from './taches';
 import { planifier } from './plan';
@@ -131,7 +131,32 @@ describe('Import ponctuel', () => {
     const r = depuisMarkdown('# Compte rendu\n\nOn garde **un seul campus**.\n', 'Compte rendu 0123456789abcdef0123456789abcdef.md');
     expect(r.notes).toEqual([{ titre: 'Compte rendu', contenu: 'On garde **un seul campus**.\n' }]);
   });
+  it('lit un CSV d’Excel en français : point-virgule, accents Windows, durée', () => {
+    const octets = Uint8Array.from('sep=;\r\nTâche;Échéance;Priorité;Durée\r\nRéviser;15/01/2027;Haute;1 h 30\r\nRelire;bientôt;Basse;2 jours\r\n', (c) => c.charCodeAt(0));
+    const r = depuisCsv(decoderTexte(octets.buffer), 'taches.csv');
+    expect(r.taches[0]).toMatchObject({ titre: 'Réviser', echeance: '2027-01-15', priorite: 3, duree: 90, description: null });
+    expect(r.taches[1]).toMatchObject({ echeance: null, duree: null, priorite: 1, description: 'Échéance : bientôt\nDurée : 2 jours' });
+  });
+  it('lit une simple liste sans ligne de titres, sans perdre la première tâche', () => {
+    expect(depuisCsv('Appeler Sami\nAcheter pain, lait\n').taches.map((t) => t.titre)).toEqual(['Appeler Sami', 'Acheter pain, lait']);
+    const r = depuisCsv('Appeler Sami,15/01/2027,À faire\nMaquette,,En cours\n');
+    expect(r.taches).toHaveLength(2);
+    expect(r.taches[0]).toMatchObject({ titre: 'Appeler Sami', echeance: '2027-01-15', statut: 'a_faire' });
+    expect(r.taches[1].statut).toBe('en_cours');
+  });
+  it('relit le modèle à remplir, et accepte un fichier vide', () => {
+    const r = depuisCsv(modeleCsv());
+    expect(r.ignores).toEqual([]);
+    expect(r.taches.map((t) => t.duree)).toEqual([15, 90]);
+    expect(depuisCsv('').taches).toEqual([]);
+  });
+  it('n’ajoute pas deux fois la même tâche', () => {
+    const { taches } = depuisCsv('Titre,Échéance\nMaquette,2027-01-05\nPitch,\n');
+    expect(separerDoublons(taches, [{ titre: 'maquette ', echeance: '2027-01-05' }])).toMatchObject({ doublons: 1, nouvelles: [{ titre: 'Pitch' }] });
+  });
   it('comprend les dates et statuts courants', () => {
+    expect(dateDepuis('12/25/2026')).toBe('2026-12-25');
+    expect(dateDepuis('45/45/2026')).toBeNull();
     expect(dateDepuis('19/12/2026')).toBe('2026-12-19');
     expect(dateDepuis('19 déc. 2026')).toBe('2026-12-19');
     expect(dateDepuis('2026-12-19T10:00')).toBe('2026-12-19');
@@ -145,7 +170,7 @@ describe('Import ponctuel', () => {
 describe('Export puis import : rien ne se perd', () => {
   it('les tâches ressortent en CSV et reviennent à l’identique', () => {
     const t = [
-      tache('Interviews, vague 1', { statut: 'en_cours', responsable_id: 'lea', debut: '2026-12-19', echeance: '2026-12-23', priorite: 3, description: 'Ligne 1\nLigne "2"', cases: [{ texte: 'Lycée', fait: true }, { texte: 'IUT', fait: false }] }),
+      tache('Interviews, vague 1', { duree: 90, tete: 'pleine', statut: 'en_cours', responsable_id: 'lea', debut: '2026-12-19', echeance: '2026-12-23', priorite: 3, description: 'Ligne 1\nLigne "2"', cases: [{ texte: 'Lycée', fait: true }, { texte: 'IUT', fait: false }] }),
       tache('Maquette', { fait: 1, statut: 'faite' }),
       tache('Attendre la mairie', { statut: 'bloquee', priorite: 1 }),
     ];
@@ -155,9 +180,9 @@ describe('Export puis import : rien ne se perd', () => {
     expect(r.nomProjet).toBe('Covoit campus');
     expect(r.ignores).toEqual([]);
     expect(r.taches).toEqual([
-      { titre: 'Interviews, vague 1', statut: 'en_cours', responsable: 'Léa Martin', debut: '2026-12-19', echeance: '2026-12-23', description: 'Ligne 1\nLigne "2"', priorite: 3, cases: [{ texte: 'Lycée', fait: true }, { texte: 'IUT', fait: false }] },
-      { titre: 'Maquette', statut: 'faite', responsable: null, debut: null, echeance: null, description: null, priorite: 2, cases: [] },
-      { titre: 'Attendre la mairie', statut: 'bloquee', responsable: null, debut: null, echeance: null, description: null, priorite: 1, cases: [] },
+      { titre: 'Interviews, vague 1', statut: 'en_cours', responsable: 'Léa Martin', debut: '2026-12-19', echeance: '2026-12-23', description: 'Ligne 1\nLigne "2"', priorite: 3, cases: [{ texte: 'Lycée', fait: true }, { texte: 'IUT', fait: false }], duree: 90, tete: 'pleine' },
+      { titre: 'Maquette', statut: 'faite', responsable: null, debut: null, echeance: null, description: null, priorite: 2, cases: [], duree: 60, tete: null },
+      { titre: 'Attendre la mairie', statut: 'bloquee', responsable: null, debut: null, echeance: null, description: null, priorite: 1, cases: [], duree: 60, tete: null },
     ]);
   });
   it('les notes ressortent en Markdown et reviennent page par page', () => {
